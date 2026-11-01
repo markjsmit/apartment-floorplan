@@ -819,7 +819,7 @@
         {
           "id": "living.tv",
           "asset": "old-house-tv",
-          "name": "Our 65\" TV on the grey-oak TV bench (~3.6 m)",
+          "name": "Our 65\" TV on the wall over the grey-oak TV bench (centre ~110, ~3.6 m from the sofa)",
           "tags": [
             "tv"
           ],
@@ -827,12 +827,13 @@
           "against": {
             "wall": "living.wall-1",
             "offset": 98.5,
-            "elevation": 50,
-            "gap": 4
+            "elevation": 59,
+            "gap": 0
           },
           "allowOverlap": [
             "living.sideboard"
-          ]
+          ],
+          "state": "wall"
         },
         {
           "id": "living.tv-gear",

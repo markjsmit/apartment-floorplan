@@ -1451,7 +1451,7 @@ export function tvGear(p: Record<string, unknown>): Part[] {
   if (p.speakers === 'flat') {
     // our Edifier bookshelf speakers lying on their side (photo 20261029_204032): black box, full black grille cloth on
     // the front with the woofer just showing through, 3 knobs on top of the active (left) one
-    const [sw, sh, sd] = [40, 22, 28];
+    const [sw, sh, sd] = [39, 21, 28];
     for (const sx of [-1, 1]) {
       const x = sx * (W / 2 - sw / 2);
       const z = D - sd / 2 - 1;
@@ -1464,7 +1464,7 @@ export function tvGear(p: Record<string, unknown>): Part[] {
       }
     }
     } else if (p.speakers !== false) {
-    const [sw, sh, sd] = [22, 40, 28]; // standard bookshelf speakers (Mark: 40 x 28 x 22)
+    const [sw, sh, sd] = [21, 39, 28]; // our bookshelf speakers (Mark: front 21 x 39, depth ~28)
     for (const sx of [-1, 1]) {
       const x = sx * (W / 2 - sw / 2 - 3); // turned in, its back corners stay on the unit
       const z = D - sd / 2 - 2;
