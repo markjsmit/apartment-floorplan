@@ -1475,9 +1475,11 @@ export function tvGear(p: Record<string, unknown>): Part[] {
     const floorY = -num(p.standFloor, 0);
     const standTop = num(p.standTop, 70);
     const sy = stands ? floorY + standTop : 0; // speaker bottom
+    // gap between the unit end and each stand: standGapL / standGapR (left = -x end) override standGap
+    const gapOf = (sx: number) => num(sx < 0 ? p.standGapL : p.standGapR, num(p.standGap, 6));
     if (stands) {
       for (const sx of [-1, 1]) {
-        const x = sx * (W / 2 + num(p.standGap, 6) + 13);
+        const x = sx * (W / 2 + gapOf(sx) + 13);
         const z = D / 2;
         const k = sx > 0 ? 'r' : 'l';
         parts.push(box(`stand-${k}-base`, ['stand'], [26, 2, 26], [x, floorY + 1, z], { ...black, radius: 0.8 }));
@@ -1486,7 +1488,7 @@ export function tvGear(p: Record<string, unknown>): Part[] {
       }
     }
     for (const sx of [-1, 1]) {
-      const x = stands ? sx * (W / 2 + num(p.standGap, 6) + 13) : sx * (W / 2 - sw / 2 - 3); // turned in, its back corners stay on the unit
+      const x = stands ? sx * (W / 2 + gapOf(sx) + 13) : sx * (W / 2 - sw / 2 - 3); // turned in, its back corners stay on the unit
       const z = stands ? D / 2 : D - sd / 2 - 2;
       const yaw = stands ? 0 : -sx * 10; // on the unit: turned in towards the middle of the room; on stands: straight
       const k = sx > 0 ? 'r' : 'l';
@@ -1507,19 +1509,19 @@ export function tvGear(p: Record<string, unknown>): Part[] {
     // back of each post, along the floor to the wall and behind the unit; on the unit along the back of the top
     const cable = { color: '#111112' };
     const r = 0.3;
-    const xs = stands ? W / 2 + num(p.standGap, 6) + 13 : W / 2 - sw / 2 - 3;
+    const xOf = (sx: number) => sx * (stands ? W / 2 + gapOf(sx) + 13 : W / 2 - sw / 2 - 3);
     if (stands) {
       const zb = D / 2 - 3.2; // just behind the post
       const yTop = sy + 8; // terminals on the back
       for (const sx of [-1, 1]) {
         const k = sx > 0 ? 'r' : 'l';
-        parts.push({ ...box(`cable-${k}-plug`, ['cable'], [1.2, 1.2, 2], [sx * xs, yTop, D / 2 - sd / 2 - 1], cable), castShadow: false });
-        parts.push({ ...cyl(`cable-${k}-down`, ['cable'], r, yTop - floorY, [sx * xs, (yTop + floorY) / 2, zb], cable), castShadow: false });
-        parts.push({ ...cyl(`cable-${k}-floor`, ['cable'], r, zb - 1, [sx * xs, floorY + 0.4, (zb + 1) / 2], cable), rotation: [90, 0, 0] as Vec3, castShadow: false });
+        parts.push({ ...box(`cable-${k}-plug`, ['cable'], [1.2, 1.2, 2], [xOf(sx), yTop, D / 2 - sd / 2 - 1], cable), castShadow: false });
+        parts.push({ ...cyl(`cable-${k}-down`, ['cable'], r, yTop - floorY, [xOf(sx), (yTop + floorY) / 2, zb], cable), castShadow: false });
+        parts.push({ ...cyl(`cable-${k}-floor`, ['cable'], r, zb - 1, [xOf(sx), floorY + 0.4, (zb + 1) / 2], cable), rotation: [90, 0, 0] as Vec3, castShadow: false });
       }
-      parts.push({ ...cyl('cable-wall', ['cable'], r, 2 * xs, [0, floorY + 0.4, 1], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
+      parts.push({ ...cyl('cable-wall', ['cable'], r, xOf(1) - xOf(-1), [(xOf(1) + xOf(-1)) / 2, floorY + 0.4, 1], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
     } else {
-      parts.push({ ...cyl('cable-top', ['cable'], r, 2 * xs, [0, 0.4, 2], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
+      parts.push({ ...cyl('cable-top', ['cable'], r, xOf(1) - xOf(-1), [0, 0.4, 2], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
     }
   }
   if (p.box !== false) {

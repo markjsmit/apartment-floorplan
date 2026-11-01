@@ -914,7 +914,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 26,
+            "offset": 36,
             "elevation": 0,
             "gap": 0
           },
@@ -935,7 +935,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 49.5,
+            "offset": 59.5,
             "elevation": 59,
             "gap": 0
           },
@@ -947,7 +947,7 @@
         {
           "id": "living.tv-gear",
           "asset": "tv-gear",
-          "name": "Our TV gear: the 2 black speakers (21 x 39, no subwoofer) on slim black floor stands right against both ends of the TV bench (~2.2 m apart, cable max 2.5 m), media box, smart display, the cable between them (down the posts, along the floor behind the bench)",
+          "name": "Our TV gear: the 2 black speakers (21 x 39, no subwoofer) on slim black floor stands, the left one 5 cm off the balcony wall and 5 cm from the TV bench, the right one right against it (~2.3 m apart, cable max 2.5 m), media box, smart display, the cable between them (down the posts, along the floor behind the bench)",
           "tags": [
             "tv",
             "speakers",
@@ -961,11 +961,12 @@
             "speakers": "stands",
             "standFloor": 50,
             "standTop": 70,
-            "standGap": 0
+            "standGapL": 5,
+            "standGapR": 0
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 0,
+            "offset": 5,
             "elevation": 50,
             "gap": 0
           },

@@ -44,6 +44,14 @@
     "standGap": {
       "default": 6,
       "description": "stands: gap between the unit end and the stand"
+    },
+    "standGapL": {
+      "default": "",
+      "description": "stands: gap at the left (-x) end, overrides standGap"
+    },
+    "standGapR": {
+      "default": "",
+      "description": "stands: gap at the right (+x) end, overrides standGap"
     }
   }
 }
