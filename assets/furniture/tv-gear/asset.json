@@ -21,7 +21,7 @@
     },
     "speakers": {
       "default": true,
-      "description": "true (standing, turned in) | flat (lying on their side, on a shelf under a wall TV) | false"
+      "description": "true (standing on the unit, turned in) | flat (lying on their side, on a shelf under a wall TV) | stands (on black floor stands just outside both ends) | false"
     },
     "box": {
       "default": true
@@ -32,6 +32,18 @@
     },
     "gap": {
       "default": 6
+    },
+    "standFloor": {
+      "default": 0,
+      "description": "stands: cm from this item down to the floor (= its elevation)"
+    },
+    "standTop": {
+      "default": 70,
+      "description": "stands: stand height from the floor"
+    },
+    "standGap": {
+      "default": 6,
+      "description": "stands: gap between the unit end and the stand"
     }
   }
 }

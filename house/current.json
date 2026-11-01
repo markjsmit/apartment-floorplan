@@ -773,15 +773,15 @@
           "id": "living.tall-cabinet",
           "asset": "old-house-tall-cabinet",
           "params": {},
-          "name": "Our tall grey-wood closet from the old house (75 wide, door + 3 drawers), in the window corner next to the TV bench",
+          "name": "Our tall grey-oak closet from the old house (75 wide, door + 3 drawers), behind the sofa, lined up with the edge of the big-window curtain",
           "tags": [
             "closet",
             "tall cabinet",
             "ours"
           ],
           "against": {
-            "wall": "living.wall-1",
-            "offset": 0,
+            "wall": "living.wall-5",
+            "offset": 477,
             "elevation": 0,
             "gap": 0
           },
@@ -791,6 +791,115 @@
               "note": "75 wide x 45 deep measured by Mark (same depth as the TV bench); height 190 estimated from photo 8332e4e5"
             }
           ]
+        },
+        {
+          "id": "living.cabinet-plant",
+          "asset": "plant",
+          "params": {
+            "kind": "trailing",
+            "height": 60,
+            "spread": 18,
+            "potDiameter": 16,
+            "potColor": "#efe6d4",
+            "drop": 38,
+            "seed": "cab-pothos"
+          },
+          "name": "Pothos on top of the tall closet, trailing down its side",
+          "tags": [
+            "plant"
+          ],
+          "position": [
+            22,
+            190,
+            196
+          ],
+          "rotation": 0,
+          "allowOverlap": [
+            "living.tall-cabinet"
+          ]
+        },
+        {
+          "id": "living.side-table",
+          "asset": "design-table",
+          "params": {
+            "shape": "round",
+            "width": 45,
+            "depth": 45,
+            "height": 55,
+            "base": "pedestal",
+            "material": "travertine",
+            "legMaterial": "travertine"
+          },
+          "name": "Small round travertine side table ø45 on a pedestal (beige stone like the tiles; the grey oak is not sold here), next to the closet",
+          "tags": [
+            "side table"
+          ],
+          "against": {
+            "wall": "living.wall-5",
+            "offset": 424,
+            "elevation": 0,
+            "gap": 0
+          }
+        },
+        {
+          "id": "living.side-lamp",
+          "asset": "table-lamp",
+          "params": {
+            "shape": "mushroom",
+            "height": 32,
+            "diameter": 24,
+            "color": "#f3ebdc",
+            "baseColor": "#c49c68"
+          },
+          "name": "Cream mushroom table lamp on the side table (cozy light)",
+          "tags": [
+            "table lamp"
+          ],
+          "position": [
+            18,
+            55,
+            285
+          ],
+          "rotation": 90
+        },
+        {
+          "id": "living.side-books",
+          "asset": "table-decor",
+          "params": {
+            "kind": "books"
+          },
+          "name": "Stack of books on the side table",
+          "tags": [
+            "decor"
+          ],
+          "position": [
+            28,
+            55,
+            259
+          ],
+          "rotation": 80
+        },
+        {
+          "id": "living.side-art",
+          "asset": "wall-art",
+          "params": {
+            "width": 50,
+            "height": 60,
+            "frameColor": "#c49c68",
+            "art": "#efe8dc,#b86a4c,#7d8a62",
+            "seed": "mcm"
+          },
+          "name": "Warm print 50 x 60 (cream, terracotta, olive) in an oak frame over the side table",
+          "tags": [
+            "art",
+            "print"
+          ],
+          "against": {
+            "wall": "living.wall-5",
+            "offset": 421.5,
+            "elevation": 100,
+            "gap": 0
+          }
         },
         {
           "id": "living.sideboard",
@@ -805,7 +914,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 75,
+            "offset": 26,
             "elevation": 0,
             "gap": 0
           },
@@ -826,7 +935,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 98.5,
+            "offset": 49.5,
             "elevation": 59,
             "gap": 0
           },
@@ -838,7 +947,7 @@
         {
           "id": "living.tv-gear",
           "asset": "tv-gear",
-          "name": "Our TV gear like now: 2 compact black speakers at the ends of the TV unit, media box, smart display",
+          "name": "Our TV gear: the 2 black speakers (21 x 39, no subwoofer) on slim black floor stands right against both ends of the TV bench (~2.2 m apart, cable max 2.5 m), media box, smart display",
           "tags": [
             "tv",
             "speakers",
@@ -848,21 +957,26 @@
             "width": 192,
             "depth": 45,
             "gap": 4,
-            "display": "left"
+            "display": "left",
+            "speakers": "stands",
+            "standFloor": 50,
+            "standTop": 70,
+            "standGap": 0
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 75,
+            "offset": 26,
             "elevation": 50,
             "gap": 0
           },
           "allowOverlap": [
-            "living.tv-unit",
+            "living.broom-closet",
+            "living.corner-board",
+            "living.corner-shelves",
+            "living.olive",
             "living.sideboard",
             "living.tv",
-            "living.olive",
-            "living.broom-closet",
-            "living.corner-board"
+            "living.tv-unit"
           ]
         },
         {
@@ -885,7 +999,7 @@
         {
           "id": "living.sofa-console",
           "asset": "sofa-console",
-          "name": "Light oak sofa console 200 x 25 x 85 right behind the sofa: plant, books, a game on top, books + a box below",
+          "name": "Light oak sofa console 200 x 25 x 85 right behind the sofa: standing plant, books, a game on top, books + a box below",
           "tags": [
             "console",
             "sofa table"
@@ -896,7 +1010,7 @@
             "height": 85,
             "material": "wood-oak-light",
             "legMaterial": "wood-oak-light",
-            "top": "plant books bowls -",
+            "top": "upright books bowls -",
             "shelf": "books",
             "colors": "#d8d2c6,#8c877c,#3f3f3d",
             "seed": "mid-console"
@@ -1002,28 +1116,6 @@
           ]
         },
         {
-          "id": "living.floor-lamp",
-          "asset": "floor-lamp",
-          "name": "Oak arc floor lamp with a rice-paper lantern (window corner, TV-point outlet)",
-          "tags": [
-            "lamp"
-          ],
-          "params": {
-            "height": 185,
-            "shade": "arc",
-            "shadeColor": "#fff8ec",
-            "baseColor": "#c49c68",
-            "shadeMaterial": "rice-paper"
-          },
-          "position": [
-            22,
-            0,
-            175
-          ],
-          "rotation": 90,
-          "light": "decorative"
-        },
-        {
           "id": "living.corner-shelves",
           "asset": "corner-cabinet",
           "name": "Open oak corner shelves on slim posts (white at the walls, black at the back), no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
@@ -1112,27 +1204,6 @@
             "living.shelf-plant-1",
             "living.shelf-plant-2"
           ]
-        },
-        {
-          "id": "living.art",
-          "asset": "wall-art",
-          "name": "Warm print (cream, terracotta, olive) in an oak frame behind the sofa",
-          "tags": [
-            "art"
-          ],
-          "params": {
-            "width": 100,
-            "height": 70,
-            "frameColor": "#c49c68",
-            "art": "#efe8dc,#b86a4c,#7d8a62",
-            "seed": "mcm"
-          },
-          "against": {
-            "wall": "living.wall-5",
-            "offset": 385,
-            "elevation": 105,
-            "gap": 0
-          }
         },
         {
           "id": "living.coffee-bowl",
@@ -1553,176 +1624,40 @@
         },
         {
           "id": "living.chair-1",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
+          "asset": "old-house-dining-chair",
+          "name": "Our black upholstered dining chair from the old house (one on each side; 2 of them)",
           "tags": [
-            "dining chair"
+            "dining chair",
+            "ours"
           ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
+          "params": {},
           "position": [
-            43,
+            50,
             0,
-            412
+            477
           ],
           "rotation": 90,
           "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
+            "living.dining-table"
           ]
         },
         {
           "id": "living.chair-4",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
+          "asset": "old-house-dining-chair",
+          "name": "Our black upholstered dining chair from the old house (one on each side; 2 of them)",
           "tags": [
-            "dining chair"
+            "dining chair",
+            "ours"
           ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
+          "params": {},
           "position": [
-            167,
+            160,
             0,
-            412
+            477
           ],
           "rotation": -90,
           "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-2",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
-          "position": [
-            43,
-            0,
-            472
-          ],
-          "rotation": 90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-5",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
-          "position": [
-            167,
-            0,
-            472
-          ],
-          "rotation": -90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-3",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
-          "position": [
-            43,
-            0,
-            532
-          ],
-          "rotation": 90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-6",
-          "asset": "design-chair",
-          "name": "Round dining chair, shallow seat (46 deep): cream bouclé seat, rattan back, oak legs (pushed in until the back touches the table edge)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "round",
-            "seatColor": "#ebe2d2",
-            "backColor": "#ffffff",
-            "legColor": "",
-            "seatMaterial": "boucle",
-            "backMaterial": "rattan-weave",
-            "legMaterial": "wood-oak-light",
-            "width": 44,
-            "depth": 46
-          },
-          "position": [
-            167,
-            0,
-            532
-          ],
-          "rotation": -90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
+            "living.dining-table"
           ]
         },
         {
@@ -2074,24 +2009,6 @@
             "living.sofa-console"
           ],
           "name": "Warm LED strip under the sofa console top, lighting the books on the lower shelf (cozy light, plugs in behind the sofa)"
-        },
-        {
-          "id": "living.corner-globe",
-          "asset": "table-lamp",
-          "params": {
-            "shape": "globe",
-            "diameter": 35,
-            "color": "#f6efe4",
-            "baseColor": "#c49c68",
-            "intensity": 3500
-          },
-          "position": [
-            505,
-            0,
-            25
-          ],
-          "rotation": 0,
-          "name": "Opal glass globe lamp on the floor under the sofa window, next to the closet (cozy light, TV-wall outlet)"
         },
         {
           "id": "living.coffee-candles",

@@ -1348,6 +1348,10 @@ function shelfGroup(kind: string, id: string, x: number, y: number, w: number, d
   } else if (kind === 'whisky' || kind === 'games') {
     // display shelf: bottles with tumblers, or a stack of board games
     out.push(...(kind === 'whisky' ? whiskyRow : gameStack)(id, x, y, 1, w, d - 1, 32));
+  } else if (kind === 'upright') {
+    // a standing (not trailing) pot plant, ~35 cm, cream pot
+    const pl = plant({ kind: 'bush', height: 35, spread: 20, potDiameter: 13, potColor: '#efe6d4', seed: id });
+    out.push(...pl.map((pt) => ({ ...pt, id: `${id}-${pt.id}`, position: [pt.position[0] + x, pt.position[1] + y, pt.position[2] + zc - 7] as Vec3 })));
   } else if (kind === 'plant' || kind === 'herbs') {
     const pd = kind === 'plant' ? 12 : 10;
     const pl = plant(kind === 'plant'
@@ -1465,10 +1469,26 @@ export function tvGear(p: Record<string, unknown>): Part[] {
     }
     } else if (p.speakers !== false) {
     const [sw, sh, sd] = [21, 39, 28]; // our bookshelf speakers (Mark: front 21 x 39, depth ~28)
+    // speakers: 'stands' = on slim black floor stands just outside both ends of the unit; standFloor = how far the floor is
+    // below this item (= its elevation, the unit's height), standTop = stand height from the floor
+    const stands = p.speakers === 'stands';
+    const floorY = -num(p.standFloor, 0);
+    const standTop = num(p.standTop, 70);
+    const sy = stands ? floorY + standTop : 0; // speaker bottom
+    if (stands) {
+      for (const sx of [-1, 1]) {
+        const x = sx * (W / 2 + num(p.standGap, 6) + 13);
+        const z = D / 2;
+        const k = sx > 0 ? 'r' : 'l';
+        parts.push(box(`stand-${k}-base`, ['stand'], [26, 2, 26], [x, floorY + 1, z], { ...black, radius: 0.8 }));
+        parts.push(box(`stand-${k}-post`, ['stand'], [5, standTop - 4, 5], [x, floorY + 2 + (standTop - 4) / 2, z], black));
+        parts.push(box(`stand-${k}-top`, ['stand'], [20, 2, 24], [x, floorY + standTop - 1, z], { ...black, radius: 0.5 }));
+      }
+    }
     for (const sx of [-1, 1]) {
-      const x = sx * (W / 2 - sw / 2 - 3); // turned in, its back corners stay on the unit
-      const z = D - sd / 2 - 2;
-      const yaw = -sx * 10; // turned in towards the middle of the room
+      const x = stands ? sx * (W / 2 + num(p.standGap, 6) + 13) : sx * (W / 2 - sw / 2 - 3); // turned in, its back corners stay on the unit
+      const z = stands ? D / 2 : D - sd / 2 - 2;
+      const yaw = stands ? 0 : -sx * 10; // on the unit: turned in towards the middle of the room; on stands: straight
       const k = sx > 0 ? 'r' : 'l';
       const turn = (pt: Part): Part => {
         const dx = pt.position[0] - x;
@@ -1477,10 +1497,10 @@ export function tvGear(p: Record<string, unknown>): Part[] {
         return { ...pt, position: [x + dx * Math.cos(r) + dz * Math.sin(r), pt.position[1], z - dx * Math.sin(r) + dz * Math.cos(r)], rotation: [pt.rotation[0], pt.rotation[1] + yaw, pt.rotation[2]] };
       };
       [
-        box(`speaker-${k}`, ['speaker'], [sw, sh, sd], [x, sh / 2, z], { ...black, radius: 0.6 }),
-        { ...cyl(`speaker-${k}-woofer`, ['speaker'], 8, 0.8, [x, 14, z + sd / 2 + 0.2], { color: '#2e2e30' }), rotation: [90, 0, 0] as Vec3 },
-        { ...cyl(`speaker-${k}-cone`, ['speaker'], 3, 0.9, [x, 14, z + sd / 2 + 0.4], { color: '#4a4a4c' }), rotation: [90, 0, 0] as Vec3 },
-        { ...cyl(`speaker-${k}-tweeter`, ['speaker'], 2.6, 0.8, [x, 31, z + sd / 2 + 0.2], { color: '#3a3a3c' }), rotation: [90, 0, 0] as Vec3 },
+        box(`speaker-${k}`, ['speaker'], [sw, sh, sd], [x, sy + sh / 2, z], { ...black, radius: 0.6 }),
+        { ...cyl(`speaker-${k}-woofer`, ['speaker'], 8, 0.8, [x, sy + 14, z + sd / 2 + 0.2], { color: '#2e2e30' }), rotation: [90, 0, 0] as Vec3 },
+        { ...cyl(`speaker-${k}-cone`, ['speaker'], 3, 0.9, [x, sy + 14, z + sd / 2 + 0.4], { color: '#4a4a4c' }), rotation: [90, 0, 0] as Vec3 },
+        { ...cyl(`speaker-${k}-tweeter`, ['speaker'], 2.6, 0.8, [x, sy + 31, z + sd / 2 + 0.2], { color: '#3a3a3c' }), rotation: [90, 0, 0] as Vec3 },
       ].forEach((pt) => parts.push(turn(pt)));
     }
   }

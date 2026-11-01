@@ -1,14 +1,14 @@
 {
   "meta": {
-    "name": "(T) Lived-in green",
+    "name": "Old set · closet next to the TV",
     "kind": "saved",
-    "note": "Moodboard 4 (Concept 1): our own oak TV bench, a weathered oak coffee table, a jute rug, cream throws, a dark wood dining table with blue-grey chairs under 3 black pendants, an arched black mirror at the entrance, lots of plants, linen curtains.",
+    "note": "Our old grey-oak set (TV bench 192, coffee table 130x65, dining table 160x90) with the tall closet in the window corner next to the TV bench, like before; speakers on the bench, the warm print behind the sofa, arc lamp by the window",
     "location": {
       "lat": 32.0853,
       "lon": 34.7818,
       "label": "Tel Aviv"
     },
-    "createdAt": "2026-10-29T18:00:05.776Z",
+    "createdAt": "2026-11-01T08:28:31.687Z",
     "rooms": [
       "living"
     ]
@@ -774,43 +774,101 @@
           "builtIn": true
         },
         {
+          "id": "living.tall-cabinet",
+          "asset": "old-house-tall-cabinet",
+          "params": {},
+          "name": "Our tall grey-oak closet from the old house (75 wide, door + 3 drawers), in the window corner next to the TV bench",
+          "tags": [
+            "closet",
+            "tall cabinet",
+            "ours"
+          ],
+          "against": {
+            "wall": "living.wall-1",
+            "offset": 0,
+            "elevation": 0,
+            "gap": 0
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "75 wide x 45 deep measured by Mark (same depth as the TV bench); height 190 estimated from photo 8332e4e5"
+            }
+          ]
+        },
+        {
+          "id": "living.cabinet-plant",
+          "asset": "plant",
+          "params": {
+            "kind": "trailing",
+            "height": 60,
+            "spread": 18,
+            "potDiameter": 16,
+            "potColor": "#efe6d4",
+            "drop": 38,
+            "seed": "cab-pothos"
+          },
+          "name": "Pothos on top of the tall closet, trailing down its side",
+          "tags": [
+            "plant"
+          ],
+          "position": [
+            562,
+            190,
+            28
+          ],
+          "rotation": 0,
+          "allowOverlap": [
+            "living.tall-cabinet"
+          ]
+        },
+        {
           "id": "living.sideboard",
           "asset": "old-house-tv-bench",
-          "name": "Our grey-oak TV bench",
+          "name": "Our grey-oak TV bench from the old house (192 wide, open shelves, TV on top)",
           "tags": [
             "sideboard",
-            "tv unit"
+            "tv unit",
+            "tv bench",
+            "ours"
           ],
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 25,
+            "offset": 75,
             "elevation": 0,
             "gap": 0
-          }
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "192 wide x 45 deep measured by Mark (same depth as the closet); height 50 estimated from photos"
+            }
+          ]
         },
         {
           "id": "living.tv",
           "asset": "old-house-tv",
-          "name": "Our 65\" TV on the walnut sideboard (~3.6 m)",
+          "name": "Our 65\" TV on the wall over the grey-oak TV bench (centre ~110, ~3.6 m from the sofa)",
           "tags": [
             "tv"
           ],
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 48.5,
-            "elevation": 50,
-            "gap": 4
+            "offset": 98.5,
+            "elevation": 59,
+            "gap": 0
           },
           "allowOverlap": [
             "living.sideboard"
-          ]
+          ],
+          "state": "wall"
         },
         {
           "id": "living.tv-gear",
           "asset": "tv-gear",
-          "name": "Our TV gear like now: 2 compact black speakers at the ends of the TV unit, media box, smart display",
+          "name": "Our TV gear: the 2 black speakers (21 x 39) standing on the ends of the TV bench (no room for stands: the closet is in the corner), media box, smart display",
           "tags": [
             "tv",
             "speakers",
@@ -824,17 +882,18 @@
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 25,
+            "offset": 75,
             "elevation": 50,
             "gap": 0
           },
           "allowOverlap": [
-            "living.tv-unit",
+            "living.broom-closet",
+            "living.corner-board",
+            "living.corner-shelves",
+            "living.olive",
             "living.sideboard",
             "living.tv",
-            "living.olive",
-            "living.broom-closet",
-            "living.corner-board"
+            "living.tv-unit"
           ]
         },
         {
@@ -857,7 +916,7 @@
         {
           "id": "living.sofa-console",
           "asset": "sofa-console",
-          "name": "Walnut + black steel sofa console 200 x 25 x 85 right behind the sofa: plant, books, a game on top, books + a box below",
+          "name": "Light oak sofa console 200 x 25 x 85 right behind the sofa: standing plant, books, a game on top, books + a box below",
           "tags": [
             "console",
             "sofa table"
@@ -866,9 +925,9 @@
             "width": 200,
             "depth": 25,
             "height": 85,
-            "material": "wood-grey-oak-rustic",
-            "legMaterial": "metal-black",
-            "top": "plant books bowls -",
+            "material": "wood-oak-light",
+            "legMaterial": "wood-oak-light",
+            "top": "upright books bowls -",
             "shelf": "books",
             "colors": "#d8d2c6,#8c877c,#3f3f3d",
             "seed": "mid-console"
@@ -886,14 +945,14 @@
         {
           "id": "living.rug",
           "asset": "rug",
-          "name": "Plain wool rug 250 x 360, sand with a thin border (under the couch front + the sideboard front legs)",
+          "name": "Chunky jute rug 250 x 360 (under the couch front + the sideboard front legs)",
           "tags": [
             "rug"
           ],
           "params": {
             "width": 360,
             "depth": 250,
-            "color": "#cdb38a",
+            "color": "#cbb085",
             "material": "jute",
             "pattern": "",
             "colors": "#d9a43a,#2c6b6b,#b8613f",
@@ -911,12 +970,12 @@
         {
           "id": "living.cushions",
           "asset": "cushions",
-          "name": "Cream linen cushions + a cream throw",
+          "name": "Cream linen, terracotta + olive cushions, a sage throw",
           "tags": [
             "cushions"
           ],
           "params": {
-            "colors": "#e8e0d0,#c9b79c,#d8cdb8",
+            "colors": "#e8e0d0,#b86a4c,#9aa07e",
             "size": 43,
             "positions": [
               [
@@ -936,7 +995,7 @@
               ]
             ],
             "material": "linen-white",
-            "throwColor": "#efe8dc"
+            "throwColor": "#7d8a62"
           },
           "position": [
             175,
@@ -950,22 +1009,13 @@
         },
         {
           "id": "living.coffee-table",
-          "asset": "coffee-table-drawers",
-          "name": "Walnut coffee table on a black steel frame: remote drawers, open shelf, deep drawer",
+          "asset": "old-house-coffee-table",
+          "name": "Our grey-oak coffee table from the old house (130 x 65, shelf underneath)",
           "tags": [
             "coffee table",
-            "drawers"
+            "ours"
           ],
-          "params": {
-            "width": 120,
-            "depth": 60,
-            "height": 45,
-            "drawers": 2,
-            "base": "box",
-            "material": "wood-grey-oak-rustic",
-            "legMaterial": "wood-grey-oak-rustic",
-            "pullColor": "#1d1d1f"
-          },
+          "params": {},
           "position": [
             370,
             0,
@@ -974,32 +1024,40 @@
           "rotation": -90,
           "allowOverlap": [
             "living.sofa"
+          ],
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "130 x 65 measured by Mark; height 45 estimated"
+            }
           ]
         },
         {
           "id": "living.floor-lamp",
           "asset": "floor-lamp",
-          "name": "Vintage globe floor lamp, black (מנורת עמידה שחור דגם וינטג') — Betili (ביתילי) ₪763 (at the big window, TV-point outlet)",
+          "name": "Oak arc floor lamp with a rice-paper lantern (window corner, TV-point outlet)",
           "tags": [
             "lamp"
           ],
           "params": {
-            "height": 160,
-            "shade": "drum",
-            "shadeColor": "#f1ebe0",
-            "baseColor": "#1d1d1f"
+            "height": 185,
+            "shade": "arc",
+            "shadeColor": "#fff8ec",
+            "baseColor": "#c49c68",
+            "shadeMaterial": "rice-paper"
           },
           "position": [
             22,
             0,
             175
           ],
-          "rotation": 90
+          "rotation": 90,
+          "light": "decorative"
         },
         {
           "id": "living.corner-shelves",
           "asset": "corner-cabinet",
-          "name": "Open walnut corner shelves on slim black steel posts, no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
+          "name": "Open oak corner shelves on slim posts (white at the walls, black at the back), no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
           "tags": [
             "shelves",
             "whisky",
@@ -1016,8 +1074,9 @@
             "height": 200,
             "shelves": 6,
             "material": "white-laminate",
-            "shelfMaterial": "walnut",
-            "contents": "books books whisky whisky books"
+            "shelfMaterial": "wood-oak-light",
+            "contents": "books books whisky whisky books",
+            "wallPostColor": "#ffffff"
           },
           "position": [
             585,
@@ -1086,42 +1145,21 @@
           ]
         },
         {
-          "id": "living.art",
-          "asset": "wall-art",
-          "name": "Calm print (stone, grey, charcoal) behind the sofa",
-          "tags": [
-            "art"
-          ],
-          "params": {
-            "width": 100,
-            "height": 70,
-            "frameColor": "#1d1d1f",
-            "art": "#e9e1d2,#8a8f7a,#c4551f",
-            "seed": "mcm"
-          },
-          "against": {
-            "wall": "living.wall-5",
-            "offset": 385,
-            "elevation": 105,
-            "gap": 0
-          }
-        },
-        {
           "id": "living.coffee-bowl",
           "asset": "table-decor",
-          "name": "Mustard ceramic bowl on the coffee table",
+          "name": "Terracotta ceramic bowl on the coffee table",
           "tags": [
             "decor"
           ],
           "params": {
             "kind": "bowl",
-            "color": "#3a3a3a",
+            "color": "#c98b6b",
             "diameter": 24
           },
           "position": [
-            340,
+            335,
             45,
-            110
+            95
           ],
           "rotation": 0,
           "allowOverlap": [
@@ -1132,19 +1170,18 @@
         {
           "id": "living.fig",
           "asset": "plant",
-          "name": "Olive tree in a woven basket",
+          "name": "Fiddle-leaf fig (פיקוס כינורי) XXL, min. 160 cm — Plant It (online nursery) ₪360",
           "tags": [
             "plant"
           ],
           "params": {
-            "kind": "tree",
-            "height": 170,
+            "kind": "fig",
+            "height": 160,
             "seed": "fig",
             "spread": 60,
             "potDiameter": 32,
-            "potColor": "#c8a46e",
-            "potMaterial": "rattan-weave",
-            "model": "leafy-tree"
+            "potColor": "#b86a4c",
+            "potMaterial": "plaster"
           },
           "position": [
             38,
@@ -1165,7 +1202,7 @@
           "position": [
             440,
             150,
-            339
+            337
           ],
           "rotation": 180,
           "allowOverlap": [
@@ -1176,7 +1213,7 @@
         {
           "id": "living.display-column",
           "asset": "ikea-kallax",
-          "name": "KALLAX-style column 1x5 on an underframe (~200, as tall as the hall stand, white) next to the hall stand on the wall side, facing the living room: our whisky, games + books on show",
+          "name": "KALLAX column 1x5 on an underframe (~200, as tall as the hall stand, white) next to the hall stand, facing the living room: a drop-off by the table (laptop, things that must come off the table fast), books on top, 2 drawer inserts at the bottom for paperwork",
           "tags": [
             "kallax",
             "display",
@@ -1190,12 +1227,19 @@
             "color": "white",
             "contents": [
               "books",
-              "whisky",
-              "games",
-              "whisky",
-              "games"
+              "",
+              "laptop",
+              "",
+              ""
             ],
-            "seed": "ind-1x5"
+            "seed": "ind-1x5",
+            "inserts": [
+              "",
+              "",
+              "",
+              "drawers",
+              "drawers"
+            ]
           },
           "position": [
             21,
@@ -1259,20 +1303,39 @@
           ]
         },
         {
+          "id": "living.art",
+          "asset": "wall-art",
+          "name": "Warm print (cream, terracotta, olive) in an oak frame behind the sofa",
+          "tags": [
+            "art"
+          ],
+          "params": {
+            "width": 100,
+            "height": 70,
+            "frameColor": "#c49c68",
+            "art": "#efe8dc,#b86a4c,#7d8a62",
+            "seed": "mcm"
+          },
+          "against": {
+            "wall": "living.wall-5",
+            "offset": 385,
+            "elevation": 105,
+            "gap": 0
+          }
+        },
+        {
           "id": "living.passage-mirror",
           "asset": "wall-art",
-          "name": "Arched black floor-length mirror on the passage wall",
+          "name": "Organic (amorphic) frameless mirror ~64 x 160 on the passage wall",
           "tags": [
             "mirror",
             "entry"
           ],
           "params": {
-            "organic": false,
-            "width": 60,
-            "height": 170,
-            "seed": "amorph",
-            "arch": true,
-            "frameColor": "#1d1d1f"
+            "organic": true,
+            "width": 64,
+            "height": 160,
+            "seed": "amorph"
           },
           "against": {
             "wall": "living.wall-5",
@@ -1496,219 +1559,110 @@
         },
         {
           "id": "living.dining-table",
-          "asset": "design-table",
-          "name": "Extendable table 180 (230 with the leaf) x 80, white top + oak legs, running north-south, its end against the back of the hall stand",
+          "asset": "old-house-dining-table",
+          "name": "Our grey-oak dining table from the old house (160 x 90), running north-south ~60 cm off the dining wall, its end against the back of the hall stand",
           "tags": [
             "dining table",
-            "extendable"
+            "ours"
           ],
-          "params": {
-            "width": 180,
-            "depth": 80,
-            "base": "legs",
-            "material": "wood-dark",
-            "legMaterial": "wood-dark"
-          },
+          "params": {},
           "position": [
-            45,
+            60,
             0,
-            467
+            477
           ],
           "rotation": 90,
           "allowOverlap": [
             "living.divider"
+          ],
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "160 x 90 measured by Mark; height 76 estimated"
+            }
           ]
         },
         {
           "id": "living.chair-1",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
+          "asset": "old-house-dining-chair",
+          "name": "Our black upholstered dining chair from the old house (one on each side; 2 of them)",
           "tags": [
-            "dining chair"
+            "dining chair",
+            "ours"
           ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
+          "params": {},
           "position": [
-            25,
+            50,
             0,
-            411
+            477
           ],
           "rotation": 90,
           "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
+            "living.dining-table"
           ]
         },
         {
           "id": "living.chair-4",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
+          "asset": "old-house-dining-chair",
+          "name": "Our black upholstered dining chair from the old house (one on each side; 2 of them)",
           "tags": [
-            "dining chair"
+            "dining chair",
+            "ours"
           ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
+          "params": {},
           "position": [
-            145,
+            160,
             0,
-            411
+            477
           ],
           "rotation": -90,
           "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-2",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
-          "position": [
-            25,
-            0,
-            469
-          ],
-          "rotation": 90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-5",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
-          "position": [
-            145,
-            0,
-            469
-          ],
-          "rotation": -90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-3",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
-          "position": [
-            25,
-            0,
-            527
-          ],
-          "rotation": 90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
-          ]
-        },
-        {
-          "id": "living.chair-6",
-          "asset": "design-chair",
-          "name": "Rattan dining chair (pushed in)",
-          "tags": [
-            "dining chair"
-          ],
-          "params": {
-            "style": "wood",
-            "seatColor": "#4e5866",
-            "backColor": "#4e5866",
-            "legColor": "",
-            "seatMaterial": "fabric-grey",
-            "backMaterial": "fabric-grey",
-            "legMaterial": "wood-dark",
-            "width": 44
-          },
-          "position": [
-            145,
-            0,
-            527
-          ],
-          "rotation": -90,
-          "allowOverlap": [
-            "living.dining-table",
-            "living.banquette"
+            "living.dining-table"
           ]
         },
         {
           "id": "living.pendant",
           "asset": "pendant-lamp",
-          "name": "3 black dome pendants in a row over the table",
+          "name": "Linen drum pendant ø40",
           "tags": [
             "lamp"
           ],
           "params": {
             "ceiling": 270,
             "bottom": 150,
-            "shape": "dome",
-            "diameter": 28,
-            "count": 3,
-            "spacing": 50,
-            "color": "#1d1d1f"
+            "shape": "drum",
+            "diameter": 40,
+            "color": "#efe6d6",
+            "shadeMaterial": "linen-white"
           },
           "position": [
-            85,
+            105,
             0,
-            427
+            437
           ],
-          "rotation": 90
+          "rotation": 0
+        },
+        {
+          "id": "living.pendant-2",
+          "asset": "pendant-lamp",
+          "name": "Linen drum pendant ø40",
+          "tags": [
+            "lamp"
+          ],
+          "params": {
+            "ceiling": 270,
+            "bottom": 150,
+            "shape": "drum",
+            "diameter": 40,
+            "color": "#efe6d6",
+            "shadeMaterial": "linen-white"
+          },
+          "position": [
+            105,
+            0,
+            517
+          ],
+          "rotation": 0
         },
         {
           "id": "living.flowers",
@@ -1726,9 +1680,9 @@
             "flowers": "#efe6d6"
           },
           "position": [
-            85,
-            75,
-            458
+            105,
+            76,
+            477
           ],
           "rotation": 0,
           "allowOverlap": [
@@ -1779,53 +1733,53 @@
           ]
         },
         {
-          "id": "living.pillar-print",
-          "asset": "wall-art",
-          "name": "Framed print on the pillar (black frame)",
+          "id": "living.pillar-cladding",
+          "asset": "slat-panel",
+          "name": "Oak slats on black felt on the pillar (ready-made acoustic panels)",
           "tags": [
-            "pillar",
-            "decor"
+            "pillar"
           ],
           "params": {
-            "width": 36,
-            "height": 50,
-            "frameColor": "#1d1d1f",
-            "art": "#e9e1d2,#3a3a3a,#8a8f7a",
-            "seed": "lived"
+            "width": 116,
+            "height": 270,
+            "depth": 2,
+            "material": "wood-oak-light"
           },
           "position": [
-            488,
-            125,
+            452,
+            0,
             339
           ],
           "rotation": 180,
           "allowOverlap": [
-            "living.pillar",
-            "living.clock"
+            "living.pillar"
           ]
         },
         {
-          "id": "living.tv-plant",
-          "asset": "plant",
-          "name": "Rubber plant by the TV bench",
+          "id": "living.pouf",
+          "asset": "counter-stool",
+          "name": "Chunky jute pouf by the coffee table",
           "tags": [
-            "plant"
+            "pouf",
+            "seat"
           ],
           "params": {
-            "kind": "fig",
-            "height": 130,
-            "spread": 40,
-            "potDiameter": 28,
-            "potColor": "#e9e4da",
-            "leafColor": "#2f4a2c",
-            "seed": "tvplant"
+            "seatHeight": 40,
+            "seatSize": 50,
+            "base": "drum",
+            "seatMaterial": "jute",
+            "legMaterial": "jute",
+            "back": 0
           },
           "position": [
-            562,
+            440,
             0,
-            237
+            225
           ],
-          "rotation": 0
+          "rotation": 0,
+          "allowOverlap": [
+            "living.rug"
+          ]
         },
         {
           "id": "living.curtain-balcony",
@@ -1903,11 +1857,11 @@
             "living.chair-3",
             "living.chair-6",
             "living.pendant",
+            "living.pendant-2",
             "living.flowers",
             "living.fridge",
             "living.tami4",
             "living.pillar-print",
-            "living.tv-plant",
             "living.curtain-window"
           ]
         },
@@ -1987,13 +1941,52 @@
             "living.chair-3",
             "living.chair-6",
             "living.pendant",
+            "living.pendant-2",
             "living.flowers",
             "living.fridge",
             "living.tami4",
             "living.pillar-print",
-            "living.tv-plant",
             "living.curtain-balcony"
           ]
+        },
+        {
+          "id": "living.console-led",
+          "asset": "led-strip",
+          "params": {
+            "length": 190,
+            "axis": "x",
+            "role": "decorative",
+            "intensity": 5,
+            "color": "#ffd2a0"
+          },
+          "position": [
+            161.5,
+            82.5,
+            172
+          ],
+          "rotation": -90,
+          "allowOverlap": [
+            "living.sofa-console"
+          ],
+          "name": "Warm LED strip under the sofa console top, lighting the books on the lower shelf (cozy light, plugs in behind the sofa)"
+        },
+        {
+          "id": "living.coffee-candles",
+          "asset": "candles",
+          "params": {
+            "count": 3,
+            "tray": true
+          },
+          "position": [
+            352,
+            45,
+            140
+          ],
+          "rotation": 0,
+          "allowOverlap": [
+            "living.coffee-table"
+          ],
+          "name": "Three cream pillar candles on an oak tray (decoration, never lit)"
         }
       ],
       "assumptions": [
@@ -2339,6 +2332,212 @@
             "balcony.rail-glass-north"
           ],
           "builtIn": true
+        },
+        {
+          "id": "balcony.bar-counter",
+          "asset": "railing-bar",
+          "name": "Floating bar counter on the railing (oak-look outdoor top, black steel brackets)",
+          "tags": [
+            "bar",
+            "bar table",
+            "floating bar",
+            "bar counter"
+          ],
+          "against": {
+            "wall": "balcony.wall-0",
+            "offset": 5
+          },
+          "params": {
+            "length": 255,
+            "depth": 40,
+            "height": 113
+          },
+          "allowOverlap": [
+            "balcony.rail-north",
+            "balcony.rail-glass-north"
+          ],
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "Design idea: 255 x 40 (3 stools, leaves room to drag the 2nd armchair to the lounge), top at 113 resting on the handrail (handrail top 110 is itself not measured). Check the building rules + that the handrail takes the load before buying; a version with 2 slim legs on the railing side is the fallback."
+            }
+          ]
+        },
+        {
+          "id": "balcony.bar-stool-1",
+          "asset": "counter-stool",
+          "name": "Backless outdoor bar stool (oak-look seat, black steel, seat 78) - to buy, a heavy one (wind on the 27th floor)",
+          "tags": [
+            "bar stool",
+            "stool",
+            "bar"
+          ],
+          "position": [
+            47,
+            0,
+            -135
+          ],
+          "rotation": 180,
+          "params": {
+            "seatHeight": 78,
+            "seat": "round",
+            "seatSize": 38,
+            "base": "four",
+            "seatMaterial": "wood-oak-light",
+            "legMaterial": "metal-black"
+          }
+        },
+        {
+          "id": "balcony.bar-stool-2",
+          "asset": "counter-stool",
+          "name": "Backless outdoor bar stool (oak-look seat, black steel, seat 78) - to buy, a heavy one (wind on the 27th floor)",
+          "tags": [
+            "bar stool",
+            "stool",
+            "bar"
+          ],
+          "position": [
+            131,
+            0,
+            -135
+          ],
+          "rotation": 180,
+          "params": {
+            "seatHeight": 78,
+            "seat": "round",
+            "seatSize": 38,
+            "base": "four",
+            "seatMaterial": "wood-oak-light",
+            "legMaterial": "metal-black"
+          }
+        },
+        {
+          "id": "balcony.bar-stool-3",
+          "asset": "counter-stool",
+          "name": "Backless outdoor bar stool (oak-look seat, black steel, seat 78) - to buy, a heavy one (wind on the 27th floor)",
+          "tags": [
+            "bar stool",
+            "stool",
+            "bar"
+          ],
+          "position": [
+            215,
+            0,
+            -135
+          ],
+          "rotation": 180,
+          "params": {
+            "seatHeight": 78,
+            "seat": "round",
+            "seatSize": 38,
+            "base": "four",
+            "seatMaterial": "wood-oak-light",
+            "legMaterial": "metal-black"
+          }
+        },
+        {
+          "id": "balcony.lounge-loveseat",
+          "asset": "old-house-rattan-loveseat",
+          "name": "Our rattan loveseat, back against the facade (new terracotta cushion, cream + olive pillows)",
+          "tags": [
+            "loveseat",
+            "bench",
+            "rattan",
+            "lounge",
+            "sofa"
+          ],
+          "against": {
+            "wall": "balcony.wall-2",
+            "offset": 78
+          },
+          "params": {
+            "cushionColor": "#a65a3d",
+            "pillows": "#ece4d2,#7d8450"
+          }
+        },
+        {
+          "id": "balcony.lounge-chair",
+          "asset": "old-house-rattan-armchair",
+          "name": "Our rattan armchair, damaged back against the east railing (new terracotta cushion)",
+          "tags": [
+            "armchair",
+            "chair",
+            "rattan",
+            "lounge"
+          ],
+          "against": {
+            "wall": "balcony.wall-1",
+            "offset": 43,
+            "gap": 2
+          },
+          "params": {
+            "cushionColor": "#a65a3d",
+            "pillows": "#ece4d2"
+          }
+        },
+        {
+          "id": "balcony.lounge-table",
+          "asset": "old-house-rattan-coffee-table",
+          "name": "Our rattan coffee table (glass top)",
+          "tags": [
+            "coffee table",
+            "table",
+            "rattan",
+            "lounge"
+          ],
+          "position": [
+            401,
+            0,
+            -152
+          ],
+          "rotation": 0
+        },
+        {
+          "id": "balcony.lounge-chair-2",
+          "asset": "old-house-rattan-armchair",
+          "name": "Our second rattan armchair in the west corner past the door, damaged back against the west railing, facing the door (new terracotta cushion)",
+          "tags": [
+            "armchair",
+            "chair",
+            "rattan",
+            "west corner"
+          ],
+          "against": {
+            "wall": "balcony.wall-3",
+            "offset": 2,
+            "gap": 2
+          },
+          "params": {
+            "cushionColor": "#a65a3d",
+            "pillows": "#7d8450"
+          }
+        },
+        {
+          "id": "balcony.wall-light",
+          "asset": "wall-lantern",
+          "params": {},
+          "against": {
+            "wall": "balcony.wall-2",
+            "offset": 145,
+            "elevation": 200
+          },
+          "name": "Black outdoor wall light between the window and the balcony door"
+        },
+        {
+          "id": "balcony.string-lights",
+          "asset": "string-lights",
+          "params": {
+            "length": 505,
+            "sag": 25,
+            "bulbs": 14
+          },
+          "position": [
+            15,
+            248,
+            -195
+          ],
+          "rotation": 0,
+          "name": "Warm festoon string lights along the front edge of the balcony ceiling (cozy light, outdoor socket)"
         }
       ],
       "assumptions": [
@@ -2626,6 +2825,237 @@
             "intensity": 12000
           },
           "builtIn": true
+        },
+        {
+          "id": "hallway.niche-low",
+          "asset": "tall-cabinet",
+          "name": "Low wall-hung cabinet in the niche (games + small living-room things)",
+          "tags": [
+            "niche cabinet",
+            "games",
+            "sideboard",
+            "dresser"
+          ],
+          "description": "NEW: buy/build - wall-hung so the floor runs under it (feels lighter)",
+          "params": {
+            "width": 81,
+            "depth": 38,
+            "height": 60,
+            "plinth": 0,
+            "handles": "none",
+            "columns": [
+              {
+                "stack": [
+                  {
+                    "kind": "drawer",
+                    "h": 16
+                  },
+                  {
+                    "kind": "door",
+                    "content": "games"
+                  }
+                ]
+              },
+              {
+                "stack": [
+                  {
+                    "kind": "drawer",
+                    "h": 16
+                  },
+                  {
+                    "kind": "door",
+                    "content": "boxes"
+                  }
+                ]
+              }
+            ]
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 0.5,
+            "elevation": 18
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "designed to fit the niche (123 wide, 38 deep from the footprint, not measured on site)"
+            }
+          ]
+        },
+        {
+          "id": "hallway.niche-high",
+          "asset": "tall-cabinet",
+          "name": "Top cabinet in the niche, up to the ceiling (things you need less often)",
+          "tags": [
+            "niche cabinet",
+            "top cabinet"
+          ],
+          "description": "NEW: buy/build - push-to-open, no handles",
+          "params": {
+            "width": 81,
+            "depth": 35,
+            "height": 35,
+            "plinth": 0,
+            "handles": "none",
+            "columns": [
+              {
+                "stack": [
+                  {
+                    "kind": "door",
+                    "content": "boxes"
+                  }
+                ]
+              },
+              {
+                "stack": [
+                  {
+                    "kind": "door",
+                    "content": "games"
+                  }
+                ]
+              }
+            ]
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 0.5,
+            "elevation": 196
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "designed to fit the niche (123 wide, 38 deep from the footprint, not measured on site)"
+            }
+          ]
+        },
+        {
+          "id": "hallway.broom-cabinet",
+          "asset": "tall-cabinet",
+          "name": "Broom cabinet (right third of the niche, floor to ceiling)",
+          "tags": [
+            "broom cabinet",
+            "cleaning",
+            "vacuum",
+            "mop",
+            "broom"
+          ],
+          "description": "NEW: buy/build - one tall door; vacuum on its dock, mop, broom, sprays on the top shelf",
+          "params": {
+            "width": 41,
+            "depth": 38,
+            "height": 230.5,
+            "plinth": 6,
+            "handles": "none",
+            "columns": [
+              {
+                "stack": [
+                  {
+                    "kind": "door",
+                    "content": "cleaning"
+                  }
+                ]
+              }
+            ]
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 82
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "niche 123 x 38 from the footprint (not measured); an outlet for the vacuum dock in the niche is assumed - hallway outlets not surveyed"
+            }
+          ]
+        },
+        {
+          "id": "hallway.niche-art",
+          "asset": "wall-art",
+          "name": "Warm print between the cabinets",
+          "tags": [
+            "art",
+            "painting"
+          ],
+          "params": {
+            "width": 56,
+            "height": 56,
+            "frameColor": "#c9b18f",
+            "art": "#e6dccb,#b07a5a,#4e5a4f",
+            "seed": "hall-niche"
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 13,
+            "elevation": 107,
+            "gap": 0
+          }
+        },
+        {
+          "id": "hallway.niche-vase",
+          "asset": "table-decor",
+          "name": "Vase with branches on the low cabinet",
+          "tags": [
+            "decor",
+            "vase"
+          ],
+          "params": {
+            "kind": "branches",
+            "color": "#d9d1c4",
+            "seed": "hall-vase"
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 8,
+            "elevation": 78,
+            "gap": 8
+          },
+          "allowOverlap": [
+            "hallway.niche-low"
+          ]
+        },
+        {
+          "id": "hallway.niche-candles",
+          "asset": "table-decor",
+          "name": "Candles on the low cabinet",
+          "tags": [
+            "decor",
+            "candles"
+          ],
+          "params": {
+            "kind": "candles",
+            "color": "#efe9df",
+            "seed": "hall-candles"
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 48,
+            "elevation": 78,
+            "gap": 12
+          },
+          "allowOverlap": [
+            "hallway.niche-low"
+          ]
+        },
+        {
+          "id": "hallway.niche-led",
+          "asset": "led-strip",
+          "params": {
+            "length": 72,
+            "axis": "x",
+            "role": "decorative",
+            "intensity": 4,
+            "color": "#ffd2a0"
+          },
+          "against": {
+            "wall": "hallway.wall-4",
+            "offset": 5,
+            "elevation": 196,
+            "gap": 28
+          },
+          "allowOverlap": [
+            "hallway.niche-high"
+          ],
+          "name": "Warm LED strip under the niche's top cabinet, lighting the print and the vase (cozy light)"
         }
       ],
       "assumptions": [
@@ -2849,6 +3279,48 @@
           }
         },
         {
+          "id": "storage.folding-chair-1",
+          "asset": "folding-chair-folded",
+          "name": "Folding chair 1 (IKEA GUNDE, folded) in the gap between the wall bed and the Kallax",
+          "tags": [
+            "folding chair",
+            "guest chair"
+          ],
+          "position": [
+            875,
+            0,
+            112.5
+          ],
+          "rotation": 0,
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it); the 19 cm gap fits 3 at 5 cm, 2 at up to ~9 cm. 45 wide: sticks out ~6 cm past the bed + Kallax fronts."
+            }
+          ]
+        },
+        {
+          "id": "storage.folding-chair-2",
+          "asset": "folding-chair-folded",
+          "name": "Folding chair 2 (IKEA GUNDE, folded) in the gap between the wall bed and the Kallax",
+          "tags": [
+            "folding chair",
+            "guest chair"
+          ],
+          "position": [
+            875,
+            0,
+            118.5
+          ],
+          "rotation": 0,
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it); the 19 cm gap fits 3 at 5 cm, 2 at up to ~9 cm. 45 wide: sticks out ~6 cm past the bed + Kallax fronts."
+            }
+          ]
+        },
+        {
           "id": "storage.kallax-east-low",
           "asset": "ikea-kallax-112x147",
           "name": "Kallax 4x3 east wall (low)",
@@ -2894,12 +3366,38 @@
                 "white",
                 "black"
               ]
+            ],
+            "labels": [
+              [
+                "sport::skate-laces / sport::blade-guards",
+                "sport::tape / sport::wax",
+                "cleaning::sponges / cleaning::cloths",
+                "laundry::pegs / laundry::stains"
+              ],
+              [
+                "linen::guest-sheets",
+                "linen::pillowcases",
+                "linen::towels",
+                "linen::blankets"
+              ],
+              [
+                "camping::lights",
+                "camping::cooking",
+                "sport::gym",
+                "sport::hockey"
+              ]
             ]
           },
           "against": {
             "wall": "storage.wall-1",
             "offset": 114.5
-          }
+          },
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-east-high",
@@ -2953,13 +3451,29 @@
                 "",
                 ""
               ]
+            ],
+            "labels": [
+              [],
+              [],
+              [
+                "cleaning::sprays / cleaning::refills",
+                "laundry::bags / laundry::nets",
+                "sport::gloves / sport::hats",
+                "sport::first-aid / sport::ice-packs"
+              ]
             ]
           },
           "against": {
             "wall": "storage.wall-1",
             "offset": 114.5,
             "elevation": 112
-          }
+          },
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-mid-east-low",
@@ -3007,6 +3521,26 @@
                 "white",
                 "black"
               ]
+            ],
+            "labels": [
+              [
+                "tools::screwdrivers / tools::bits",
+                "tools::pliers / tools::measuring",
+                "tools::drill / tools::sanding",
+                "tools::glue / tools::tape"
+              ],
+              [
+                "hardware::screws",
+                "hardware::nails",
+                "hardware::wall-plugs",
+                "hardware::hooks"
+              ],
+              [
+                "paint::brushes",
+                "paint::rollers",
+                "paint::touch-up",
+                "paint::filler"
+              ]
             ]
           },
           "position": [
@@ -3014,7 +3548,13 @@
             0,
             203.5
           ],
-          "rotation": 90
+          "rotation": 90,
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-mid-east-high",
@@ -3068,6 +3608,16 @@
                 "",
                 ""
               ]
+            ],
+            "labels": [
+              [],
+              [],
+              [
+                "electronics::cables / electronics::hdmi",
+                "electronics::adapters / electronics::usb",
+                "tools::electrical / tools::soldering",
+                "tools::spare-parts / tools::bike"
+              ]
             ]
           },
           "position": [
@@ -3075,7 +3625,13 @@
             112,
             203.5
           ],
-          "rotation": 90
+          "rotation": 90,
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-mid-west-low",
@@ -3123,6 +3679,26 @@
                 "white",
                 "black"
               ]
+            ],
+            "labels": [
+              [
+                "electronics::batteries / electronics::bulbs",
+                "electronics::chargers / electronics::remotes",
+                "home::candles / home::matches",
+                "office::pens / office::paper"
+              ],
+              [
+                "games::board-games",
+                "games::cards-dice",
+                "games::puzzles",
+                "games::controllers"
+              ],
+              [
+                "home::gift-wrap",
+                "home::cards-ribbons",
+                "seasonal::hanukkah",
+                "seasonal::birthdays"
+              ]
             ]
           },
           "position": [
@@ -3130,7 +3706,13 @@
             0,
             203.5
           ],
-          "rotation": -90
+          "rotation": -90,
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-mid-west-high",
@@ -3184,6 +3766,16 @@
                 "",
                 ""
               ]
+            ],
+            "labels": [
+              [],
+              [],
+              [
+                "office::envelopes / office::stamps",
+                "home::spare-keys / home::manuals",
+                "home::sewing / home::buttons",
+                "first-aid::plasters / first-aid::meds"
+              ]
             ]
           },
           "position": [
@@ -3191,7 +3783,13 @@
             112,
             203.5
           ],
-          "rotation": -90
+          "rotation": -90,
+          "assumptions": [
+            {
+              "path": "params.labels",
+              "note": "demo labels (group::item): tools + hardware on the aisle side, living-room grabs (games, batteries, chargers, candles) on the door side - the real ones are up to Mark"
+            }
+          ]
         },
         {
           "id": "storage.kallax-divider",
@@ -3216,7 +3814,7 @@
         {
           "id": "storage.drying-racks",
           "asset": "diy-drying-rack",
-          "name": "Drying racks (hip height + 175, fold out together)",
+          "name": "Drying racks (bottom one just under the top one, fold out together)",
           "tags": [
             "drying rack",
             "laundry"
@@ -3231,7 +3829,7 @@
             "width": 74,
             "levels": [
               {
-                "elevation": 90,
+                "elevation": 107,
                 "length": 65,
                 "standoff": 2.5
               },
@@ -3479,17 +4077,19 @@
         },
         {
           "id": "storage.ironing-board",
-          "asset": "ironing-board",
-          "name": "Ironing board",
+          "asset": "wall-ironing-board",
+          "name": "Small fold-up ironing board (one leg, under the drying racks)",
           "tags": [
-            "ironing board"
+            "ironing board",
+            "laundry"
           ],
+          "description": "NEW: buy (small wall-mounted ironing board with one leg, ~80x30)",
           "position": [
-            878,
+            739.75,
             0,
-            115.5
+            130
           ],
-          "rotation": 0
+          "rotation": 180
         },
         {
           "id": "storage.ceiling-light",
@@ -3538,6 +4138,142 @@
                 "tools": false
               }
             ]
+          }
+        },
+        {
+          "id": "storage.trones-1-1",
+          "asset": "ikea-trones",
+          "name": "TRONES 1.1 (column next to the pegboard, level 1 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 128.5,
+            "elevation": 0
+          }
+        },
+        {
+          "id": "storage.trones-1-2",
+          "asset": "ikea-trones",
+          "name": "TRONES 1.2 (column next to the pegboard, level 2 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 128.5,
+            "elevation": 39
+          }
+        },
+        {
+          "id": "storage.trones-1-3",
+          "asset": "ikea-trones",
+          "name": "TRONES 1.3 (column next to the pegboard, level 3 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 128.5,
+            "elevation": 78
+          }
+        },
+        {
+          "id": "storage.trones-1-4",
+          "asset": "ikea-trones",
+          "name": "TRONES 1.4 (column next to the pegboard, level 4 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 128.5,
+            "elevation": 117
+          }
+        },
+        {
+          "id": "storage.trones-2-1",
+          "asset": "ikea-trones",
+          "name": "TRONES 2.1 (column towards the door, level 1 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 76.5,
+            "elevation": 0
+          }
+        },
+        {
+          "id": "storage.trones-2-2",
+          "asset": "ikea-trones",
+          "name": "TRONES 2.2 (column towards the door, level 2 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 76.5,
+            "elevation": 39
+          }
+        },
+        {
+          "id": "storage.trones-2-3",
+          "asset": "ikea-trones",
+          "name": "TRONES 2.3 (column towards the door, level 3 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 76.5,
+            "elevation": 78
+          }
+        },
+        {
+          "id": "storage.trones-2-4",
+          "asset": "ikea-trones",
+          "name": "TRONES 2.4 (column towards the door, level 4 from the floor)",
+          "tags": [
+            "trones",
+            "shoe cabinet",
+            "bottles",
+            "supplements"
+          ],
+          "description": "NEW: buy (IKEA TRONES 52x39, depth 18) - bottles, creatine, vitamins",
+          "against": {
+            "wall": "storage.wall-5",
+            "offset": 76.5,
+            "elevation": 117
           }
         },
         {
@@ -3615,6 +4351,27 @@
             "color": "#3f4a3c",
             "seed": "bp2"
           }
+        },
+        {
+          "id": "storage.bed-frame-led",
+          "asset": "led-strip",
+          "params": {
+            "length": 84,
+            "axis": "x",
+            "role": "decorative",
+            "intensity": 5,
+            "color": "#ffd2a0"
+          },
+          "against": {
+            "wall": "storage.wall-1",
+            "offset": 5,
+            "elevation": 224,
+            "gap": 33
+          },
+          "allowOverlap": [
+            "storage.wall-bed"
+          ],
+          "name": "Warm LED strip under the top of the wall-bed frame, a cozy light over the guest bed"
         }
       ],
       "assumptions": [
@@ -3655,6 +4412,22 @@
         ],
         [
           802,
+          576
+        ],
+        [
+          864,
+          576
+        ],
+        [
+          864,
+          666
+        ],
+        [
+          802,
+          666
+        ],
+        [
+          802,
           684
         ],
         [
@@ -3687,13 +4460,27 @@
           "edge": 1,
           "tags": [
             "vanity wall",
-            "washer wall",
             "mirror wall"
           ]
         },
         {
-          "id": "bathroom.wall-2",
-          "edge": 2,
+          "id": "bathroom.wall-3",
+          "edge": 3,
+          "tags": [
+            "washer niche",
+            "laundry niche"
+          ]
+        },
+        {
+          "id": "bathroom.wall-5",
+          "edge": 5,
+          "tags": [
+            "washer wall"
+          ]
+        },
+        {
+          "id": "bathroom.wall-6",
+          "edge": 6,
           "tags": [
             "toilet wall",
             "far wall",
@@ -3702,8 +4489,8 @@
           "material": "plaster-grey"
         },
         {
-          "id": "bathroom.wall-3",
-          "edge": 3,
+          "id": "bathroom.wall-7",
+          "edge": 7,
           "tags": [
             "bath wall",
             "shower wall",
@@ -3745,29 +4532,60 @@
           },
           "params": {
             "width": 80,
-            "mirrorBottom": 98
+            "mirrorBottom": 98,
+            "mirror": false
           },
           "builtIn": true
         },
         {
+          "id": "bathroom.mirror-cabinet",
+          "asset": "ikea-enhet-mirror-cabinet",
+          "name": "ENHET mirror cabinet 80x17x75 (2 mirror doors) over the vanity",
+          "tags": [
+            "mirror cabinet",
+            "enhet",
+            "mirror",
+            "vanity",
+            "storage"
+          ],
+          "description": "NEW: buy (IKEA ENHET mirror cabinet with 2 doors, white, 80x17x75), same as in the bedroom en-suite but as wide as the 80 cm vanity; replaces the plain mirror.",
+          "params": {
+            "width": 80,
+            "depth": 17,
+            "height": 75
+          },
+          "against": {
+            "wall": "bathroom.wall-1",
+            "offset": 0,
+            "elevation": 122
+          }
+        },
+        {
           "id": "bathroom.washer-dryer",
           "asset": "washer-dryer-column",
-          "name": "Washer + dryer cabinet",
+          "name": "Laundry closet: washer + dryer + shelves",
           "tags": [
             "washing machine",
             "dryer",
-            "laundry"
+            "laundry",
+            "laundry closet",
+            "shelves"
           ],
           "against": {
-            "wall": "bathroom.wall-1",
-            "offset": 80
+            "wall": "bathroom.wall-3",
+            "offset": 0
           },
           "params": {
-            "width": 65,
+            "width": 90,
             "height": 229,
-            "doors": "pair"
+            "doors": "pair",
+            "depth": 62,
+            "machines": "left"
           },
-          "builtIn": true
+          "builtIn": true,
+          "allowOverlap": [
+            "bathroom.wall-cabinet"
+          ]
         },
         {
           "id": "bathroom.toilet",
@@ -3778,7 +4596,7 @@
             "wc"
           ],
           "against": {
-            "wall": "bathroom.wall-2",
+            "wall": "bathroom.wall-6",
             "offset": 66
           },
           "params": {
@@ -3807,7 +4625,7 @@
             "material": "tiles-dark-grey"
           },
           "against": {
-            "wall": "bathroom.wall-2",
+            "wall": "bathroom.wall-6",
             "offset": 162
           },
           "allowOverlap": [
@@ -3818,7 +4636,7 @@
         {
           "id": "bathroom.ledge-east",
           "asset": "box",
-          "name": "Tiled ledge (behind the column)",
+          "name": "Tiled ledge (east end, next to the laundry closet)",
           "tags": [
             "ledge",
             "shelf",
@@ -3831,7 +4649,7 @@
             "material": "tiles-dark-grey"
           },
           "against": {
-            "wall": "bathroom.wall-2",
+            "wall": "bathroom.wall-6",
             "offset": 0
           },
           "builtIn": true
@@ -3852,7 +4670,7 @@
             "color": "#3a3b3e"
           },
           "against": {
-            "wall": "bathroom.wall-2",
+            "wall": "bathroom.wall-6",
             "offset": 0,
             "elevation": 171
           },
@@ -3888,7 +4706,7 @@
             "shower"
           ],
           "against": {
-            "wall": "bathroom.wall-3",
+            "wall": "bathroom.wall-7",
             "offset": 18
           },
           "params": {
@@ -3897,12 +4715,82 @@
             "mixerSide": "right"
           },
           "builtIn": true
+        },
+        {
+          "id": "bathroom.shower-curtain",
+          "asset": "curtain",
+          "name": "Shower curtain on a tension rod over the bath",
+          "tags": [
+            "shower curtain",
+            "curtain",
+            "shower",
+            "bath"
+          ],
+          "description": "NEW: buy a white shower curtain (180 wide) + a tension rod from the door wall to the dark wall cabinets; rail at 220 so Mark (2 m) stands under it, hem inside the bath.",
+          "position": [
+            639,
+            0,
+            574
+          ],
+          "rotation": 90,
+          "params": {
+            "width": 146,
+            "height": 220,
+            "bottom": 30,
+            "panels": 1,
+            "open": 0.45,
+            "side": "left",
+            "color": "#eef0f1"
+          },
+          "allowOverlap": [
+            "bathroom.bathtub",
+            "bathroom.toilet"
+          ]
+        },
+        {
+          "id": "bathroom.mirror-led",
+          "asset": "led-strip",
+          "params": {
+            "length": 70,
+            "axis": "x",
+            "role": "decorative",
+            "intensity": 4,
+            "color": "#ffd2a0"
+          },
+          "against": {
+            "wall": "bathroom.wall-1",
+            "offset": 5,
+            "elevation": 122,
+            "gap": 12
+          },
+          "allowOverlap": [
+            "bathroom.mirror-cabinet"
+          ],
+          "name": "Warm LED strip under the mirror cabinet, a soft glow over the basin (cozy light, wired with the mirror cabinet)"
+        },
+        {
+          "id": "bathroom.ledge-candles",
+          "asset": "candles",
+          "params": {
+            "count": 2,
+            "tray": false
+          },
+          "against": {
+            "wall": "bathroom.wall-6",
+            "offset": 178,
+            "elevation": 115,
+            "gap": 4
+          },
+          "allowOverlap": [
+            "bathroom.ledge"
+          ],
+          "name": "Two pillar candles on the ledge by the bath (decoration, never lit)"
         }
       ],
       "assumptions": [
         {
           "path": "footprint",
-          "note": "NOT measured: ~224 x 188. Width from the fittings in a row along the far wall (bath 70, ~16 cm, toilet, washer column 62) with the toilet straight ahead through the door; depth = bath 170 + ledge 18 (the bath's end touches the door wall, photo 160816). West wall = the kitchen wall (+10); the door is at x 650-730 in the hallway's south wall, so the bath is just west of it (hidden from the doorway) and the vanity just east of it"
+          "note": "NOT measured: ~224 x 188. Width from the fittings in a row along the far wall (bath 70, ~16 cm, toilet, washer column 62) with the toilet straight ahead through the door; depth = bath 170 + ledge 18 (the bath's end touches the door wall, photo 160816). West wall = the kitchen wall (+10); the door is at x 650-730 in the hallway's south wall, so the bath is just west of it (hidden from the doorway) and the vanity just east of it. Laundry closet niche in the east wall from the vanity's end to the far-wall ledge (z 576-666, 90 wide) x 62 deep, its doors flush with the mirror wall: the hinge of the open upper door lines up with the mirror, and there are shelves with bottles beside the machines (video 40.5-43 s, Mark 30 Oct); depth estimated"
         },
         {
           "path": "ceilingHeight",
@@ -3914,7 +4802,7 @@
         },
         {
           "path": "items[bathroom.washer-dryer]",
-          "note": "on the east wall right after the vanity (which starts at the door wall), facing west, ~25 cm clear of the far-wall ledge so its doors open past the toilet (Mark + video 41-44 s at 6 fps); a pair of doors opening from the centre to both sides (Mark, from the video), with a storage door on top"
+          "note": "in its own niche in the east wall from the vanity to the far-wall ledge, doors flush with the mirror wall (video 40.5-43 s, Mark 30 Oct): washer + dryer stacked on the vanity side, shelves beside them; a pair of doors, the upper one hinged at the mirror's edge; width = what is left of the ~188 room depth, not measured"
         },
         {
           "path": "items[bathroom.ledge]",
@@ -4219,7 +5107,7 @@
           "wall": "bedroom.wall-4",
           "offset": 10,
           "width": 70,
-          "height": 205,
+          "height": 210,
           "asset": "door-basic",
           "name": "En-suite door (frosted glass)",
           "tags": [
@@ -4257,7 +5145,7 @@
         {
           "id": "bedroom.vanity",
           "asset": "bathroom-vanity",
-          "name": "Vanity with mirror (alcove between the fin and the en-suite wall, 2 doors)",
+          "name": "Vanity (alcove between the fin and the en-suite wall, 2 doors) - the mirror is replaced by the ENHET mirror cabinet",
           "tags": [
             "vanity",
             "sink",
@@ -4272,9 +5160,34 @@
             "depth": 46,
             "mirrorWidth": 72,
             "mirrorHeight": 88,
-            "mirrorBottom": 110
+            "mirrorBottom": 110,
+            "mirror": false
           },
           "builtIn": true
+        },
+        {
+          "id": "bedroom.mirror-cabinet",
+          "asset": "ikea-enhet-mirror-cabinet",
+          "name": "ENHET mirror cabinet 60x17x75 (2 mirror doors) + slim open shelf column, over the vanity",
+          "tags": [
+            "mirror cabinet",
+            "enhet",
+            "mirror",
+            "vanity"
+          ],
+          "description": "NEW: buy (IKEA ENHET mirror cabinet with 2 doors, white, 60x17x75); the 15 cm open column is a white shelf unit cut/bought to fit the rest of the 76 cm alcove. Replaces the old mirror (renovation).",
+          "params": {
+            "width": 60,
+            "depth": 17,
+            "height": 75,
+            "column": 15,
+            "columnSide": "left"
+          },
+          "against": {
+            "wall": "bedroom.wall-5",
+            "offset": 0.5,
+            "elevation": 122
+          }
         },
         {
           "id": "bedroom.mirror-light",
@@ -4295,6 +5208,435 @@
             "intensity": 8000
           },
           "builtIn": true
+        },
+        {
+          "id": "bedroom.nightstand-1",
+          "asset": "old-house-nightstand",
+          "name": "Our grey nightstand (north side, by the window wall)",
+          "tags": [
+            "nightstand",
+            "ours"
+          ],
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 283.5
+          }
+        },
+        {
+          "id": "bedroom.bed",
+          "asset": "old-house-bed-black",
+          "name": "Our black velvet bed, headboard on the west wall (storage-room wall)",
+          "tags": [
+            "bed",
+            "our bed",
+            "ours"
+          ],
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 68.5
+          }
+        },
+        {
+          "id": "bedroom.bed-shelf",
+          "asset": "bed-light-shelf",
+          "name": "Oak shelf over the bed (bottom 160 = ~100 above the mattress): decorations on top, 2 cozy lights under the middle split by a divider - each shines on its own side",
+          "tags": [
+            "bed shelf",
+            "shelf",
+            "cozy light",
+            "lights",
+            "decor"
+          ],
+          "description": "NEW: self-built oak floating shelf 200x22 + 2 small warm LED spots on a centre divider fin, each with its own switch",
+          "params": {
+            "width": 200,
+            "depth": 22,
+            "cableDrop": 52
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 70.5,
+            "elevation": 160
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "power for the 2 cozy lights: assumed from an outlet behind the headboard / nightstand (bedroom outlets not surveyed); cable through the divider fin, then in a white cover down behind the headboard"
+            }
+          ],
+          "light": "decorative"
+        },
+        {
+          "id": "bedroom.bed-shelf-print",
+          "asset": "wall-art",
+          "name": "Small print standing on the bed shelf",
+          "tags": [
+            "art",
+            "decor",
+            "bed shelf"
+          ],
+          "params": {
+            "width": 34,
+            "height": 44,
+            "frameColor": "#c9b79c",
+            "art": "#efe9df,#b56a4a,#2f3d50",
+            "matColor": "#f6f3ee",
+            "seed": "bed-shelf-print"
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 92,
+            "elevation": 163.5,
+            "gap": 1
+          }
+        },
+        {
+          "id": "bedroom.bed-shelf-vase",
+          "asset": "table-decor",
+          "name": "Vase with dried branches on the bed shelf",
+          "tags": [
+            "decor",
+            "vase",
+            "bed shelf"
+          ],
+          "params": {
+            "kind": "branches",
+            "height": 22,
+            "diameter": 10,
+            "color": "#d8cbb8",
+            "leafColor": "#b9a27a"
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 140,
+            "elevation": 163.5,
+            "gap": 2
+          }
+        },
+        {
+          "id": "bedroom.bed-shelf-books",
+          "asset": "table-decor",
+          "name": "Books on the bed shelf",
+          "tags": [
+            "decor",
+            "books",
+            "bed shelf"
+          ],
+          "params": {
+            "kind": "books"
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 205,
+            "elevation": 163.5,
+            "gap": 0
+          }
+        },
+        {
+          "id": "bedroom.bed-shelf-plant",
+          "asset": "plant",
+          "name": "Small trailing plant on the bed shelf",
+          "tags": [
+            "plant",
+            "decor",
+            "bed shelf"
+          ],
+          "params": {
+            "kind": "trailing",
+            "height": 22
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 245,
+            "elevation": 163.5,
+            "gap": 1
+          }
+        },
+        {
+          "id": "bedroom.nightstand-2",
+          "asset": "old-house-nightstand",
+          "name": "Our grey nightstand (south side)",
+          "tags": [
+            "nightstand",
+            "ours"
+          ],
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 8.5
+          }
+        },
+        {
+          "id": "bedroom.pax-closet",
+          "asset": "ikea-pax-open",
+          "name": "Open PAX closet left of the closet window (no doors): shoe pull-out, wire basket, drawer, glass drawer, jewellery tray, shelf, clothes rail",
+          "tags": [
+            "pax",
+            "open closet",
+            "closet",
+            "wardrobe",
+            "jewellery tray",
+            "drawers"
+          ],
+          "description": "NEW: buy (IKEA PAX frame 75x58x236 white + KOMPLEMENT fittings for 75x58), like sources/furniture ideas/opencloset.jpg",
+          "params": {
+            "width": 75,
+            "depth": 58,
+            "height": 236
+          },
+          "against": {
+            "wall": "bedroom.wall-2",
+            "offset": 92
+          }
+        },
+        {
+          "id": "bedroom.makeup-desk",
+          "asset": "heli-makeup-desk",
+          "name": "Heli's makeup corner: L-shaped corner desk like hers - you sit straight facing the tri-fold mirror on the east wall, drawers under the return wing, a strong LED vanity light",
+          "tags": [
+            "makeup desk",
+            "makeup corner",
+            "corner desk",
+            "desk",
+            "vanity",
+            "heli"
+          ],
+          "against": {
+            "wall": "bedroom.wall-2",
+            "offset": 0
+          },
+          "assumptions": [
+            {
+              "path": "asset",
+              "note": "sizes estimated from the old-house video (Heli's real desk not measured); the outlet under it for the vanity light is assumed - bedroom outlets not surveyed"
+            }
+          ]
+        },
+        {
+          "id": "bedroom.makeup-stool",
+          "asset": "bench",
+          "name": "Stool at the makeup desk (you sit facing the mirror on the east wall)",
+          "tags": [
+            "stool",
+            "makeup corner"
+          ],
+          "params": {
+            "width": 40,
+            "depth": 35,
+            "height": 45,
+            "legs": "legs"
+          },
+          "against": {
+            "wall": "bedroom.wall-1",
+            "offset": 319,
+            "gap": 14
+          },
+          "allowOverlap": [
+            "bedroom.makeup-desk"
+          ]
+        },
+        {
+          "id": "bedroom.tv",
+          "asset": "tv-42",
+          "name": "Our Samsung 42\" TV on the east wall, facing the bed",
+          "tags": [
+            "tv",
+            "bedroom tv"
+          ],
+          "against": {
+            "wall": "bedroom.wall-1",
+            "offset": 113,
+            "elevation": 110
+          }
+        },
+        {
+          "id": "bedroom.wall-speakers",
+          "asset": "wall-speakers",
+          "name": "Our Edifier speakers upright on swivel wall arms either side of the TV (~19 cm off it: as far as the 6 ft speaker wire reaches), bottom at 205 (Heli reaches the button), aimed down at the bed; cables in white covers",
+          "tags": [
+            "speakers",
+            "tv",
+            "cables",
+            "cable cover"
+          ],
+          "params": {
+            "width": 94,
+            "tvBottom": 110,
+            "tvHeight": 55,
+            "gap": 25,
+            "bottom": 205,
+            "tilt": 25,
+            "toe": 20,
+            "outletHeight": 30,
+            "wireLength": 183
+          },
+          "against": {
+            "wall": "bedroom.wall-1",
+            "offset": 68.1
+          },
+          "allowOverlap": [
+            "bedroom.tv"
+          ]
+        },
+        {
+          "id": "bedroom.laundry-closet",
+          "asset": "tall-cabinet",
+          "name": "Laundry closet in the recess, up to the ceiling: 2 dirty-clothes baskets behind doors, an open shelf with a hole over each to throw clothes in, clothes shelves behind doors above + a top cupboard",
+          "tags": [
+            "laundry closet",
+            "laundry",
+            "dirty clothes",
+            "baskets",
+            "clothes shelves",
+            "closet"
+          ],
+          "params": {
+            "width": 78,
+            "depth": 38,
+            "height": 269,
+            "plinth": 6,
+            "columns": [
+              {
+                "stack": [
+                  {
+                    "kind": "door",
+                    "h": 66,
+                    "content": "laundry"
+                  },
+                  {
+                    "kind": "open",
+                    "h": 34,
+                    "fill": "chute"
+                  },
+                  {
+                    "kind": "door",
+                    "content": "folded"
+                  },
+                  {
+                    "kind": "door",
+                    "h": 54,
+                    "content": "folded"
+                  }
+                ]
+              },
+              {
+                "stack": [
+                  {
+                    "kind": "door",
+                    "h": 66,
+                    "content": "laundry"
+                  },
+                  {
+                    "kind": "open",
+                    "h": 34,
+                    "fill": "chute"
+                  },
+                  {
+                    "kind": "door",
+                    "content": "folded"
+                  },
+                  {
+                    "kind": "door",
+                    "h": 54,
+                    "content": "folded"
+                  }
+                ]
+              }
+            ]
+          },
+          "against": {
+            "wall": "bedroom.wall-10",
+            "offset": 0.5
+          },
+          "assumptions": [
+            {
+              "path": "params.depth",
+              "note": "38 deep = flush with the pier (recess depth from the footprint, not measured)"
+            }
+          ]
+        },
+        {
+          "id": "bedroom.art-window-wall",
+          "asset": "wall-art",
+          "name": "Large calm print on the window wall, right of the window (seen from the bed)",
+          "tags": [
+            "art",
+            "painting"
+          ],
+          "params": {
+            "width": 90,
+            "height": 65,
+            "frameColor": "#1d1d1f",
+            "art": "#e3ddd2,#a8b59a,#3f3f3d",
+            "seed": "bedroom-big"
+          },
+          "against": {
+            "wall": "bedroom.wall-0",
+            "offset": 175,
+            "elevation": 115
+          }
+        },
+        {
+          "id": "bedroom.art-north-nightstand",
+          "asset": "wall-art",
+          "name": "Small print over the north nightstand",
+          "tags": [
+            "art",
+            "painting"
+          ],
+          "params": {
+            "width": 30,
+            "height": 40,
+            "frameColor": "#c9b79c",
+            "art": "#efe9df,#c9b79c,#7f8f63",
+            "seed": "ns-n"
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 291,
+            "elevation": 100
+          }
+        },
+        {
+          "id": "bedroom.art-south-nightstand",
+          "asset": "wall-art",
+          "name": "Small print over the south nightstand",
+          "tags": [
+            "art",
+            "painting"
+          ],
+          "params": {
+            "width": 30,
+            "height": 40,
+            "frameColor": "#c9b79c",
+            "art": "#efe9df,#b56a4a,#d8cbb8",
+            "seed": "ns-s"
+          },
+          "against": {
+            "wall": "bedroom.wall-14",
+            "offset": 16,
+            "elevation": 100
+          }
+        },
+        {
+          "id": "bedroom.ceiling-light",
+          "asset": "surface-light",
+          "params": {
+            "diameter": 40,
+            "intensity": 20000
+          },
+          "position": [
+            1072,
+            270,
+            200
+          ],
+          "rotation": 0,
+          "name": "Ceiling light (flush LED, Ø40) in the middle of the bedroom",
+          "assumptions": [
+            {
+              "path": "position",
+              "note": "Light point not surveyed: assumed in the middle of the room."
+            }
+          ]
         }
       ],
       "assumptions": [
@@ -4321,6 +5663,14 @@
         {
           "path": "items",
           "note": "the white wardrobe, bed, crib and nightstands are the owner's (they stand on the floor) — none of it stays"
+        },
+        {
+          "path": "items[bedroom.wall-speakers]",
+          "note": "outlet under the TV on the east wall (~30 cm high) is assumed - the bedroom outlets were not surveyed"
+        },
+        {
+          "path": "items[bedroom.wall-speakers].params.wireLength",
+          "note": "speaker wire 6 ft (183) from Mark's memory, maybe a bit less - it sets how far apart the speakers can go"
         }
       ]
     },
@@ -4634,11 +5984,11 @@
           "wall": "ensuite.wall-0",
           "offset": 0,
           "width": 60,
-          "height": 231,
+          "height": 210,
           "sill": 0,
           "asset": "window-basic",
           "params": {
-            "frameMaterial": "aluminium-grey",
+            "frameMaterial": "white-paint",
             "sillBoard": false,
             "glass": "frosted"
           },
@@ -4654,7 +6004,7 @@
           "wall": "ensuite.wall-0",
           "offset": 60,
           "width": 70,
-          "height": 205,
+          "height": 210,
           "tags": [
             "en-suite door"
           ],
