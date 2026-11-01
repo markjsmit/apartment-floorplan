@@ -1119,7 +1119,7 @@
         {
           "id": "living.corner-shelves",
           "asset": "corner-cabinet",
-          "name": "Open oak corner shelves on slim posts (white at the walls, black at the back), no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
+          "name": "Open white corner shelves on slim posts (white at the walls, black at the back), no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
           "tags": [
             "shelves",
             "whisky",
@@ -1136,7 +1136,7 @@
             "height": 200,
             "shelves": 6,
             "material": "white-laminate",
-            "shelfMaterial": "wood-oak-light",
+            "shelfMaterial": "white-laminate",
             "contents": "books books whisky whisky books",
             "wallPostColor": "#ffffff"
           },
@@ -1776,7 +1776,7 @@
         {
           "id": "living.pillar-cladding",
           "asset": "slat-panel",
-          "name": "Oak slats on black felt on the pillar (ready-made acoustic panels)",
+          "name": "Greige driftwood slats on black felt on the pillar (ready-made acoustic panels; picks up the grey-oak set without matching it)",
           "tags": [
             "pillar"
           ],
@@ -1784,7 +1784,7 @@
             "width": 116,
             "height": 270,
             "depth": 2,
-            "material": "wood-oak-light"
+            "material": "wood-grey-laminate"
           },
           "position": [
             452,
