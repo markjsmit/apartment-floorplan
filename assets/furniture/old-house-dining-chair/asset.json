@@ -1,129 +1,76 @@
 {
   "id": "old-house-dining-chair",
-  "name": "Black upholstered dining chair (old house)",
+  "name": "Charcoal upholstered dining chair (old house)",
   "tags": [
     "old house",
     "kitchen",
     "chair",
     "dining chair",
-    "black"
+    "charcoal",
+    "upholstered"
   ],
-  "description": "45 x 55 x 100 cm, seat 52, tall upholstered back. There are 4. Sizes estimated from photos of the old apartment — measure before relying on them.",
+  "description": "45 x 55 x 100 cm, seat 53. Fully upholstered in dark charcoal-grey woven fabric: tall back with rounded corners, sled-like upholstered side panels down to the floor, no legs. There are 4. Sizes estimated from photos of the old apartment, measure before relying on them.",
   "source": {
     "kind": "parts",
-    "notes": "Modelled from Mark's photos in sources/old house/ (photos 20, 23).",
+    "notes": "Modelled from Mark's photos in sources/old house/ and the look Mark confirmed in the dining-tables experiment render (panama-white-oak.jpg).",
     "license": "self-made"
   },
   "parts": [
     {
-      "id": "leg-1",
+      "id": "side-l",
       "tags": [
-        "leg"
+        "side panel"
       ],
       "geometry": {
         "type": "box",
         "size": [
-          3.5,
-          44,
-          3.5
+          4,
+          47,
+          47
         ],
-        "radius": 0.8
+        "radius": 1.5
       },
       "position": [
-        -19,
-        22,
-        2
+        -20.5,
+        23.5,
+        31.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "color": "#1c1c1c",
+      "material": "fabric-grey",
+      "color": "#a4a5aa",
       "castShadow": true,
       "glass": false
     },
     {
-      "id": "leg-2",
+      "id": "side-r",
       "tags": [
-        "leg"
+        "side panel"
       ],
       "geometry": {
         "type": "box",
         "size": [
-          3.5,
-          44,
-          3.5
+          4,
+          47,
+          47
         ],
-        "radius": 0.8
+        "radius": 1.5
       },
       "position": [
-        19,
-        22,
-        2
+        20.5,
+        23.5,
+        31.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "color": "#1c1c1c",
-      "castShadow": true,
-      "glass": false
-    },
-    {
-      "id": "leg-3",
-      "tags": [
-        "leg"
-      ],
-      "geometry": {
-        "type": "box",
-        "size": [
-          3.5,
-          44,
-          3.5
-        ],
-        "radius": 0.8
-      },
-      "position": [
-        -19,
-        22,
-        52
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "color": "#1c1c1c",
-      "castShadow": true,
-      "glass": false
-    },
-    {
-      "id": "leg-4",
-      "tags": [
-        "leg"
-      ],
-      "geometry": {
-        "type": "box",
-        "size": [
-          3.5,
-          44,
-          3.5
-        ],
-        "radius": 0.8
-      },
-      "position": [
-        19,
-        22,
-        52
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "color": "#1c1c1c",
+      "material": "fabric-grey",
+      "color": "#a4a5aa",
       "castShadow": true,
       "glass": false
     },
@@ -136,14 +83,14 @@
         "type": "box",
         "size": [
           45,
-          9,
+          7,
           47
         ],
-        "radius": 3.6
+        "radius": 3
       },
       "position": [
         0,
-        48.5,
+        50,
         31.5
       ],
       "rotation": [
@@ -152,7 +99,7 @@
         0
       ],
       "material": "fabric-grey",
-      "color": "#3d3f44",
+      "color": "#a4a5aa",
       "castShadow": true,
       "glass": false
     },
@@ -165,14 +112,14 @@
         "type": "box",
         "size": [
           45,
-          56,
+          100,
           8
         ],
-        "radius": 3.2
+        "radius": 4
       },
       "position": [
         0,
-        72,
+        50,
         4
       ],
       "rotation": [
@@ -181,7 +128,7 @@
         0
       ],
       "material": "fabric-grey",
-      "color": "#3d3f44",
+      "color": "#a4a5aa",
       "castShadow": true,
       "glass": false
     }
