@@ -47,11 +47,11 @@
     {
       "room": "living",
       "pictures": [
-        { "file": "living/entrance.jpg", "caption": "From the front door: our grey-oak dining table with 2 chairs, the closet + travertine side table behind the sofa, TV corner", "group": "Current · closet behind the sofa" },
+        { "file": "living/entrance.jpg", "caption": "From the front door: our grey-oak dining table with our 4 chairs, the closet + travertine side table behind the sofa, TV corner", "group": "Current · closet behind the sofa" },
         { "file": "living/sofa.jpg", "caption": "From the TV: sofa, the closet lined up with the curtain, side table with lamp + print", "group": "Current · closet behind the sofa" },
         { "file": "living/tv-wall.jpg", "caption": "From the sofa: TV on the wall over our TV bench, speakers on stands, white corner shelves, greige slats on the pillar", "group": "Current · closet behind the sofa" },
         { "file": "living/kitchen-view.jpg", "caption": "From the balcony door: corner shelves, pillar, kitchen; the closet + side table on the right", "group": "Current · closet behind the sofa" },
-        { "file": "living/dining.jpg", "caption": "The dining table with our 2 chairs, coats + shoes by the door, print + side table on the right", "group": "Current · closet behind the sofa" },
+        { "file": "living/dining.jpg", "caption": "The dining table with our 4 chairs, coats + shoes by the door, print + side table on the right", "group": "Current · closet behind the sofa" },
         { "file": "living/kitchen.jpg", "caption": "The kitchen: island with stools, fridge niche, coats and shoes by the door (same in both options)", "group": "Current · closet behind the sofa" },
         { "file": "living/hall-stand-open.jpg", "caption": "From the front door, hall stand opened: shoe bench, key niche, drawer column; the closet by the window", "group": "Current · closet behind the sofa" },
         { "file": "living/closet-tv-entrance.jpg", "caption": "From the front door: the closet in the window corner next to the TV bench", "group": "Option · closet next to the TV" },
