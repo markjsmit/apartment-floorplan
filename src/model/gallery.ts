@@ -13,7 +13,7 @@ export const GalleryPictureSchema = z.object({
   /** path under assets/renders/, e.g. "living/entrance.jpg" */
   file: z.string().regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*\/[a-z0-9-]+\.jpg$/, 'must be "<room>/<name>.jpg" (lowercase, dashes)'),
   caption: z.string(),
-  /** experiments: pictures with the same group are shown together under that heading */
+  /** pictures with the same group (rooms + experiments) are shown together under that heading, e.g. two layouts of one room */
   group: z.string().optional(),
 });
 export type GalleryPicture = z.infer<typeof GalleryPictureSchema>;

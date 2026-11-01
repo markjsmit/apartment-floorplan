@@ -47,14 +47,17 @@
     {
       "room": "living",
       "pictures": [
-        { "file": "living/entrance.jpg", "caption": "From the front door: dining table, sofa, TV corner and the balcony" },
-        { "file": "living/sofa.jpg", "caption": "The sofa corner by the big window" },
-        { "file": "living/tv-wall.jpg", "caption": "From the sofa: TV wall, the pillar with the clock, balcony and city view" },
-        { "file": "living/kitchen-view.jpg", "caption": "From the balcony door towards the kitchen and dining table" },
-        { "file": "living/kitchen.jpg", "caption": "The kitchen: island with stools, fridge niche, coats and shoes by the door" },
-        { "file": "living/dining.jpg", "caption": "The dining table, with the coat rack and shoe shelves behind it" },
-        { "file": "living/hall-stand-open.jpg", "caption": "The hall stand opened: shoe bench, key niche and the drawer column" },
-        { "file": "living/evening.jpg", "caption": "The same view in the evening, with only the cozy lamps on" }
+        { "file": "living/entrance.jpg", "caption": "From the front door: our grey-oak dining table with 2 chairs, the closet + travertine side table behind the sofa, TV corner", "group": "Current · closet behind the sofa" },
+        { "file": "living/sofa.jpg", "caption": "From the TV: sofa, the closet lined up with the curtain, side table with lamp + print", "group": "Current · closet behind the sofa" },
+        { "file": "living/tv-wall.jpg", "caption": "From the sofa: TV on the wall over our TV bench, speakers on stands, white corner shelves, greige slats on the pillar", "group": "Current · closet behind the sofa" },
+        { "file": "living/closet-tv-entrance.jpg", "caption": "From the front door: the closet in the window corner next to the TV bench", "group": "Option · closet next to the TV" },
+        { "file": "living/closet-tv-sofa.jpg", "caption": "From the TV: the print and arc lamp behind the sofa (no closet there)", "group": "Option · closet next to the TV" },
+        { "file": "living/closet-tv-tv-wall.jpg", "caption": "From the sofa: closet next to the TV bench, speakers on the bench", "group": "Option · closet next to the TV" },
+        { "file": "living/kitchen-view.jpg", "caption": "From the balcony door towards the kitchen and dining table", "group": "More views (before our old grey-oak set came in)" },
+        { "file": "living/kitchen.jpg", "caption": "The kitchen: island with stools, fridge niche, coats and shoes by the door", "group": "More views (before our old grey-oak set came in)" },
+        { "file": "living/dining.jpg", "caption": "The dining table, with the coat rack and shoe shelves behind it", "group": "More views (before our old grey-oak set came in)" },
+        { "file": "living/hall-stand-open.jpg", "caption": "The hall stand opened: shoe bench, key niche and the drawer column", "group": "More views (before our old grey-oak set came in)" },
+        { "file": "living/evening.jpg", "caption": "The same view in the evening, with only the cozy lamps on", "group": "More views (before our old grey-oak set came in)" }
       ]
     },
     {
