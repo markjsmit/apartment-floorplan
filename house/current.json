@@ -770,43 +770,64 @@
           "builtIn": true
         },
         {
-          "id": "living.sideboard",
-          "asset": "media-unit",
-          "name": "Light oak fluted TV unit on oak legs, 4 doors, brass pulls (TV on top)",
+          "id": "living.tall-cabinet",
+          "asset": "old-house-tall-cabinet",
+          "params": {},
+          "name": "Our tall grey-wood closet from the old house (75 wide, door + 3 drawers), in the window corner next to the TV bench",
           "tags": [
-            "sideboard",
-            "tv unit"
+            "closet",
+            "tall cabinet",
+            "ours"
           ],
-          "params": {
-            "width": 180,
-            "depth": 40,
-            "height": 55,
-            "legHeight": 16,
-            "modules": "door,door,door,door",
-            "fluted": true,
-            "material": "wood-oak-light",
-            "legMaterial": "wood-oak-light",
-            "pullColor": "#b08d3c"
-          },
           "against": {
             "wall": "living.wall-1",
-            "offset": 55,
+            "offset": 0,
             "elevation": 0,
             "gap": 0
-          }
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "75 wide x 45 deep measured by Mark (same depth as the TV bench); height 190 estimated from photo 8332e4e5"
+            }
+          ]
+        },
+        {
+          "id": "living.sideboard",
+          "asset": "old-house-tv-bench",
+          "name": "Our grey-oak TV bench from the old house (192 wide, open shelves, TV on top)",
+          "tags": [
+            "sideboard",
+            "tv unit",
+            "tv bench",
+            "ours"
+          ],
+          "params": {},
+          "against": {
+            "wall": "living.wall-1",
+            "offset": 75,
+            "elevation": 0,
+            "gap": 0
+          },
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "192 wide x 45 deep measured by Mark (same depth as the closet); height 50 estimated from photos"
+            }
+          ]
         },
         {
           "id": "living.tv",
           "asset": "old-house-tv",
-          "name": "Our 65\" TV on the walnut sideboard (~3.6 m)",
+          "name": "Our 65\" TV on the grey-oak TV bench (~3.6 m)",
           "tags": [
             "tv"
           ],
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 62,
-            "elevation": 55,
+            "offset": 98.5,
+            "elevation": 50,
             "gap": 4
           },
           "allowOverlap": [
@@ -823,15 +844,15 @@
             "ours"
           ],
           "params": {
-            "width": 180,
-            "depth": 40,
+            "width": 192,
+            "depth": 45,
             "gap": 4,
             "display": "left"
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 55,
-            "elevation": 55,
+            "offset": 75,
+            "elevation": 50,
             "gap": 0
           },
           "allowOverlap": [
@@ -956,23 +977,13 @@
         },
         {
           "id": "living.coffee-table",
-          "asset": "coffee-table-drawers",
-          "name": "Round weathered oak drum coffee table (remote drawers, shelf, deep drawer)",
+          "asset": "old-house-coffee-table",
+          "name": "Our grey-oak coffee table from the old house (130 x 65, shelf underneath)",
           "tags": [
             "coffee table",
-            "drawers"
+            "ours"
           ],
-          "params": {
-            "width": 90,
-            "depth": 90,
-            "height": 45,
-            "drawers": 2,
-            "base": "box",
-            "material": "wood-grey-oak-rustic",
-            "legMaterial": "wood-grey-oak-rustic",
-            "pullColor": "#1d1d1f",
-            "shape": "round"
-          },
+          "params": {},
           "position": [
             370,
             0,
@@ -981,6 +992,12 @@
           "rotation": -90,
           "allowOverlap": [
             "living.sofa"
+          ],
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "130 x 65 measured by Mark; height 45 estimated"
+            }
           ]
         },
         {
@@ -1008,7 +1025,7 @@
         {
           "id": "living.corner-shelves",
           "asset": "corner-cabinet",
-          "name": "Open oak corner shelves on slim oak posts, no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
+          "name": "Open oak corner shelves on slim posts (white at the walls, black at the back), no backs (seen from the room and the hallway), rounded at the back: our whisky + board games on show",
           "tags": [
             "shelves",
             "whisky",
@@ -1019,14 +1036,15 @@
             "open": true,
             "backs": false,
             "round": 35,
-            "postColor": "#c8a46e",
+            "postColor": "#1d1d1f",
             "legX": 75,
             "legZ": 76,
             "height": 200,
             "shelves": 6,
             "material": "white-laminate",
             "shelfMaterial": "wood-oak-light",
-            "contents": "books books whisky whisky books"
+            "contents": "books books whisky whisky books",
+            "wallPostColor": "#ffffff"
           },
           "position": [
             585,
@@ -1128,9 +1146,9 @@
             "diameter": 24
           },
           "position": [
-            340,
+            335,
             45,
-            110
+            95
           ],
           "rotation": 0,
           "allowOverlap": [
@@ -1509,27 +1527,27 @@
         },
         {
           "id": "living.dining-table",
-          "asset": "design-table",
-          "name": "Extendable table 180 (230 with the leaf) x 80, light oak, running north-south ~60 cm off the dining wall, its end against the back of the hall stand",
+          "asset": "old-house-dining-table",
+          "name": "Our grey-oak dining table from the old house (160 x 90), running north-south ~60 cm off the dining wall, its end against the back of the hall stand",
           "tags": [
             "dining table",
-            "extendable"
+            "ours"
           ],
-          "params": {
-            "width": 180,
-            "depth": 80,
-            "base": "legs",
-            "material": "wood-oak-light",
-            "legMaterial": "wood-oak-light"
-          },
+          "params": {},
           "position": [
             60,
             0,
-            467
+            477
           ],
           "rotation": 90,
           "allowOverlap": [
             "living.divider"
+          ],
+          "assumptions": [
+            {
+              "path": "params",
+              "note": "160 x 90 measured by Mark; height 76 estimated"
+            }
           ]
         },
         {
@@ -1553,7 +1571,7 @@
           "position": [
             43,
             0,
-            411
+            412
           ],
           "rotation": 90,
           "allowOverlap": [
@@ -1580,9 +1598,9 @@
             "depth": 46
           },
           "position": [
-            157,
+            167,
             0,
-            411
+            412
           ],
           "rotation": -90,
           "allowOverlap": [
@@ -1611,7 +1629,7 @@
           "position": [
             43,
             0,
-            469
+            472
           ],
           "rotation": 90,
           "allowOverlap": [
@@ -1638,9 +1656,9 @@
             "depth": 46
           },
           "position": [
-            157,
+            167,
             0,
-            469
+            472
           ],
           "rotation": -90,
           "allowOverlap": [
@@ -1669,7 +1687,7 @@
           "position": [
             43,
             0,
-            527
+            532
           ],
           "rotation": 90,
           "allowOverlap": [
@@ -1696,9 +1714,9 @@
             "depth": 46
           },
           "position": [
-            157,
+            167,
             0,
-            527
+            532
           ],
           "rotation": -90,
           "allowOverlap": [
@@ -1722,9 +1740,9 @@
             "shadeMaterial": "linen-white"
           },
           "position": [
-            100,
+            105,
             0,
-            427
+            437
           ],
           "rotation": 0
         },
@@ -1744,9 +1762,9 @@
             "shadeMaterial": "linen-white"
           },
           "position": [
-            100,
+            105,
             0,
-            507
+            517
           ],
           "rotation": 0
         },
@@ -1766,9 +1784,9 @@
             "flowers": "#efe6d6"
           },
           "position": [
-            100,
-            75,
-            458
+            105,
+            76,
+            477
           ],
           "rotation": 0,
           "allowOverlap": [
@@ -2067,12 +2085,12 @@
             "intensity": 3500
           },
           "position": [
-            560,
+            505,
             0,
-            26
+            25
           ],
           "rotation": 0,
-          "name": "Opal glass globe lamp on the floor in the TV corner (cozy light, TV-wall outlet)"
+          "name": "Opal glass globe lamp on the floor under the sofa window, next to the closet (cozy light, TV-wall outlet)"
         },
         {
           "id": "living.coffee-candles",
@@ -2082,9 +2100,9 @@
             "tray": true
           },
           "position": [
-            388,
+            352,
             45,
-            108
+            140
           ],
           "rotation": 0,
           "allowOverlap": [

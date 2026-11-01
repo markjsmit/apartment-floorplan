@@ -10,7 +10,7 @@
     "drawers",
     "grey wood"
   ],
-  "description": "60 x 40 x 190 cm, one door on top (hinge right), 3 drawers. Double-click a front to open. Sizes estimated from photos of the old apartment — measure before relying on them.",
+  "description": "75 x 45 x 190 cm (width + depth measured by Mark, height estimated from photos), one door on top (hinge right), 3 drawers. Double-click a front to open. Stood behind the Kallax in the old living room. Same grey-oak wood as the old-house coffee table, dining table and TV bench (one set).",
   "source": {
     "kind": "parts",
     "notes": "Modelled from Mark's photos in sources/old house/ (photo 10).",
@@ -23,16 +23,16 @@
       "geometry": {
         "type": "box",
         "size": [
-          56,
+          71,
           6,
-          36
+          41
         ],
         "radius": 0.8
       },
       "position": [
         0,
         3,
-        18
+        20.5
       ],
       "rotation": [
         0,
@@ -51,21 +51,21 @@
         "size": [
           2,
           184,
-          40
+          45
         ],
         "radius": 0.6
       },
       "position": [
-        -29,
+        -36.5,
         98,
-        20
+        22.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -77,21 +77,21 @@
         "size": [
           2,
           184,
-          40
+          45
         ],
         "radius": 0.6
       },
       "position": [
-        29,
+        36.5,
         98,
-        20
+        22.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -103,23 +103,23 @@
       "geometry": {
         "type": "box",
         "size": [
-          60,
+          75,
           2,
-          40
+          45
         ],
         "radius": 0.6
       },
       "position": [
         0,
         189,
-        20
+        22.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic",
       "castShadow": true,
       "glass": false
     },
@@ -129,23 +129,23 @@
       "geometry": {
         "type": "box",
         "size": [
-          56,
+          71,
           2,
-          38
+          43
         ],
         "radius": 0.6
       },
       "position": [
         0,
         7,
-        20
+        22.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -155,7 +155,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          56,
+          71,
           182,
           1
         ],
@@ -183,16 +183,16 @@
       "geometry": {
         "type": "box",
         "size": [
-          56,
+          71,
           2,
-          38
+          43
         ],
         "radius": 0.6
       },
       "position": [
         0,
         129,
-        20
+        22.5
       ],
       "rotation": [
         0,
@@ -212,7 +212,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          59,
+          74,
           118,
           2
         ],
@@ -221,7 +221,7 @@
       "position": [
         0,
         129,
-        41
+        46
       ],
       "rotation": [
         0,
@@ -229,11 +229,11 @@
         0
       ],
       "pivot": [
-        29.5,
+        37,
         129,
-        42
+        47
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -252,9 +252,9 @@
         "radius": 0.45
       },
       "position": [
-        -25,
+        -32.5,
         129,
-        43
+        48
       ],
       "rotation": [
         0,
@@ -262,9 +262,9 @@
         0
       ],
       "pivot": [
-        29.5,
+        37,
         129,
-        42
+        47
       ],
       "color": "#c4c6c8",
       "castShadow": true,
@@ -279,7 +279,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          59,
+          74,
           19,
           2
         ],
@@ -288,14 +288,14 @@
       "position": [
         0,
         17.5,
-        41
+        46
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -307,16 +307,16 @@
       "geometry": {
         "type": "box",
         "size": [
-          54,
+          69,
           14,
-          36
+          41
         ],
         "radius": 0.8
       },
       "position": [
         0,
         16.5,
-        22
+        24.5
       ],
       "rotation": [
         0,
@@ -336,7 +336,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          12,
+          14,
           1.5,
           2
         ],
@@ -345,7 +345,7 @@
       "position": [
         0,
         21.5,
-        43
+        48
       ],
       "rotation": [
         0,
@@ -365,7 +365,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          59,
+          74,
           19,
           2
         ],
@@ -374,14 +374,14 @@
       "position": [
         0,
         38,
-        41
+        46
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -393,16 +393,16 @@
       "geometry": {
         "type": "box",
         "size": [
-          54,
+          69,
           14,
-          36
+          41
         ],
         "radius": 0.8
       },
       "position": [
         0,
         37,
-        22
+        24.5
       ],
       "rotation": [
         0,
@@ -422,7 +422,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          12,
+          14,
           1.5,
           2
         ],
@@ -431,7 +431,7 @@
       "position": [
         0,
         42,
-        43
+        48
       ],
       "rotation": [
         0,
@@ -451,7 +451,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          59,
+          74,
           19,
           2
         ],
@@ -460,14 +460,14 @@
       "position": [
         0,
         58.5,
-        41
+        46
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "material": "wood-grey-laminate",
+      "material": "wood-grey-oak-rustic-vertical",
       "castShadow": true,
       "glass": false
     },
@@ -479,16 +479,16 @@
       "geometry": {
         "type": "box",
         "size": [
-          54,
+          69,
           14,
-          36
+          41
         ],
         "radius": 0.8
       },
       "position": [
         0,
         57.5,
-        22
+        24.5
       ],
       "rotation": [
         0,
@@ -508,7 +508,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          12,
+          14,
           1.5,
           2
         ],
@@ -517,7 +517,7 @@
       "position": [
         0,
         62.5,
-        43
+        48
       ],
       "rotation": [
         0,
@@ -557,63 +557,63 @@
           "position": [
             0,
             17.5,
-            73
+            78
           ]
         },
         "drawer-3-body": {
           "position": [
             0,
             16.5,
-            54
+            56.5
           ]
         },
         "drawer-3-handle": {
           "position": [
             0,
             21.5,
-            75
+            80
           ]
         },
         "drawer-2-front": {
           "position": [
             0,
             38,
-            73
+            78
           ]
         },
         "drawer-2-body": {
           "position": [
             0,
             37,
-            54
+            56.5
           ]
         },
         "drawer-2-handle": {
           "position": [
             0,
             42,
-            75
+            80
           ]
         },
         "drawer-1-front": {
           "position": [
             0,
             58.5,
-            73
+            78
           ]
         },
         "drawer-1-body": {
           "position": [
             0,
             57.5,
-            54
+            56.5
           ]
         },
         "drawer-1-handle": {
           "position": [
             0,
             62.5,
-            75
+            80
           ]
         }
       }

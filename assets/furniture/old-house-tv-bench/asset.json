@@ -9,7 +9,7 @@
     "media",
     "wood"
   ],
-  "description": "180 x 45 x 50 cm, open compartments, matches the coffee table. Sizes estimated from photos of the old apartment — measure before relying on them.",
+  "description": "192 x 45 x 50 cm (width measured by Mark, depth + height estimated from photos), open compartments, matches the coffee table.",
   "source": {
     "kind": "parts",
     "notes": "Modelled from Mark's photos in sources/old house/ (photos 13, 17).",
@@ -24,7 +24,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          180,
+          192,
           3,
           45
         ],
@@ -50,7 +50,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          174,
+          186,
           3,
           44
         ],
@@ -76,7 +76,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          170,
+          182,
           5,
           38
         ],
@@ -109,7 +109,7 @@
         "radius": 0.8
       },
       "position": [
-        -88.5,
+        -94.5,
         27.5,
         22.5
       ],
@@ -135,7 +135,7 @@
         "radius": 0.8
       },
       "position": [
-        88.5,
+        94.5,
         27.5,
         22.5
       ],
@@ -161,7 +161,7 @@
         "radius": 0.6
       },
       "position": [
-        -30,
+        -31,
         27.5,
         22.5
       ],
@@ -187,7 +187,7 @@
         "radius": 0.6
       },
       "position": [
-        30,
+        31,
         27.5,
         22.5
       ],
@@ -206,7 +206,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          174,
+          186,
           39,
           1.5
         ],
@@ -234,7 +234,7 @@
       "geometry": {
         "type": "box",
         "size": [
-          58,
+          60,
           2,
           42
         ],

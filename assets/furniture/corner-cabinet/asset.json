@@ -34,7 +34,12 @@
       "description": "radius of the back corner (open shelves without backs: nobody bumps into a point)"
     },
     "postColor": {
-      "default": "#1d1d1f"
+      "default": "#1d1d1f",
+      "description": "colour of the post on the rounded back (backs: false)"
+    },
+    "wallPostColor": {
+      "default": "",
+      "description": "colour of the two posts against the walls (empty = postColor)"
     }
   }
 }

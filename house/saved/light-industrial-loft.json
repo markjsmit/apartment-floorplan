@@ -815,7 +815,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-5",
-            "offset": 379.5,
+            "offset": 385.5,
             "elevation": 58,
             "gap": 0
           },
@@ -834,7 +834,7 @@
             "ours"
           ],
           "params": {
-            "width": 180,
+            "width": 192,
             "depth": 45,
             "gap": 0,
             "display": "left"

@@ -784,7 +784,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 55,
+            "offset": 25,
             "elevation": 0,
             "gap": 0
           }
@@ -799,7 +799,7 @@
           "params": {},
           "against": {
             "wall": "living.wall-1",
-            "offset": 62,
+            "offset": 48.5,
             "elevation": 50,
             "gap": 4
           },
@@ -817,14 +817,14 @@
             "ours"
           ],
           "params": {
-            "width": 180,
+            "width": 192,
             "depth": 45,
             "gap": 4,
             "display": "left"
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 55,
+            "offset": 25,
             "elevation": 50,
             "gap": 0
           },

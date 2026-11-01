@@ -927,10 +927,12 @@ function openCorner(p: Record<string, unknown>, a: number, b: number, H: number,
   if (p.backs !== false) {
     parts.push(box('back-x', ['body', 'back'], [a, H, 1.6], [-a / 2, H / 2, -0.8], body), box('back-z', ['body', 'back'], [1.6, H, b], [-0.8, H / 2, -b / 2], body));
   } else {
-    // free-standing: slim posts at the two front ends and on the rounded back, floor to top shelf
+    // free-standing: slim posts at the two front ends (against the walls, `wallPostColor`, default = `postColor`) and on
+    // the rounded back (`postColor`), floor to top shelf
     const postLook = { color: str(p.postColor, '#1d1d1f') };
+    const wallPostLook = { color: str(p.wallPostColor, postLook.color) };
     const back: [number, number] = R > 0 ? [-R + R * Math.SQRT1_2 - 2, -R + R * Math.SQRT1_2 - 2] : [-3, -3];
-    for (const [i, [px, pz]] of ([[-a + 5, -2.5], [-2.5, -b + 5], back] as [number, number][]).entries()) parts.push(cyl(`post-${i + 1}`, ['post'], 1.3, H, [px, H / 2, pz], postLook));
+    for (const [i, [px, pz]] of ([[-a + 5, -2.5], [-2.5, -b + 5], back] as [number, number][]).entries()) parts.push(cyl(`post-${i + 1}`, ['post'], 1.3, H, [px, H / 2, pz], i < 2 ? wallPostLook : postLook));
   }
   const len = Math.hypot(a, b);
   const h = (a * b) / len; // corner → front edge
