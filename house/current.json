@@ -947,7 +947,7 @@
         {
           "id": "living.tv-gear",
           "asset": "tv-gear",
-          "name": "Our TV gear: the 2 black speakers (21 x 39, no subwoofer) on slim black floor stands right against both ends of the TV bench (~2.2 m apart, cable max 2.5 m), media box, smart display",
+          "name": "Our TV gear: the 2 black speakers (21 x 39, no subwoofer) on slim black floor stands right against both ends of the TV bench (~2.2 m apart, cable max 2.5 m), media box, smart display, the cable between them (down the posts, along the floor behind the bench)",
           "tags": [
             "tv",
             "speakers",
@@ -965,7 +965,7 @@
           },
           "against": {
             "wall": "living.wall-1",
-            "offset": 26,
+            "offset": 0,
             "elevation": 50,
             "gap": 0
           },

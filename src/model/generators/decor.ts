@@ -1503,6 +1503,24 @@ export function tvGear(p: Record<string, unknown>): Part[] {
         { ...cyl(`speaker-${k}-tweeter`, ['speaker'], 2.6, 0.8, [x, sy + 31, z + sd / 2 + 0.2], { color: '#3a3a3c' }), rotation: [90, 0, 0] as Vec3 },
       ].forEach((pt) => parts.push(turn(pt)));
     }
+    // the speaker cable from one speaker to the other (Mark: it's there and a bit ugly, so draw it): on stands down the
+    // back of each post, along the floor to the wall and behind the unit; on the unit along the back of the top
+    const cable = { color: '#111112' };
+    const r = 0.3;
+    const xs = stands ? W / 2 + num(p.standGap, 6) + 13 : W / 2 - sw / 2 - 3;
+    if (stands) {
+      const zb = D / 2 - 3.2; // just behind the post
+      const yTop = sy + 8; // terminals on the back
+      for (const sx of [-1, 1]) {
+        const k = sx > 0 ? 'r' : 'l';
+        parts.push({ ...box(`cable-${k}-plug`, ['cable'], [1.2, 1.2, 2], [sx * xs, yTop, D / 2 - sd / 2 - 1], cable), castShadow: false });
+        parts.push({ ...cyl(`cable-${k}-down`, ['cable'], r, yTop - floorY, [sx * xs, (yTop + floorY) / 2, zb], cable), castShadow: false });
+        parts.push({ ...cyl(`cable-${k}-floor`, ['cable'], r, zb - 1, [sx * xs, floorY + 0.4, (zb + 1) / 2], cable), rotation: [90, 0, 0] as Vec3, castShadow: false });
+      }
+      parts.push({ ...cyl('cable-wall', ['cable'], r, 2 * xs, [0, floorY + 0.4, 1], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
+    } else {
+      parts.push({ ...cyl('cable-top', ['cable'], r, 2 * xs, [0, 0.4, 2], cable), rotation: [0, 0, 90] as Vec3, castShadow: false });
+    }
   }
   if (p.box !== false) {
     const bz = Math.min(D - 8, num(p.gap, 6) + 30);
