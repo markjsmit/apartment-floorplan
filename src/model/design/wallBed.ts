@@ -67,7 +67,10 @@ export const wallBed: DesignGenerator = (params) => {
   const HI = BW + 2 * bp; // housing inside width
   const sideX = HI / 2 + t / 2;
   const gap = W / 2 - (HI / 2 + t); // side panel → wall / Kallax
-  const sideD = D; // side panels to the front (the cover strips only cover the spacers)
+  // a thin back panel behind the housing: makes it a rigid box on its own (no racking), stiffens the top board
+  const backPanel = params.backPanel !== false;
+  const bt = backPanel ? num(params.backThickness, 0.6) : 0;
+  const sideD = D - bt; // side panels from the back panel to the front (the cover strips only cover the spacers)
   // the top board lies ON the Kallax top shelf (side panels up to the shelf's top) and runs on over the Kallax to the
   // lip at the end of that shelf: long screws through board + shelf into the Kallax tie the bed into the Kallax block
   const topOnShelf = params.topOnShelf !== false;
@@ -99,10 +102,11 @@ export const wallBed: DesignGenerator = (params) => {
 
   const stock: Stock[] = [
     { id: 'ply18', density: 0.68,  name: `${t * 10} mm birch plywood`, kind: 'sheet', sheet, thickness: t, spec: `birch plywood ${t * 10} mm, ${sheet[0]} × ${sheet[1]} cm sheets (good face one side at least)` },
+    { id: 'ply6', density: 0.68, name: `${bt * 10 || 6} mm birch plywood`, kind: 'sheet', sheet, thickness: bt || 0.6, spec: `birch plywood ${bt * 10 || 6} mm, ${sheet[0]} × ${sheet[1]} cm (the back panel; it shows above the pillow when the bed is down)` },
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
     { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'hardware', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
     { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
-    { id: 'leg-bracket', weight: 0.25,  name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'self-locking folding table leg bracket for 45 × 45 mm legs, one per leg' },
+    { id: 'leg-bracket', weight: 0.25,  name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'heavy self-locking folding leg bracket for 45 × 45 mm legs, rated ≥ 60 kg each, the leg end presses on the mounting plate when locked' },
     { id: 'bed-leg', weight: 0.4,  name: `Wooden leg ${B} cm, 4.5 × 4.5 cm`, kind: 'hardware', spec: `square solid wood furniture leg 45 × 45 mm, ${B * 10} mm long (or cut from a 45 × 45 batten)` },
     { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${Math.round(legH)} cm (pair, locking brackets)`, kind: 'hardware', spec: `pair of folding table legs with self-locking brackets, ~${Math.round(legH)} cm incl. bracket (cut if longer), white` },
     { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock)', kind: 'hardware', spec: 'surface barrel bolt ~100 mm, straight keeper, steel or brass' },
@@ -180,7 +184,7 @@ export const wallBed: DesignGenerator = (params) => {
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
     const where = side < 0 ? 'window wall' : 'Kallax';
-    box(`side-${s}`, `Side panel ${s} (${where} side)`, 'housing', 'ply18', 3, [t, sideH - sideH0, sideD], [side * sideX, (sideH0 + sideH) / 2, sideD / 2], {
+    box(`side-${s}`, `Side panel ${s} (${where} side)`, 'housing', 'ply18', 3, [t, sideH - sideH0, sideD], [side * sideX, (sideH0 + sideH) / 2, bt + sideD / 2], {
       notes: `Stands on the base side, in line with it. Exactly ${r1(bp)} cm play to the bed box. Screwed to the spacers and the top board.`,
     });
     for (const [k, z] of [['back', spacerT / 2], ['front', D - (fillers ? t : 0) - spacerT / 2]] as const) {
@@ -215,10 +219,23 @@ export const wallBed: DesignGenerator = (params) => {
       }
     }
   }
-  for (const side of [-1, 1]) {
-    box(`top-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, top board → wall', 'housing', 'angle-bracket', 3, [4, 4, 4], [side * 30, topY - 2, 2], {
-      geometry: { type: 'box', size: [4, 4, 0.3] }, position: [side * 30, topY - 2, 0.15], color: '#7d7f83', material: undefined,
+  if (backPanel) {
+    // back panel nailed all round: side panels' back edges, a rail under the top board, a rail on the base top
+    box('back-panel', `Back panel (${bt * 10} mm)`, 'housing', 'ply6', 3, [HI + 2 * t, sideH - Bb, bt], [0, (Bb + sideH) / 2, bt / 2], {
+      notes: 'Square the housing with it: glue + 25 mm screws or nails every 10 cm into both side panels and both back rails. 4 screws through it into the wall at the top. Good face to the room: you see it when the bed is down.',
     });
+    box('top-back-rail', 'Top back rail (under the top board)', 'housing', 'ply18', 3, [HI, rail, t], [0, sideH - rail / 2, bt + t / 2], {
+      notes: 'Glued + screwed under the top board, between the side panels: stiffens the top board (L-shape) and holds the back panel. Behind the bed: clear of the swing.',
+    });
+    box('bottom-back-rail', 'Bottom back rail (on the base top)', 'housing', 'ply18', 3, [HI, rail, t], [0, Bb + rail / 2, bt + t / 2], {
+      notes: 'Screwed down into the base top, between the side panels: holds the back panel at the bottom.',
+    });
+  } else {
+    for (const side of [-1, 1]) {
+      box(`top-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, top board → wall', 'housing', 'angle-bracket', 3, [4, 4, 4], [side * 30, topY - 2, 2], {
+        geometry: { type: 'box', size: [4, 4, 0.3] }, position: [side * 30, topY - 2, 0.15], color: '#7d7f83', material: undefined,
+      });
+    }
   }
   // bed lock: a barrel bolt at each top corner of the bed front, shooting sideways onto a keeper on the cover strip
   const lockY = Math.min(num(params.lockHeight, 180), yb + BL - 8);
@@ -356,7 +373,7 @@ export const wallBed: DesignGenerator = (params) => {
   const topGap = sideH - (P[0] + swing);
   const floorGap = B - boxD - legFold;
   const midLegBottom = yb + midAt + 2.25 - (B - 0.6);
-  const beddingGap = surf - 12;
+  const beddingGap = surf - 12 - bt;
   // what you lift: everything that swings with the bed, its weight times its distance from the hinge line
   const partial = { parts, stock } as unknown as Design;
   const moving = parts.filter((p) => bedState[p.id] && p.group !== 'housing');
@@ -385,6 +402,38 @@ export const wallBed: DesignGenerator = (params) => {
   // the bolts sit on the plate front at the sides, like the hanging legs: keep them out of the legs' height range
   const lockSpans: [number, number][] = [[boxBot, boxTop + t], ...legAt.flatMap((a) => [[yb + a + 2.25 - (B - 0.6), yb + a + 3] as [number, number]])];
   const lockClear = lockSpans.every(([lo, hi]) => lockY + 1.2 < lo || lockY - 1.2 > hi);
+  // ---------- strength: simple beam sums (birch ply E ≈ 7000 N/mm², bending strength ≈ 40 N/mm²; N and cm) ----------
+  const E = 700000; // N/cm²
+  const fBend = 4000; // N/cm²
+  const g = 9.81;
+  // composite I of a flange (w × h at the bottom) + webs (count × tw × hw standing on it)
+  const tee = (w: number, h: number, webs: number, tw: number, hw: number) => {
+    const a1 = w * h, a2 = webs * tw * hw, y1 = h / 2, y2 = h + hw / 2;
+    const na = (a1 * y1 + a2 * y2) / (a1 + a2);
+    const I = (w * h ** 3) / 12 + a1 * (na - y1) ** 2 + (webs * tw * hw ** 3) / 12 + a2 * (y2 - na) ** 2;
+    return { I, c: Math.max(na, h + hw - na) };
+  };
+  // 1. bed box as a beam, bed down, 2 adults (2 × 90 kg) + the bed, between the head support (strip) and the legs
+  const headAt = 2 * R + fd / 2 - R; // from the head end
+  const footAt = legAt[0];
+  const box2 = tee(BW, t, 2, t, rh);
+  const loadN = (180 + bedKg) * g;
+  const spanL = footAt - headAt;
+  const boxSag = (5 * loadN * spanL ** 3) / (384 * E * box2.I);
+  const boxSF = fBend / (((loadN * spanL) / 8) * box2.c / box2.I);
+  // what each foot leg carries (head strip takes the rest) — with middle legs the stiff box makes the share unpredictable
+  const footLegKg = ((180 + bedKg) * ((BL / 2 - headAt) / spanL)) / 2;
+  // 2. bed plate across, between the rails: lying (60 kg on a 50 cm strip) and someone kneeling (100 kg on ~30 cm)
+  const plateSpan = BW - 2 * t;
+  const Ip = (b: number) => (b * t ** 3) / 12;
+  const lyingSag = (5 * 60 * g * plateSpan ** 3) / (384 * E * Ip(50));
+  const kneelSag = (100 * g * plateSpan ** 3) / (48 * E * Ip(30));
+  const kneelSF = fBend / ((((100 * g * plateSpan) / 4) * (t / 2)) / Ip(30));
+  // 3. top board with 30 kg of boxes on it, between the side panels; with the back rail it is an L
+  const topI = backPanel ? tee(D, t, 1, t, rail).I : Ip(D);
+  const topSag = (5 * 30 * g * HI ** 3) / (384 * E * topI);
+  // 4. hinges while lifting: what the hinges carry, shared by 3
+  const perHinge = (bedKg - liftKg) / 3;
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Bed swings up to ${r1(P[0] + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, 6 long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
@@ -392,7 +441,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: bp >= 0.8, text: `${r1(bp)} cm play each side between the bed box and the side panels` },
     { ok: floorGap >= 5, text: `Bed down: the desk box (folded desk + legs) is ${r1(floorGap)} cm above the floor` },
     { ok: !midLegs || midLegBottom >= boxTop + t + 2, text: midLegs ? `Bed up: the middle legs hang down to ${r1(midLegBottom)} cm, just above the desk box (${r1(boxTop + t)} cm)` : 'No middle legs' },
-    { ok: beddingGap >= 3, text: `Bed up: ${r1(beddingGap)} cm between the wall and the strapped bedding (pillow ~12 cm)` },
+    { ok: beddingGap >= 3, text: `Bed up: ${r1(beddingGap)} cm between the ${backPanel ? 'back panel' : 'wall'} and the strapped bedding (pillow ~12 cm)` },
     { ok: boxD - t - dt >= 9, text: `Tray inside: ${r1(boxD - t)} cm deep, ${r1(tray)} cm high, ${r1(BW - 2 * t)} cm wide: laptop on its side + keyboard + mouse` },
     { ok: legH < dw, text: `Desk legs (${r1(legH)} cm) fold flat side by side under the ${r1(dw)} cm desk` },
     { ok: fd >= 8, text: `Bed down: it lies on the bed rest strip over ${r1(fd)} cm (not only on the hinges); the strip is ${r1(2 * R)} thick = the knuckle Ø` },
@@ -401,6 +450,12 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: lockY <= 195, text: `Locks: bed = 2 barrel bolts at ${r1(lockY)} cm (Heli, 1.62 m, reaches ~205), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
     { ok: lockClear, text: lockClear ? `The bed bolts (${r1(lockY)} cm) sit between the hanging legs and above the desk box` : `The bed bolts (${r1(lockY)} cm) hit a hanging leg or the desk box: move them` },
     { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: weight is no problem for Mark or Heli; the bed locks at the top are the reach limit)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
+    { ok: backPanel, text: backPanel ? `Strength: the housing is a rigid box by itself (${bt * 10} mm back panel all round): it can't rack sideways, even if a wall plug or Kallax screw is weak` : 'Strength: no back panel, the housing stays square only through the wall plugs and the Kallax screws' },
+    { ok: boxSF >= 3 && boxSag < 0.6, text: `Strength: bed box (plate + rails = a stiff tray) with 2 adults + bed between the head strip and the foot legs: sags ~${r1(boxSag * 10)} mm, ${Math.round(boxSF)}× stronger than needed${midLegs ? '. Middle legs: the box is so stiff they share the load unpredictably' : ''}` },
+    { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: brackets where the leg end presses on the plate, rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg each` },
+    { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
+    { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
+    { ok: perHinge <= 30, text: `Strength: while lifting, each hinge holds ~${Math.round(perHinge)} kg (a 100 mm heavy hinge takes ~40+)` },
     { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; the turn buttons are at ${r1(boxTop + t)} cm` },
   ];
 
@@ -425,6 +480,7 @@ export const wallBed: DesignGenerator = (params) => {
       title: 'Housing',
       text: [
         `Stand the side panels on the floor against the base sides (${r1(HI)} cm apart inside) and screw the base to them.`,
+        ...(backPanel ? [`Back panel (${bt * 10} mm) on the back edges of the side panels + top and bottom back rails: measure the diagonals equal first, then glue + screw every 10 cm. This squares the whole housing.`] : []),
         `Spacers (${r1(gap)} cm) between the side panels and the wall / Kallax; dry-fit in the niche, notch for the window frame.`,
         'Screw the left spacers to the wall (plugs), the right ones into the Kallax side near its shelves.',
         topOnShelf
@@ -498,7 +554,8 @@ export const wallBed: DesignGenerator = (params) => {
     extras: [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
       { name: 'Wood screws 4 × 16 mm', qty: '~80', note: 'hinges, brackets, turn buttons' },
-      { name: 'Screws 5 × 70 mm + wall plugs 8 mm', qty: '8', note: 'left spacers + angle brackets into the wall' },
+      { name: 'Screws 5 × 70 mm + wall plugs 8 mm', qty: backPanel ? '10' : '8', note: backPanel ? 'left spacers + back panel (top) into the wall' : 'left spacers + angle brackets into the wall' },
+      ...(backPanel ? [{ name: 'Screws 3.5 × 25 mm (or brad nails)', qty: '~60', note: 'back panel all round' }] : []),
       { name: 'Screws 5 × 50 mm', qty: '6', note: 'right spacers into the Kallax side (near its shelves)' },
       { name: 'Wood glue (D3)', qty: '500 ml' },
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },

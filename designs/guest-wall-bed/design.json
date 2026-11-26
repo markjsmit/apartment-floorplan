@@ -97,8 +97,8 @@
       "description": "drop-in tray under the desk hinge (laptop on its side, keyboard, mouse)"
     },
     "midLegs": {
-      "default": true,
-      "description": "extra pair of legs between the base and the foot"
+      "default": false,
+      "description": "extra pair of legs between the base and the foot. Off: the bed box is so stiff it spans base → foot legs (~1 mm sag with 2 adults), and middle legs would share the load unpredictably"
     },
     "midLegAt": {
       "default": 142,
@@ -107,6 +107,14 @@
     "fillers": {
       "default": true,
       "description": "front cover strips over the spacers"
+    },
+    "backPanel": {
+      "default": true,
+      "description": "thin back panel behind the housing (makes it a rigid box on its own)"
+    },
+    "backThickness": {
+      "default": 0.6,
+      "description": "back panel thickness (6 mm birch plywood)"
     },
     "spacerThickness": {
       "default": 4.5,
@@ -176,9 +184,9 @@
     "The bed must always be locked when up: 2 barrel bolts at 180 cm (Heli reaches them) into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
     "Base = one box (Mark, 26 Nov): one bottom, one top, sides and dividers in one piece each, as deep as bed + desk box (straight open bays). The bed stands on its top when up; a strip as thick as the hinge knuckle lies on the top in front of the hinges, the bed lies on it when down (not only on the hinges).",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
-    "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
     "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). Bolts at 180 cm so Heli (1.62 m) can open the bed too.",
-    "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block."
+    "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block.",
+    "Strength pass (26 Nov, Mark asked to simulate weak spots): back panel added (housing square on its own, top board stiffened by a back rail); middle legs dropped (the stiff bed box spans head strip → foot legs; with 3 supports the share is unpredictable); foot leg brackets must take ~60 kg each with the leg end bearing on the plate. Numbers in the ✅ Checks."
   ],
   "usedIn": [
     {
