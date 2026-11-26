@@ -44,7 +44,7 @@ export const wallBed: DesignGenerator = (params) => {
   const bays = Math.max(1, Math.round(num(params.baseBays, 3)));
   const rail = num(params.hingeRail, 6);
   const R = num(params.hingeKnuckle, 0.9); // the big hinges' knuckle radius
-  const deskH = num(params.deskHeight, 75);
+  const deskLeg = num(params.deskLegHeight, 75); // standard folding table legs: the desk underside sits on them
   const dd = num(params.deskDepth, 60);
   const dt = num(params.deskThickness, 1.8);
   const boxD = num(params.boxDepth, 14);
@@ -90,13 +90,14 @@ export const wallBed: DesignGenerator = (params) => {
   const fz1 = BD; // ...to the base front
   const fd = fz1 - fz0;
   const sideH0 = Bb; // side panels stand on the base sides
-  const yq = deskH - dt; // desk hinge height (desk underside when down)
+  const yq = deskLeg; // desk hinge height (desk underside when down)
+  const deskH = yq + dt; // desk top when down
   const zq = D + boxD; // desk hinge: front of the desk box
   const Q: [number, number] = [yq, zq];
   const boxBot = yq - tray - t;
   const boxTop = yq + dd + 0.5; // underside of the box top: the folded desk swings up just under it
   const dw = BW - 2 * t - 0.4;
-  const legH = yq;
+  const legH = deskLeg;
   const swing = Math.hypot(BL - R, bh + R); // furthest point of the bed box from the hinge (it starts R below the pin)
   const legFold = 3; // folded desk legs stick out this much
 
@@ -106,9 +107,8 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
     { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'hardware', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
     { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
-    { id: 'leg-bracket', weight: 0.25,  name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'heavy self-locking folding leg bracket for 45 × 45 mm legs, rated ≥ 60 kg each, the leg end presses on the mounting plate when locked' },
-    { id: 'bed-leg', weight: 0.4,  name: `Wooden leg ${B} cm, 4.5 × 4.5 cm`, kind: 'hardware', spec: `square solid wood furniture leg 45 × 45 mm, ${B * 10} mm long (or cut from a 45 × 45 batten)` },
-    { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${Math.round(legH)} cm (pair, locking brackets)`, kind: 'hardware', spec: `pair of folding table legs with self-locking brackets, ~${Math.round(legH)} cm incl. bracket (cut if longer), white` },
+    { id: 'bed-leg', weight: 0.65, name: `Wall bed folding leg, ${B} cm (standard part, leg + its own swing hinge)`, kind: 'hardware', spec: `ready-made wall bed / Murphy bed folding leg with mounting plate: swings down by itself when the bed comes down, ${B} cm to the bed underside (adjustable is handy), rated for a bed (≥ 60 kg per leg), light wood or white` },
+    { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${r1(legH)} cm (pair, standard part)`, kind: 'hardware', spec: `ready-made pair of folding table legs with self-locking brackets, ${r1(legH)} cm incl. bracket, white or light wood` },
     { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock)', kind: 'hardware', spec: 'surface barrel bolt ~100 mm, straight keeper, steel or brass' },
     { id: 'turn-button', weight: 0.03,  name: 'Turn button / cupboard turnbuckle', kind: 'hardware', spec: 'turn button 50–60 mm with one screw, brass or wood' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
@@ -283,8 +283,8 @@ export const wallBed: DesignGenerator = (params) => {
     onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, P[0] + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
   }
 
-  // ---------- 7. bed legs: on self-locking folding brackets. Bed up: unlocked, they hang down along the plate (towards
-  // the head). Bed coming down: they swing to vertical and the brackets click locked. ----------
+  // ---------- 7. bed legs: standard wall bed folding legs (bought: leg + its own swing hinge on a mounting plate). Bed up:
+  // they hang down along the plate (towards the head). Bed coming down: they swing to vertical by themselves. ----------
   const legAt = [BL - t - 2.25 - 0.5, ...(midLegs ? [midAt] : [])];
   const legX = BW / 2 - t - 2.25 - 1;
   legAt.forEach((a, i) => {
@@ -292,13 +292,14 @@ export const wallBed: DesignGenerator = (params) => {
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'l' : 'r';
       const x = side * legX;
-      const pivotY = yb + a + 2.25; // the bracket's pivot (up pose): on the plate, foot side of the leg
-      const leg = box(`leg-${which}-${s}`, `Bed leg ${which} ${s === 'l' ? 'left' : 'right'}`, 'legs', 'bed-leg', 7, [4.5, B - 0.6, 4.5], [x, pivotY - (B - 0.6) / 2, D + 0.6 + 2.25], {
-        material: legMaterial, notes: 'Felt pad under it. Hangs down along the plate when the bed is up, locks straight when it is down.',
+      const pivotY = yb + a + 2.25; // the leg's own hinge (up pose): on the plate, foot side of the leg
+      const leg = box(`leg-${which}-${s}`, `Wall bed leg ${which} ${s === 'l' ? 'left' : 'right'} (standard part)`, 'legs', 'bed-leg', 7, [4.5, B - 0.6, 4.5], [x, pivotY - (B - 0.6) / 2, D + 0.6 + 2.25], {
+        material: legMaterial, with: [`leg-bracket-${which}-${s}`],
+        notes: "Bought ready-made with its mounting plate and hinge. Screw the plate to the bed plate per the leg's instructions. Hangs down along the plate when the bed is up, swings straight when it comes down. Felt pad under it.",
       });
       bedState[leg.id] = { position: [x, (B - 0.6) / 2, P[1] + (yb + a - P[0])] };
-      const br = box(`leg-bracket-${which}-${s}`, `Leg bracket ${which} ${s === 'l' ? 'left' : 'right'}`, 'legs', 'leg-bracket', 7, [6, 6, 0.6], [x, yb + a, D + 0.3], {
-        color: '#9a9ca0', material: undefined, notes: 'Screwed to the plate (4 × 16 mm). Press its lever to fold the leg before lifting the bed.',
+      const br = box(`leg-bracket-${which}-${s}`, `Wall bed leg ${which} ${s === 'l' ? 'left' : 'right'}, mounting plate + hinge`, 'legs', 'bed-leg', 7, [6, 6, 0.6], [x, yb + a, D + 0.3], {
+        color: '#9a9ca0', material: undefined, bom: false, notes: 'Comes with the leg.',
       });
       bedState[br.id] = { position: [x, B - 0.3, P[1] + (yb + a - P[0])], rotation: [90, 0, 0] };
     }
@@ -316,7 +317,7 @@ export const wallBed: DesignGenerator = (params) => {
     notes: 'Drill a Ø 6 cm cable hole at one end.',
   }));
   onBed(box('tray-lip', 'Tray front (the desk hinges on its top edge)', 'desk', 'ply18', 5, [BW - 2 * t, yq - boxBot, t], [0, (boxBot + yq) / 2, D + boxD - t / 2], {
-    notes: `Top edge exactly at ${r1(yq)} cm when the bed is up: the desk top lands at ${deskH} cm.`,
+    notes: `Top edge exactly at ${r1(yq)} cm when the bed is up: the desk lands on its ${r1(legH)} cm legs, top at ${r1(deskH)} cm.`,
   }));
   onBed(box('box-top', 'Desk box top', 'desk', 'ply18', 5, [BW - 2 * t, t, boxD], [0, boxTop + t / 2, D + boxD / 2]));
   onBed(knuckle('desk-hinge', 'Desk piano hinge', 'desk', 'piano-hinge', 6, dw, 0.4, [0, yq, zq + 0.4], { notes: 'Screws 3.5 × 16 mm every ~8 cm on both leaves.' }));
@@ -443,7 +444,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: !midLegs || midLegBottom >= boxTop + t + 2, text: midLegs ? `Bed up: the middle legs hang down to ${r1(midLegBottom)} cm, just above the desk box (${r1(boxTop + t)} cm)` : 'No middle legs' },
     { ok: beddingGap >= 3, text: `Bed up: ${r1(beddingGap)} cm between the ${backPanel ? 'back panel' : 'wall'} and the strapped bedding (pillow ~12 cm)` },
     { ok: boxD - t - dt >= 9, text: `Tray inside: ${r1(boxD - t)} cm deep, ${r1(tray)} cm high, ${r1(BW - 2 * t)} cm wide: laptop on its side + keyboard + mouse` },
-    { ok: legH < dw, text: `Desk legs (${r1(legH)} cm) fold flat side by side under the ${r1(dw)} cm desk` },
+    { ok: legH < dw, text: `Desk legs (standard ${r1(legH)} cm, desk top at ${r1(deskH)}) fold flat side by side under the ${r1(dw)} cm desk` },
     { ok: fd >= 8, text: `Bed down: it lies on the bed rest strip over ${r1(fd)} cm (not only on the hinges); the strip is ${r1(2 * R)} thick = the knuckle Ø` },
     { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the base!' : 'Swinging down, the desk box passes in front of the base' },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, base top = shelf behind the pillow at ${r1(Bb)} cm` },
@@ -452,7 +453,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: weight is no problem for Mark or Heli; the bed locks at the top are the reach limit)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
     { ok: backPanel, text: backPanel ? `Strength: the housing is a rigid box by itself (${bt * 10} mm back panel all round): it can't rack sideways, even if a wall plug or Kallax screw is weak` : 'Strength: no back panel, the housing stays square only through the wall plugs and the Kallax screws' },
     { ok: boxSF >= 3 && boxSag < 0.6, text: `Strength: bed box (plate + rails = a stiff tray) with 2 adults + bed between the head strip and the foot legs: sags ~${r1(boxSag * 10)} mm, ${Math.round(boxSF)}× stronger than needed${midLegs ? '. Middle legs: the box is so stiff they share the load unpredictably' : ''}` },
-    { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: brackets where the leg end presses on the plate, rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg each` },
+    { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: the standard wall bed legs are made for this (check: rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg per leg)` },
     { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
     { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
     { ok: perHinge <= 30, text: `Strength: while lifting, each hinge holds ~${Math.round(perHinge)} kg (a 100 mm heavy hinge takes ~40+)` },
@@ -515,8 +516,8 @@ export const wallBed: DesignGenerator = (params) => {
     {
       title: 'Bed legs',
       text: [
-        `${legAt.length * 2} legs (${r1(B - 0.6)} cm + bracket) on self-locking folding brackets, centred ${legAt.map((a) => `${r1(a)}`).join(' and ')} cm from the head end, ${r1(legX)} cm left and right of the middle.`,
-        'Mount the brackets so the legs fold towards the head end (they hang down when the bed is up). Felt pads under the legs.',
+        `${legAt.length * 2} standard wall bed folding legs (bought, ${B} cm to the bed underside), centred ${legAt.map((a) => `${r1(a)}`).join(' and ')} cm from the head end, ${r1(legX)} cm left and right of the middle.`,
+        "Mount their plates per the leg's instructions so they fold towards the head end (they hang down when the bed is up). Felt pads under the legs.",
       ],
     },
     {

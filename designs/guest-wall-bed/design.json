@@ -64,7 +64,7 @@
     },
     "baseHeight": {
       "default": 30,
-      "description": "storage base incl. top = bed bottom when down = leg length"
+      "description": "bed underside when down = the standard wall bed legs (30 cm, Mark: exact)"
     },
     "baseBays": {
       "default": 3,
@@ -78,9 +78,9 @@
       "default": 0.9,
       "description": "heavy hinge knuckle radius: the bed rest strip on the base top is 2x this thick (= knuckle Ø)"
     },
-    "deskHeight": {
+    "deskLegHeight": {
       "default": 75,
-      "description": "desk top surface when down"
+      "description": "standard folding table legs (incl. bracket): the desk underside sits on them, top = this + desk thickness"
     },
     "deskDepth": {
       "default": 60
@@ -167,10 +167,6 @@
       "note": "read 'window and Kallax both stick out ~7 cm' as: both sides need ~7 cm free → bed centred, 8.9 cm spacer zones"
     },
     {
-      "path": "params.deskHeight",
-      "note": "75 from Mark ('I think it was 75')"
-    },
-    {
       "path": "params.hingeKnuckle",
       "note": "guess: knuckle Ø 18 mm for a heavy 100 mm hinge (= 18 mm plywood strip). Measure the real hinge: the bed rest strip must be as thick as its knuckle"
     },
@@ -186,7 +182,8 @@
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). Bolts at 180 cm so Heli (1.62 m) can open the bed too.",
     "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block.",
-    "Strength pass (26 Nov, Mark asked to simulate weak spots): back panel added (housing square on its own, top board stiffened by a back rail); middle legs dropped (the stiff bed box spans head strip → foot legs; with 3 supports the share is unpredictable); foot leg brackets must take ~60 kg each with the leg end bearing on the plate. Numbers in the ✅ Checks."
+    "Strength pass (26 Nov, Mark asked to simulate weak spots): back panel added (housing square on its own, top board stiffened by a back rail); middle legs dropped (the stiff bed box spans head strip → foot legs; with 3 supports the share is unpredictable); foot leg brackets must take ~60 kg each with the leg end bearing on the plate. Numbers in the ✅ Checks.",
+    "Bed legs (30 cm) and desk legs (75 cm) are standard bought parts (Mark, 26 Nov): their lengths set the bed underside (30) and the desk underside (75, top 76.8)."
   ],
   "usedIn": [
     {
