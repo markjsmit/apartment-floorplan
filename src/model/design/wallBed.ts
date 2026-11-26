@@ -456,9 +456,10 @@ export const wallBed: DesignGenerator = (params) => {
   // 3. top board with 30 kg of boxes on it, between the side panels; with the back rail it is an L
   const topI = backPanel ? tee(D, t, 1, t, rail).I : Ip(D);
   const topSag = (5 * 30 * g * HI ** 3) / (384 * E * topI);
-  // 5. bed down: the folded desk is the bottom of the desk box and carries the tray's contents (laptop etc., say 5 kg);
-  // the piano hinge takes one side, the 2 turn buttons the other; a landing bed jolts it ~3×
-  const deskLockKg = ((deskKg + 5) / 2 / 2) * 3;
+  // 5. bed down: the folded desk is the bottom of the box's upper part. The tray's stuff swings towards the fixed tray
+  // front (gravity never points up into the desk part during the swing), so the desk locks only carry the desk itself:
+  // the piano hinge one side, the 2 turn buttons the other; a landing bed jolts it ~3×
+  const deskLockKg = (deskKg / 2 / 2) * 3;
   // 4. hinges while lifting: what the hinges carry, shared by 3
   const perHinge = (bedKg - liftKg) / 3;
   const checks: DesignCheck[] = [
@@ -482,7 +483,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: the standard wall bed legs are made for this (check: rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg per leg)` },
     { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
     { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
-    { ok: deskLockKg <= 25, text: `Strength: bed down, the folded desk is the bottom of the box and holds the tray's stuff: with a 5 kg load + the bed landing, each turn button holds ~${Math.round(deskLockKg)} kg (a positive lock, fine; magnets would let go)` },
+    { ok: deskLockKg <= 25, text: `Strength: bed down, the folded desk hangs on its 2 turn buttons: ~${Math.round(deskLockKg)} kg each when the bed lands. The tray's stuff ends up on the fixed tray front, not on the desk. A positive lock, so nothing drops even if something is stored behind the desk` },
     { ok: perHinge <= 30, text: `Strength: while lifting, each hinge holds ~${Math.round(perHinge)} kg (a 100 mm heavy hinge takes ~40+)` },
     { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; turn the 2 buttons, pull the knob` },
   ];
