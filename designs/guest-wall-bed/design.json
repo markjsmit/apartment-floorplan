@@ -4,48 +4,157 @@
   "description": "Mark's own build for the storage / guest room: a 90 × 190 bed that stands up on a 30 cm storage base between the window wall and the Kallax, with a fold-down desk on its underside. Bed up + desk folded it is a closed cabinet front, flush with the Kallax.",
   "generator": "wall-bed",
   "params": {
-    "spaceWidth": { "default": 118, "description": "free width, window wall → Kallax side (measured by Mark)" },
-    "spaceDepth": { "default": 39, "description": "= Kallax depth: base, side panels and top all this deep" },
-    "spaceHeight": { "default": 227.2, "description": "total height = 2 Kallax (224) + the 3.2 cm shelf on top" },
-    "board": { "default": 1.8, "description": "plywood thickness (18 mm)" },
-    "mattressWidth": { "default": 90 },
-    "mattressLength": { "default": 190 },
-    "mattressThickness": { "default": 14, "description": "cm; Mark: sinks in ~halfway, sticks out ~6" },
-    "mattressPlay": { "default": 0.5, "description": "per side, mattress → bed box (width)" },
-    "lengthPlay": { "default": 0.25, "description": "per end, mattress → bed box (length; the height budget is tight)" },
-    "bedPlay": { "default": 1, "description": "per side, bed box → side panel" },
-    "bedHeight": { "default": 10, "description": "bed box: plate + rails (Mark: frame ~10 cm)" },
-    "baseHeight": { "default": 30, "description": "storage base incl. top = bed bottom when down = leg length" },
-    "baseBays": { "default": 3, "description": "open bays in the base" },
-    "hingeRail": { "default": 6, "description": "height of the base front rail the big hinges screw into" },
-    "deskHeight": { "default": 75, "description": "desk top surface when down" },
-    "deskDepth": { "default": 60 },
-    "deskThickness": { "default": 1.8 },
-    "boxDepth": { "default": 14, "description": "desk box: how far it sticks out of the bed underside" },
-    "trayHeight": { "default": 15, "description": "drop-in tray under the desk hinge (laptop on its side, keyboard, mouse)" },
-    "midLegs": { "default": true, "description": "extra pair of legs between the base and the foot" },
-    "midLegAt": { "default": 142, "description": "middle legs, cm from the head end (they must hang above the desk box when the bed is up)" },
-    "fillers": { "default": true, "description": "front cover strips over the spacers" },
-    "spacerThickness": { "default": 4.5, "description": "pine spacer battens, front-to-back" },
-    "sheetLength": { "default": 244, "description": "plywood sheet size for the estimate" },
-    "sheetWidth": { "default": 122 },
-    "timberLength": { "default": 300, "description": "pine stock length" },
-    "plyMaterial": { "default": "birch-ply" },
-    "pineMaterial": { "default": "pine-planed" },
-    "legMaterial": { "default": "wood-oak-light" }
+    "spaceWidth": {
+      "default": 118,
+      "description": "free width, window wall → Kallax side (measured by Mark)"
+    },
+    "spaceDepth": {
+      "default": 39,
+      "description": "= Kallax depth: base, side panels and top all this deep"
+    },
+    "spaceHeight": {
+      "default": 227.2,
+      "description": "total height = 2 Kallax (224) + the 3.2 cm shelf on top"
+    },
+    "board": {
+      "default": 1.8,
+      "description": "plywood thickness (18 mm)"
+    },
+    "mattressWidth": {
+      "default": 90
+    },
+    "mattressLength": {
+      "default": 190
+    },
+    "mattressThickness": {
+      "default": 14,
+      "description": "cm; Mark: sinks in ~halfway, sticks out ~6"
+    },
+    "mattressPlay": {
+      "default": 0.5,
+      "description": "per side, mattress → bed box (width)"
+    },
+    "lengthPlay": {
+      "default": 0.25,
+      "description": "per end, mattress → bed box (length; the height budget is tight)"
+    },
+    "bedPlay": {
+      "default": 1,
+      "description": "per side, bed box → side panel"
+    },
+    "bedHeight": {
+      "default": 10,
+      "description": "bed box: plate + rails (Mark: frame ~10 cm)"
+    },
+    "baseHeight": {
+      "default": 30,
+      "description": "storage base incl. top = bed bottom when down = leg length"
+    },
+    "baseBays": {
+      "default": 3,
+      "description": "open bays in the base"
+    },
+    "hingeRail": {
+      "default": 6,
+      "description": "height of the rails in both base boxes (the hinges screw onto the front box back rail)"
+    },
+    "hingeKnuckle": {
+      "default": 0.9,
+      "description": "heavy hinge knuckle radius: the slot between the base boxes is 2x this, the back box is this much lower than the front box"
+    },
+    "deskHeight": {
+      "default": 75,
+      "description": "desk top surface when down"
+    },
+    "deskDepth": {
+      "default": 60
+    },
+    "deskThickness": {
+      "default": 1.8
+    },
+    "boxDepth": {
+      "default": 14,
+      "description": "desk box: how far it sticks out of the bed front; the front box of the base sticks out just as far"
+    },
+    "trayHeight": {
+      "default": 15,
+      "description": "drop-in tray under the desk hinge (laptop on its side, keyboard, mouse)"
+    },
+    "midLegs": {
+      "default": true,
+      "description": "extra pair of legs between the base and the foot"
+    },
+    "midLegAt": {
+      "default": 142,
+      "description": "middle legs, cm from the head end (they must hang above the desk box when the bed is up)"
+    },
+    "fillers": {
+      "default": true,
+      "description": "front cover strips over the spacers"
+    },
+    "spacerThickness": {
+      "default": 4.5,
+      "description": "pine spacer battens, front-to-back"
+    },
+    "sheetLength": {
+      "default": 244,
+      "description": "plywood sheet size for the estimate"
+    },
+    "sheetWidth": {
+      "default": 122
+    },
+    "timberLength": {
+      "default": 300,
+      "description": "pine stock length"
+    },
+    "plyMaterial": {
+      "default": "birch-ply"
+    },
+    "pineMaterial": {
+      "default": "pine-planed"
+    },
+    "legMaterial": {
+      "default": "wood-oak-light"
+    }
   },
   "assumptions": [
-    { "path": "params.spaceWidth", "note": "118 measured by Mark (26 Nov) with the Kallax in place" },
-    { "path": "params.spaceHeight", "note": "2 Kallax + 3.2 cm shelf, from Mark (26 Nov)" },
-    { "path": "params.mattressThickness", "note": "guess: 14 cm makes 'sinks in halfway, ~6 cm out' with a 10 cm box (8.2 inside)" },
-    { "path": "params.spaceWidth", "note": "read 'window and Kallax both stick out ~7 cm' as: both sides need ~7 cm free → bed centred, 8.9 cm spacer zones" },
-    { "path": "params.deskHeight", "note": "75 from Mark ('I think it was 75')" }
+    {
+      "path": "params.spaceWidth",
+      "note": "118 measured by Mark (26 Nov) with the Kallax in place"
+    },
+    {
+      "path": "params.spaceHeight",
+      "note": "2 Kallax + 3.2 cm shelf, from Mark (26 Nov)"
+    },
+    {
+      "path": "params.mattressThickness",
+      "note": "guess: 14 cm makes 'sinks in halfway, ~6 cm out' with a 10 cm box (8.2 inside)"
+    },
+    {
+      "path": "params.spaceWidth",
+      "note": "read 'window and Kallax both stick out ~7 cm' as: both sides need ~7 cm free → bed centred, 8.9 cm spacer zones"
+    },
+    {
+      "path": "params.deskHeight",
+      "note": "75 from Mark ('I think it was 75')"
+    },
+    {
+      "path": "params.hingeKnuckle",
+      "note": "guess: knuckle Ø 18 mm for a heavy 100 mm hinge. Measure the real hinge: the step between the two base boxes = knuckle radius"
+    }
   ],
   "notes": [
-    "Height is the tight one: the bed box is 194.1 long and swings about a hinge 30 cm up, so it reaches 224.4 cm; the top board's underside is at 225.4. Keep the bed box length exact (mattress 190 + 2 × 0.25 + 2 × 1.8).",
-    "The bed must always be locked when up (2 turn buttons on the cover strips). With the desk down its weight is in front of the hinge line.",
+    "Height is the tight one: the bed box swings about the hinge pins, so its foot end corner passes just under the top board (see the checks). The back box is lower by the knuckle radius, which buys a bit of room. Keep the bed box length exact (mattress 190 + 2 × 0.25 + 2 × 1.8).",
+    "The bed must always be locked when up: 2 barrel bolts at the top corners into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
+    "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box."
   ],
-  "usedIn": [{ "room": "storage", "item": "storage.wall-bed", "version": "current" }]
+  "usedIn": [
+    {
+      "room": "storage",
+      "item": "storage.wall-bed",
+      "version": "current"
+    }
+  ]
 }

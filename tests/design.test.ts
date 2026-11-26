@@ -68,6 +68,26 @@ describe('guest wall bed design', () => {
     expect(box.min[1]).toBeGreaterThan(5);
   });
 
+  it('base in two boxes: bed stands on the lower back box when up, lies on the front box when down', () => {
+    const bedState = design.states.find((s) => s.id === 'bed')!;
+    const R = file.params.hingeKnuckle.default as number;
+    const backTop = assetSize([parts.find((p) => p.id === 'base-top')!], undefined);
+    const frontTop = assetSize([parts.find((p) => p.id === 'front-top')!], undefined);
+    expect(frontTop.max[1]).toBeCloseTo(30, 1);
+    expect(backTop.max[1]).toBeCloseTo(30 - R, 1);
+    // bed up stands on the back box
+    expect(assetSize([parts.find((p) => p.id === 'bed-end-head')!], undefined).min[1]).toBeCloseTo(30 - R, 1);
+    // the front box sticks out as far as the desk box
+    const box = assetSize([parts.find((p) => p.id === 'box-top')!], undefined);
+    expect(frontTop.max[2]).toBeCloseTo(box.max[2], 1);
+    // bed down: the plate lies on the front box top, over its whole depth
+    const plate = assetSize([parts.find((p) => p.id === 'bed-plate')!], bedState);
+    expect(plate.min[1]).toBeCloseTo(frontTop.max[1], 1);
+    expect(plate.min[2]).toBeLessThanOrEqual(frontTop.min[2]);
+    // the knuckle's top is flush with the front box top
+    expect(assetSize([parts.find((p) => p.id === 'hinge-1')!], undefined).max[1]).toBeCloseTo(30, 1);
+  });
+
   it('puts the desk top at 75 cm when down', () => {
     const desk = assetSize([parts.find((p) => p.id === 'desk-top')!], design.states.find((s) => s.id === 'desk'));
     expect(desk.max[1]).toBeCloseTo(75, 1);

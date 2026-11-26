@@ -24,7 +24,7 @@ function rotX(pose: Pose, [py, pz]: [number, number], deg: number): Pose {
  *
  * Origin: back-centre on the floor at the wall, x along the wall, +z into the room (the item convention).
  * Home pose (state `folded`): bed standing up on the storage base, desk folded up. `desk`: desk down on its legs.
- * `bed`: the bed swung down about the base's top front edge, legs down by gravity, folded desk underneath.
+ * `bed`: the bed swung down about the hinge pins (front box top back edge) onto the front box + legs, folded desk underneath.
  *
  * Across the space (wall → Kallax): cover strip + spacer | side panel | play | bed box | play | side panel | spacer + cover strip.
  */
@@ -43,6 +43,7 @@ export const wallBed: DesignGenerator = (params) => {
   const B = num(params.baseHeight, 30);
   const bays = Math.max(1, Math.round(num(params.baseBays, 3)));
   const rail = num(params.hingeRail, 6);
+  const R = num(params.hingeKnuckle, 0.9); // the big hinges' knuckle radius
   const deskH = num(params.deskHeight, 75);
   const dd = num(params.deskDepth, 60);
   const dt = num(params.deskThickness, 1.8);
@@ -67,7 +68,15 @@ export const wallBed: DesignGenerator = (params) => {
   const gap = W / 2 - (HI / 2 + t); // side panel → wall / Kallax
   const sideD = fillers ? D - t : D;
   const sideH = H - t;
-  const P: [number, number] = [B, D]; // bed hinge line (y, z): the base's top front edge
+  // Base in two boxes: the back box (Kallax depth, the bed stands on it when up) and the front box under the desk box
+  // (the bed lies on it when down). The hinge pins sit at the front box's back top edge; their fat knuckles fit in a
+  // slot (2R) between the boxes, so the back box is R lower and the bed stands R lower when up.
+  const P: [number, number] = [B - R, D + R]; // bed hinge line (y, z)
+  const yb = B - R; // bed bottom when up = back box top
+  const Bb = yb; // back box height
+  const fz0 = D + 2 * R; // front box: from the slot...
+  const fz1 = D + boxD; // ...to the front of the desk box
+  const fd = fz1 - fz0;
   const yq = deskH - dt; // desk hinge height (desk underside when down)
   const zq = D + boxD; // desk hinge: front of the desk box
   const Q: [number, number] = [yq, zq];
@@ -75,7 +84,7 @@ export const wallBed: DesignGenerator = (params) => {
   const boxTop = yq + dd + 0.5; // underside of the box top: the folded desk swings up just under it
   const dw = BW - 2 * t - 0.4;
   const legH = yq;
-  const swing = Math.hypot(BL, bh); // furthest point of the bed box from the hinge
+  const swing = Math.hypot(BL, bh + R); // furthest point of the bed box from the hinge
   const legFold = 3; // folded desk legs stick out this much
 
   const stock: Stock[] = [
@@ -86,6 +95,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'leg-bracket', weight: 0.25,  name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'self-locking folding table leg bracket for 45 × 45 mm legs, one per leg' },
     { id: 'bed-leg', weight: 0.4,  name: `Wooden leg ${B} cm, 4.5 × 4.5 cm`, kind: 'hardware', spec: `square solid wood furniture leg 45 × 45 mm, ${B * 10} mm long (or cut from a 45 × 45 batten)` },
     { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${Math.round(legH)} cm (pair, locking brackets)`, kind: 'hardware', spec: `pair of folding table legs with self-locking brackets, ~${Math.round(legH)} cm incl. bracket (cut if longer), white` },
+    { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock)', kind: 'hardware', spec: 'surface barrel bolt ~100 mm, straight keeper, steel or brass' },
     { id: 'turn-button', weight: 0.03,  name: 'Turn button / cupboard turnbuckle', kind: 'hardware', spec: 'turn button 50–60 mm with one screw, brass or wood' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
     { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
@@ -128,20 +138,46 @@ export const wallBed: DesignGenerator = (params) => {
     return p;
   };
 
-  // ---------- 1. storage base (between the side panels, open bays to the front) ----------
+  // ---------- 1. storage base: back box + front box (between / in line with the side panels, open bays to the front) ----------
   const bayW = (HI - (bays - 1) * t) / bays;
-  const bayClear = B - 2 * t - rail;
-  box('base-bottom', 'Base bottom', 'base', 'ply18', 2, [HI, t, D], [0, t / 2, D / 2], { notes: 'Stands on the floor; scribe the back edge if the wall has a skirting board.' });
-  box('base-top', 'Base top (the bed rests on it when up)', 'base', 'ply18', 2, [HI, t, D], [0, B - t / 2, D / 2], {
-    notes: 'Glue + screw down into the dividers and both rails. Two felt pads where the bed head end lands.',
+  const bayClear = Bb - 2 * t - rail;
+  const divX = (i: number) => -HI / 2 + i * (bayW + t) - t / 2;
+  box('base-bottom', 'Back box bottom', 'base', 'ply18', 2, [HI, t, D], [0, t / 2, D / 2], { notes: 'Stands on the floor; scribe the back edge if the wall has a skirting board.' });
+  box('base-top', 'Back box top (the bed stands on it when up)', 'base', 'ply18', 2, [HI, t, D], [0, Bb - t / 2, D / 2], {
+    notes: `${r1(R)} cm lower than the front box top: the hinge knuckles need it. Glue + screw down into the dividers and both rails. Two felt pads where the bed lands.`,
   });
-  box('base-front-rail', 'Base front rail (the big hinges screw into it)', 'base', 'ply18', 2, [HI, rail, t], [0, B - t - rail / 2, D - t / 2], {
-    notes: `Carries the bed: glue + 3 screws into every divider and side panel. The heavy hinges' base leaves go on its front face.`,
+  box('base-front-rail', 'Back box front rail', 'base', 'ply18', 2, [HI, rail, t], [0, Bb - t - rail / 2, D - t / 2], {
+    notes: 'Screwed to the front box through the 4 spacer blocks. Glue + 3 screws into every divider and side panel.',
   });
-  box('base-back-rail', 'Base back rail', 'base', 'ply18', 2, [HI, rail, t], [0, B - t - rail / 2, t / 2], { notes: 'Keeps the base square; screw it to the wall too.' });
+  box('base-back-rail', 'Back box back rail', 'base', 'ply18', 2, [HI, rail, t], [0, Bb - t - rail / 2, t / 2], { notes: 'Keeps the box square; screw it to the wall too.' });
   for (let i = 1; i < bays; i++) {
-    const x = -HI / 2 + i * (bayW + t) - t / 2;
-    box(`base-divider-${i}`, `Base divider ${i}`, 'base', 'ply18', 2, [t, B - 2 * t, D - 2 * t], [x, B / 2, D / 2], { notes: `Bays ${r1(bayW)} wide × ${r1(bayClear)} high (open, for spare bedding).` });
+    box(`base-divider-${i}`, `Back box divider ${i}`, 'base', 'ply18', 2, [t, Bb - 2 * t, D - 2 * t], [divX(i), Bb / 2, D / 2], { notes: `Bays ${r1(bayW)} wide × ${r1(bayClear)} high, open right through the front box (spare bedding).` });
+  }
+  // front box: the bed's head end lies on its top when down (not only on the hinges)
+  const fzm = (fz0 + fz1) / 2;
+  box('front-top', 'Front box top (the bed lies on it when down)', 'front', 'ply18', 2, [HI + 2 * t, t, fd], [0, B - t / 2, fzm], {
+    notes: `The bed plate rests on it over ${r1(fd)} cm. Mortise the hinges' bed leaves 3 mm into its back edge so the plate lies flat. Felt pads at the front.`,
+  });
+  for (const side of [-1, 1]) {
+    box(`front-side-${side < 0 ? 'left' : 'right'}`, `Front box side ${side < 0 ? 'left' : 'right'}`, 'front', 'ply18', 2, [t, B - t, fd], [side * sideX, (B - t) / 2, fzm], {
+      notes: 'In line with the side panel behind it.',
+    });
+  }
+  box('front-bottom', 'Front box bottom', 'front', 'ply18', 2, [HI, t, fd], [0, t / 2, fzm]);
+  box('front-back-rail', 'Front box back rail (the hinges screw onto it)', 'front', 'ply18', 2, [HI, rail, t], [0, B - t - rail / 2, fz0 + t / 2], {
+    notes: "The heavy hinges' fixed leaves go on its back face (towards the wall). Glue + 3 screws into every divider and side.",
+  });
+  box('front-front-rail', 'Front box front rail', 'front', 'ply18', 2, [HI, rail, t], [0, B - t - rail / 2, fz1 - t / 2]);
+  for (let i = 1; i < bays; i++) {
+    box(`front-divider-${i}`, `Front box divider ${i}`, 'front', 'ply18', 2, [t, B - 2 * t, fd - 2 * t], [divX(i), B / 2, fzm], { notes: 'In line with the back box divider.' });
+  }
+  // spacer blocks in the hinge slot, between the two rails (below the knuckles)
+  const blockY0 = B - t - rail;
+  const blockY1 = Bb - t;
+  for (const [i, x] of [-HI / 2 + 6, -18, 18, HI / 2 - 6].entries()) {
+    box(`slot-block-${i + 1}`, 'Spacer block in the hinge slot', 'front', 'ply18', 2, [8, blockY1 - blockY0, 2 * R], [x, (blockY0 + blockY1) / 2, D + R], {
+      notes: `${r1(2 * R)} cm thick (= the knuckle Ø): the two boxes screw together through it (4 × 50 mm).`,
+    });
   }
 
   // ---------- 2. housing: side panels, top, spacers to the wall / Kallax, cover strips ----------
@@ -165,24 +201,32 @@ export const wallBed: DesignGenerator = (params) => {
     }
   }
   box('top', 'Top board (flush with the Kallax top shelf)', 'housing', 'ply18', 3, [W, t, D], [0, H - t / 2, D / 2], {
-    notes: `Wall to Kallax. Its underside is ${r1(sideH)} cm from the floor: the bed swings up to ${r1(B + swing)} cm.`,
+    notes: `Wall to Kallax. Its underside is ${r1(sideH)} cm from the floor: the bed swings up to ${r1(yb + swing)} cm.`,
   });
   for (const side of [-1, 1]) {
     box(`top-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, top board → wall', 'housing', 'angle-bracket', 3, [4, 4, 4], [side * 30, H - t - 2, 2], {
       geometry: { type: 'box', size: [4, 4, 0.3] }, position: [side * 30, H - t - 2, 0.15], color: '#7d7f83', material: undefined,
     });
   }
+  // bed lock: a barrel bolt at each top corner of the bed front, shooting sideways onto a keeper on the cover strip
+  const lockY = yb + BL - 8;
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
-    const p = box(`bed-lock-${s}`, `Bed lock ${s} (turn button on the cover strip)`, 'housing', 'turn-button', 8, [8, 2, 1], [side * (HI / 2 + 1.5), B + BL - 20, D + 0.5], {
-      rotation: [0, 0, 0], color: '#b08d57', material: undefined,
-      notes: 'Turned over the bed edge whenever the bed is up: the bed can never fall forward by itself.',
+    const bodyX = side * (BW / 2 - 5);
+    const bolt = box(`bed-lock-${s}`, `Bed lock ${s} (barrel bolt at the top)`, 'bed', 'barrel-bolt', 8, [8, 2.4, 1], [bodyX, lockY, D + 0.5], {
+      color: '#b08d57', material: undefined, with: [`bed-lock-${s}-pin`, `bed-lock-${s}-keeper`],
+      notes: `Slid into the keeper on the cover strip whenever the bed is up (${r1(lockY)} cm high): the bed can never fall forward by itself.`,
     });
-    bedState[p.id] = { rotation: [0, 0, 90] };
+    onBed(bolt);
+    // the bolt itself: shot across the 1 cm gap when locked, pulled back when the bed is down
+    const pinLocked: Pose = { position: [side * (BW / 2 + 0.5), lockY, D + 0.5], rotation: [0, 0, 90] };
+    const pin = knuckle(`bed-lock-${s}-pin`, `Bed lock ${s}, bolt`, 'bed', 'barrel-bolt', 8, 5, 0.45, pinLocked.position, { color: '#b08d57', bom: false });
+    bedState[pin.id] = rotX({ position: [pinLocked.position[0] - side * 3.5, lockY, D + 0.5], rotation: pinLocked.rotation }, P, 90);
+    box(`bed-lock-${s}-keeper`, `Bed lock ${s}, keeper`, 'housing', 'barrel-bolt', 8, [2, 2.8, 1.2], [side * (HI / 2 + 2.2), lockY, D + 0.6], { color: '#b08d57', material: undefined, bom: false });
   }
 
   // ---------- 4. bed box (home pose = up) ----------
-  const bedY = B + BL / 2;
+  const bedY = yb + BL / 2;
   onBed(box('bed-plate', 'Bed plate (mattress lies on it; the underside is the finished front)', 'bed', 'ply18', 4, [BW, BL, t], [0, bedY, D - t / 2], {
     notes: 'One piece. Drill ~20 holes Ø 3 cm in the middle area so the mattress can breathe. Best face out (it is the front when the bed is up).',
   }));
@@ -192,21 +236,22 @@ export const wallBed: DesignGenerator = (params) => {
       notes: 'On the plate edge: glue + screws through the plate every 15 cm.',
     }));
   }
-  onBed(box('bed-end-head', 'Bed head end (bottom when up)', 'bed', 'ply18', 4, [BW - 2 * t, t, rh], [0, B + t / 2, D - t - rh / 2], { notes: 'Between the rails. Rests on the base top when the bed is up.' }));
-  onBed(box('bed-end-foot', 'Bed foot end (top when up)', 'bed', 'ply18', 4, [BW - 2 * t, t, rh], [0, B + BL - t / 2, D - t - rh / 2], { notes: 'Between the rails.' }));
+  onBed(box('bed-end-head', 'Bed head end (bottom when up)', 'bed', 'ply18', 4, [BW - 2 * t, t, rh], [0, yb + t / 2, D - t - rh / 2], { notes: 'Between the rails. Stands on the back box top when the bed is up.' }));
+  onBed(box('bed-end-foot', 'Bed foot end (top when up)', 'bed', 'ply18', 4, [BW - 2 * t, t, rh], [0, yb + BL - t / 2, D - t - rh / 2], { notes: 'Between the rails.' }));
   for (const [i, [cx, cy]] of [[-1, 0], [1, 0], [-1, 1], [1, 1]].entries()) {
-    onBed(box(`bed-corner-${i + 1}`, 'Corner bracket inside the bed box', 'bed', 'angle-bracket', 4, [4, 4, 4], [cx * (BW / 2 - t - 2), cy ? B + BL - t - 2 : B + t + 2, D - t - 2], {
-      geometry: { type: 'box', size: [0.3, 4, 4] }, position: [cx * (BW / 2 - t - 0.15), cy ? B + BL - t - 2 : B + t + 2, D - t - 2], color: '#7d7f83', material: undefined,
+    onBed(box(`bed-corner-${i + 1}`, 'Corner bracket inside the bed box', 'bed', 'angle-bracket', 4, [4, 4, 4], [cx * (BW / 2 - t - 2), cy ? yb + BL - t - 2 : yb + t + 2, D - t - 2], {
+      geometry: { type: 'box', size: [0.3, 4, 4] }, position: [cx * (BW / 2 - t - 0.15), cy ? yb + BL - t - 2 : yb + t + 2, D - t - 2], color: '#7d7f83', material: undefined,
     }));
   }
-  // the three heavy hinges along the hinge line: base leaf on the front rail, bed leaf on the plate's underside
+  // the three heavy hinges: pin at the front box's back top edge, knuckle in the slot between the boxes.
+  // Fixed leaf on the front box back rail (hanging down), bed leaf on the plate front (up when the bed is up).
   for (const [i, x] of [-BW / 2 + 12, 0, BW / 2 - 12].entries()) {
-    knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, 0.7, [x, B, D + 0.7], {
-      notes: 'Knuckle exactly on the base top front edge. 6 screws 4 × 16 mm per leaf (pre-drill).',
+    knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ front box)`, 'bed', 'hinge-heavy', 8, 10, R, [x, P[0], P[1]], {
+      notes: `Knuckle Ø ${r1(2 * R)} in the slot, its top flush with the front box top. 6 screws 4 × 16 mm per leaf (pre-drill).`,
       with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
-    box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, base leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, B - 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false });
-    onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, B + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
+    box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, P[0] - 2.6, fz0 - 0.15], { color: '#9a9ca0', material: undefined, bom: false });
+    onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, P[0] + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
   }
 
   // ---------- 7. bed legs: on self-locking folding brackets. Bed up: unlocked, they hang down along the plate (towards
@@ -218,15 +263,15 @@ export const wallBed: DesignGenerator = (params) => {
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'l' : 'r';
       const x = side * legX;
-      const pivotY = B + a + 2.25; // the bracket's pivot (up pose): on the plate, foot side of the leg
+      const pivotY = yb + a + 2.25; // the bracket's pivot (up pose): on the plate, foot side of the leg
       const leg = box(`leg-${which}-${s}`, `Bed leg ${which} ${s === 'l' ? 'left' : 'right'}`, 'legs', 'bed-leg', 7, [4.5, B - 0.6, 4.5], [x, pivotY - (B - 0.6) / 2, D + 0.6 + 2.25], {
         material: legMaterial, notes: 'Felt pad under it. Hangs down along the plate when the bed is up, locks straight when it is down.',
       });
-      bedState[leg.id] = { position: [x, (B - 0.6) / 2, D + a] };
-      const br = box(`leg-bracket-${which}-${s}`, `Leg bracket ${which} ${s === 'l' ? 'left' : 'right'}`, 'legs', 'leg-bracket', 7, [6, 6, 0.6], [x, B + a, D + 0.3], {
+      bedState[leg.id] = { position: [x, (B - 0.6) / 2, P[1] + a] };
+      const br = box(`leg-bracket-${which}-${s}`, `Leg bracket ${which} ${s === 'l' ? 'left' : 'right'}`, 'legs', 'leg-bracket', 7, [6, 6, 0.6], [x, yb + a, D + 0.3], {
         color: '#9a9ca0', material: undefined, notes: 'Screwed to the plate (4 × 16 mm). Press its lever to fold the leg before lifting the bed.',
       });
-      bedState[br.id] = { position: [x, B - 0.3, D + a], rotation: [90, 0, 0] };
+      bedState[br.id] = { position: [x, B - 0.3, P[1] + a], rotation: [90, 0, 0] };
     }
   });
 
@@ -248,8 +293,9 @@ export const wallBed: DesignGenerator = (params) => {
   onBed(knuckle('desk-hinge', 'Desk piano hinge', 'desk', 'piano-hinge', 6, dw, 0.4, [0, yq, zq + 0.4], { notes: 'Screws 3.5 × 16 mm every ~8 cm on both leaves.' }));
   for (const side of [-1, 1]) {
     onBed(box(`desk-catch-${side < 0 ? 'left' : 'right'}`, 'Desk catch (turn button on the box top)', 'desk', 'turn-button', 6, [1.6, 5, 0.8], [side * 30, boxTop + 0.6, zq + 0.4], {
-      color: '#b08d57', material: undefined, notes: 'Holds the folded desk up.',
+      color: '#b08d57', material: undefined, notes: 'Turned down over the folded desk: holds it up. Turn it flat to open the desk.',
     }));
+    deskState[`desk-catch-${side < 0 ? 'left' : 'right'}`] = { rotation: [0, 0, 90] };
   }
 
   // ---------- 6. desk: home = folded up, `desk` = down on its legs ----------
@@ -282,31 +328,46 @@ export const wallBed: DesignGenerator = (params) => {
 
   // ---------- 9. mattress, bedding, straps (on the bed) ----------
   const mz = D - t - mt / 2;
-  onBed(box('mattress', `Mattress ${mw} × ${ml} (we have it)`, 'bed', 'mattress', 9, [mw, ml, mt], [0, B + t + lp + ml / 2, mz], {
+  onBed(box('mattress', `Mattress ${mw} × ${ml} (we have it)`, 'bed', 'mattress', 9, [mw, ml, mt], [0, yb + t + lp + ml / 2, mz], {
     color: '#eeece6', material: undefined, notes: `Sinks ${r1(rh)} cm into the box, sticks out ${r1(mt - rh)} cm.`,
   }));
   const surf = D - t - mt;
-  onBed(box('duvet', 'Duvet, folded (stays on the bed)', 'bed', 'bedding', 9, [mw - 6, ml - 48, 6], [0, B + t + 44 + (ml - 48) / 2, surf - 3], { color: '#dfe6ee', material: undefined }));
-  onBed(box('pillow', 'Pillow (stays on the bed)', 'bed', 'bedding', 9, [55, 36, 11], [0, B + t + 22, surf - 5.5], { color: '#f4f2ec', material: undefined, geometry: { type: 'box', size: [55, 36, 11], radius: 4 } }));
-  for (const [i, y] of [B + 75, B + BL - 35].entries()) {
+  onBed(box('duvet', 'Duvet, folded (stays on the bed)', 'bed', 'bedding', 9, [mw - 6, ml - 48, 6], [0, yb + t + 44 + (ml - 48) / 2, surf - 3], { color: '#dfe6ee', material: undefined }));
+  onBed(box('pillow', 'Pillow (stays on the bed)', 'bed', 'bedding', 9, [55, 36, 11], [0, yb + t + 22, surf - 5.5], { color: '#f4f2ec', material: undefined, geometry: { type: 'box', size: [55, 36, 11], radius: 4 } }));
+  for (const [i, y] of [yb + 75, yb + BL - 35].entries()) {
     const strap = onBed(box(`strap-${i + 1}`, `Mattress strap ${i + 1}`, 'bed', 'strap', 9, [BW + 0.4, 4, 0.4], [0, y, surf - 6.2], { color: '#3f4651', material: undefined, notes: 'Around the bed box: holds mattress + bedding when the bed is up.' }));
     // undone when the bed is down
     bedState[strap.id] = { ...bedState[strap.id], visible: false };
   }
 
   // ---------- checks ----------
-  const topGap = sideH - (B + swing);
+  const topGap = sideH - (yb + swing);
   const floorGap = B - boxD - legFold;
-  const midLegBottom = midAt + 2.25;
+  const midLegBottom = yb + midAt + 2.25 - (B - 0.6);
   const beddingGap = surf - 12;
   // what you lift: everything that swings with the bed, its weight times its distance from the hinge line
   const partial = { parts, stock } as unknown as Design;
   const moving = parts.filter((p) => bedState[p.id] && p.group !== 'housing');
   const bedKg = moving.reduce((a, p) => a + partWeight(partial, p), 0);
-  const moment = moving.reduce((a, p) => a + partWeight(partial, p) * (p.position[1] - B), 0);
+  const moment = moving.reduce((a, p) => a + partWeight(partial, p) * (p.position[1] - P[0]), 0);
   const liftKg = moment / BL;
+  // swinging down, the desk box (+ folded desk legs) must pass in front of the front box: sweep its outline
+  const env = { y0: boxBot - P[0], y1: boxTop + t - P[0], z0: D - P[1], z1: D + boxD + legFold - P[1] };
+  let sweepHit = false;
+  for (let deg = 0; deg <= 90 && !sweepHit; deg += 1) {
+    const c = Math.cos(deg * DEG);
+    const sn = Math.sin(deg * DEG);
+    for (let f = 0; f <= 1.0001; f += 0.05) {
+      const pts = [[env.y0 + f * (env.y1 - env.y0), env.z0], [env.y0 + f * (env.y1 - env.y0), env.z1], [env.y0, env.z0 + f * (env.z1 - env.z0)], [env.y1, env.z0 + f * (env.z1 - env.z0)]];
+      for (const [dy, dz] of pts) {
+        const y = P[0] + dy * c - dz * sn;
+        const z = P[1] + dy * sn + dz * c;
+        if (y < B && z > fz0 && z < fz1) sweepHit = true;
+      }
+    }
+  }
   const checks: DesignCheck[] = [
-    { ok: topGap >= 0.8, text: `Bed swings up to ${r1(B + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
+    { ok: topGap >= 0.8, text: `Bed swings up to ${r1(yb + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: gap >= 7, text: `Side zones ${r1(gap + t)} cm each (spacer ${r1(gap)} + panel ${t}): room for the ~7 cm the window and Kallax stick out` },
     { ok: bp >= 0.8, text: `${r1(bp)} cm play each side between the bed box and the side panels` },
     { ok: floorGap >= 5, text: `Bed down: the desk box (folded desk + legs) is ${r1(floorGap)} cm above the floor` },
@@ -314,7 +375,10 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: beddingGap >= 3, text: `Bed up: ${r1(beddingGap)} cm between the wall and the strapped bedding (pillow ~12 cm)` },
     { ok: boxD - t - dt >= 9, text: `Tray inside: ${r1(boxD - t)} cm deep, ${r1(tray)} cm high, ${r1(BW - 2 * t)} cm wide: laptop on its side + keyboard + mouse` },
     { ok: legH < dw, text: `Desk legs (${r1(legH)} cm) fold flat side by side under the ${r1(dw)} cm desk` },
-    { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, base top = shelf behind the pillow at ${B} cm` },
+    { ok: fd >= 8, text: `Bed down: the head end lies on the front box over ${r1(fd)} cm (not only on the hinges); the back box is ${r1(R)} cm lower for the ${r1(2 * R)} cm knuckles` },
+    { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the front box!' : 'Swinging down, the desk box passes in front of the front box' },
+    { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, back box top = shelf behind the pillow at ${r1(Bb)} cm` },
+    { ok: lockY <= 220, text: `Locks at the top: bed = 2 barrel bolts at ${r1(lockY)} cm (top corners), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
     { ok: liftKg <= 25, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding): lifting the foot end takes ~${Math.round(liftKg)} kg at first, less as it rises${liftKg > 25 ? ' (heavy: think about a gas strut or lighter desk box)' : ''}` },
   ];
 
@@ -329,10 +393,11 @@ export const wallBed: DesignGenerator = (params) => {
       ],
     },
     {
-      title: 'Storage base',
+      title: 'Storage base (back box + front box)',
       text: [
-        `Bottom, ${bays - 1} dividers, back rail, front rail, top: glue + 4 × 40 screws. Bays ${r1(bayW)} wide, ${r1(bayClear)} high.`,
-        'The front rail carries the bed: glue it well and screw it into every divider.',
+        `Back box (${r1(Bb)} high, ${D} deep) and front box (${B} high, ${r1(fd)} deep): bottom, ${bays - 1} dividers, rails, top: glue + 4 × 40 screws. Bays ${r1(bayW)} wide.`,
+        `The back box is ${r1(R)} cm lower than the front box: that's for the hinge knuckles, not a mistake.`,
+        `Screw the boxes together through the 4 spacer blocks (${r1(2 * R)} cm slot between them, dividers in line).`,
       ],
     },
     {
@@ -354,8 +419,8 @@ export const wallBed: DesignGenerator = (params) => {
     {
       title: 'Desk box on the bed underside',
       text: [
-        `Turn the box over. Box sides flush with the rails, from ${r1(boxBot - B)} to ${r1(boxTop + t - B)} cm from the head end.`,
-        `Tray bottom + tray front (top edge ${r1(yq - B)} cm from the head end = ${r1(yq)} cm from the floor when up), box top.`,
+        `Turn the box over. Box sides flush with the rails, from ${r1(boxBot - yb)} to ${r1(boxTop + t - yb)} cm from the head end.`,
+        `Tray bottom + tray front (top edge ${r1(yq - yb)} cm from the head end = ${r1(yq)} cm from the floor when up), box top.`,
         'Screw them from the mattress side through the plate.',
       ],
     },
@@ -376,9 +441,10 @@ export const wallBed: DesignGenerator = (params) => {
     {
       title: 'Hang the bed',
       text: [
-        'Two people. Bed upright on the base, plate flush with the base front. 3 heavy hinges across the joint (knuckles on the edge).',
+        `Two people. Bed upright on the back box, plate flush with its front. 3 heavy hinges: knuckle in the slot (top flush with the front box top), fixed leaf on the front box back rail, bed leaf on the plate.`,
+        "Mortise the bed leaves 3 mm into the front box top's back edge so the plate lies flat when down.",
         `Swing it down and up slowly: check the top (${r1(topGap)} cm spare) and the sides (${r1(bp)} cm).`,
-        'Turn buttons on the cover strips: always turned over the bed when it is up.',
+        `Barrel bolts at the top corners (${r1(lockY)} cm), keepers on the cover strips: always shot when the bed is up.`,
       ],
     },
     { title: 'Mattress + bedding', text: ['Mattress in, duvet + pillow on, 2 straps around the box. Spare bedding in the base bays.'] },
@@ -396,7 +462,8 @@ export const wallBed: DesignGenerator = (params) => {
       { part: 'desk-top', action: 'cycleStates' as const, states: ['folded', 'desk'] },
     ],
     groups: [
-      { id: 'base', name: 'Storage base', explode: [0, -25, 30] },
+      { id: 'base', name: 'Back box (storage, the bed stands on it)', explode: [0, -25, 20] },
+      { id: 'front', name: 'Front box (the bed lies on it)', explode: [0, -25, 60] },
       { id: 'housing', name: 'Housing (side panels, spacers, top)', explode: [0, 20, -30] },
       { id: 'bed', name: 'Bed box + hinges', explode: [0, 10, 40] },
       { id: 'legs', name: 'Bed legs', explode: [0, 0, 70] },
@@ -413,7 +480,8 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Wood glue (D3)', qty: '500 ml' },
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
-      { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the base' },
+      { name: 'Wood screws 4 × 50 mm', qty: '8', note: 'front box → spacer blocks → back box' },
+      { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the two boxes' },
     ],
   };
 };
