@@ -102,7 +102,7 @@
     },
     "monitors": {
       "default": 1,
-      "description": "screens on flat VESA mounts inside the desk box (one 24\" fits; two need ~109 cm)"
+      "description": "screens on flat VESA mounts inside the desk box: 1 (Mark, 26 Nov: no second screen; two would need ~109 cm)"
     },
     "monitorInch": {
       "default": 24,
