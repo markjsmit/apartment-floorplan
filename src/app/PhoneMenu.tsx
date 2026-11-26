@@ -4,6 +4,7 @@ import { share } from './Toolbar';
 import { useStore } from './store';
 import { useMeasure } from './measureStore';
 import { useGallery } from './galleryStore';
+import { useWorkshop } from './workshop/workshopStore';
 
 /** Phone: everything else the desktop shows (rooms, versions, top view, measure, select, share) behind one ☰ button. */
 export function PhoneMenu() {
@@ -29,6 +30,11 @@ export function PhoneMenu() {
             {s.bundle?.gallery && (
               <div className="menu-row">
                 <button className="menu-gallery" onClick={() => { useGallery.getState().show(); close(); }}>🖼️ Gallery: photos of every room</button>
+              </div>
+            )}
+            {s.bundle && Object.keys(s.bundle.designs ?? {}).length > 0 && (
+              <div className="menu-row">
+                <button className="menu-gallery" onClick={() => { useWorkshop.getState().show(); close(); }}>🪚 Workshop: furniture we build</button>
               </div>
             )}
             <h3>Rooms &amp; versions</h3>

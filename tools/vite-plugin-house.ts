@@ -60,7 +60,7 @@ export function housePlugin(): Plugin {
   return {
     name: 'house',
     configureServer(server) {
-      const watched = [path.join(ROOT, 'house'), path.join(ROOT, 'assets'), path.join(ROOT, 'site.config.json')];
+      const watched = [path.join(ROOT, 'house'), path.join(ROOT, 'assets'), path.join(ROOT, 'designs'), path.join(ROOT, 'site.config.json')];
       server.watcher.add(watched);
       let timer: NodeJS.Timeout | undefined;
       server.watcher.on('all', (_event, file) => {

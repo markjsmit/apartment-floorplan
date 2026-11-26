@@ -13,6 +13,8 @@ import { Gallery } from './Gallery';
 import { useGallery } from './galleryStore';
 import { galleryKeys, parseGalleryParam } from '../model/gallery';
 import { LightModeSwitch, MoodSwitch } from './LightSwitches';
+import { Workshop } from './workshop/Workshop';
+import { parseWorkshopParams, useWorkshop } from './workshop/workshopStore';
 import { useDevLink } from './useDevLink';
 import { useIsMobile, useIsTouch } from './useIsMobile';
 import { composeHouse } from '../model/roomVersions';
@@ -27,13 +29,17 @@ export function App() {
   const mobile = useIsMobile();
   const touch = useIsTouch();
   const galleryOpen = useGallery((g) => g.open);
-  // a gallery link (family on a phone) shows the pictures without loading the 3D house behind them;
-  // it's started the first time they close the gallery
-  const [linkedToGallery] = useState(() => new URLSearchParams(location.search).has('gallery'));
-  const [viewerOn, setViewerOn] = useState(!linkedToGallery);
+  const workshopOpen = useWorkshop((w) => w.open);
+  // a gallery / workshop link (family on a phone) shows the pictures / design without loading the 3D house behind
+  // them; it's started the first time they close the gallery / workshop
+  const [linkedAway] = useState(() => {
+    const q = new URLSearchParams(location.search);
+    return q.has('gallery') || q.has('workshop');
+  });
+  const [viewerOn, setViewerOn] = useState(!linkedAway);
   useEffect(() => {
-    if (!galleryOpen && bundle) setViewerOn(true);
-  }, [galleryOpen, bundle]);
+    if (!galleryOpen && !workshopOpen && bundle) setViewerOn(true);
+  }, [galleryOpen, workshopOpen, bundle]);
   useDevLink();
 
   useEffect(() => {
@@ -42,6 +48,8 @@ export function App() {
         const u = parseUrlState(location.search, b);
         const g = parseGalleryParam(location.search, galleryKeys(b.gallery));
         if (g) useGallery.getState().show(g.room);
+        const w = parseWorkshopParams(location.search);
+        if (w) useWorkshop.setState(w);
         useStore.setState({
           // version= applies to the linked room only (setBundle derives versionId from roomVersions)
           roomVersions: u.roomVersions,
@@ -115,6 +123,7 @@ export function App() {
         <div className="help">↑↓ walk · ←→ turn · W A S D walk + step sideways · two-finger swipe / E C look · middle-click mouse look ·click select · double-click change state · M measure (F angled) · L light mode · Esc deselect</div>
       )}
       <Gallery />
+      <Workshop />
       {!bundle && <div className="loading">Loading…</div>}
     </div>
   );

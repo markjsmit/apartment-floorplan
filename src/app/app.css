@@ -157,3 +157,78 @@ button { font: inherit; color: inherit; }
 .menu-row .menu-gallery { width: 100%; text-align: left; font-size: 15px; padding: 12px 14px; }
 /* toasts ("Link copied") show over the gallery too */
 .banners { z-index: 12; }
+
+/* 🪚 workshop: furniture designs, a full-screen sheet like the gallery (3D view left, parts / cut list / shopping right) */
+.workshop { position: absolute; inset: 0; z-index: 10; background: var(--bg); display: flex; flex-direction: column; }
+.workshop-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); padding-top: max(10px, env(safe-area-inset-top)); }
+.workshop-bar h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workshop-bar h2 select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+.workshop-bar button { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
+.workshop-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: 0; }
+.workshop.clean .workshop-body { grid-template-columns: 1fr; }
+.workshop-view { position: relative; min-height: 0; }
+.workshop-view canvas { touch-action: none; }
+.workshop-controls { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; pointer-events: none; }
+.workshop-controls > * { pointer-events: auto; background: var(--panel); border-radius: 10px; backdrop-filter: blur(8px); }
+.workshop-controls .seg button { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); padding: 7px 11px; cursor: pointer; font-size: 13px; }
+.workshop-slider { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); font-size: 14px; }
+.workshop-slider input { width: 110px; }
+.workshop-selected { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 24px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 12px; backdrop-filter: blur(8px); font-size: 14px; }
+.workshop-selected span { color: var(--muted); }
+.workshop-selected button { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.workshop-selected button.on { background: var(--text); color: #111; }
+.workshop-panel { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel-solid); }
+.workshop-tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.workshop-tabs button { background: transparent; border: 0; border-radius: 7px; padding: 7px 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13.5px; }
+.workshop-tabs button.on { background: var(--text); color: #111; }
+.workshop-scroll { flex: 1; overflow-y: auto; padding: 12px 14px 24px; }
+.workshop-intro { color: var(--muted); margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; }
+.workshop-note { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.workshop-group + .workshop-group { margin-top: 18px; }
+.workshop-group h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.workshop-group h3 span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; }
+.part-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.part-card { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; cursor: pointer; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line); border-radius: 10px; }
+.part-card:hover { border-color: rgba(255, 255, 255, 0.35); }
+.part-card.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff; grid-column: 1 / -1; }
+.part-card img, .part-card-noimg { width: 100%; aspect-ratio: 32 / 22; object-fit: contain; display: block; background: #ebe8e3; }
+.part-card.on img { aspect-ratio: 32 / 16; }
+.part-card-text { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px 9px; font-size: 12.5px; line-height: 1.3; }
+.part-card-text strong { font-size: 13px; }
+.part-card-text span { color: var(--muted); }
+.part-card-text em { font-style: normal; color: #cfd6de; }
+.cut-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cut-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+.cut-table tr { cursor: pointer; }
+.cut-table tr.on td { background: rgba(79, 155, 255, 0.16); }
+.cut-table .qty { width: 34px; color: var(--muted); }
+.cut-table .size { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sheet { margin: 12px 0 0; }
+.sheet figcaption { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.sheet svg { width: 100%; display: block; }
+.sheet-board { fill: #3a342b; stroke: #6b6253; stroke-width: 0.6; }
+.sheet-piece { fill: #dcc6a0; stroke: #6b5a3c; stroke-width: 0.5; cursor: pointer; }
+.sheet g.on .sheet-piece { fill: #8fbaff; }
+.sheet text { fill: #2b2418; pointer-events: none; font-family: var(--font); }
+.shop-list { list-style: none; margin: 0; padding: 0; }
+.shop-list li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.35; }
+.shop-list .qty { min-width: 74px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.shop-list li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.shop-list em { font-style: normal; color: var(--muted); font-size: 12.5px; }
+.link-button { background: none; border: 0; color: #8fbaff; cursor: pointer; padding: 0; font-size: 13.5px; }
+.steps { margin: 0; padding: 0; list-style: none; }
+.steps li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+.steps li.on { border-color: #4f9bff; background: rgba(79, 155, 255, 0.1); }
+.steps h4 { margin: 0 0 6px; font-size: 14px; }
+.steps p { margin: 4px 0; font-size: 13px; line-height: 1.45; color: #d5dbe1; }
+.steps .steps-parts { color: var(--muted); font-size: 12.5px; }
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-list li { padding: 5px 0; font-size: 13.5px; line-height: 1.4; }
+.check-list code, .cut-table code { font-size: 12px; color: var(--muted); }
+.app.mobile .workshop-body { grid-template-columns: 1fr; grid-template-rows: 46vh minmax(0, 1fr); }
+.app.mobile .workshop-panel { border-left: 0; border-top: 1px solid var(--line); }
+.app.mobile .workshop-controls { bottom: 6px; gap: 6px; }
+.app.mobile .workshop-slider input { width: 70px; }
+.workshop-controls .seg button.on { background: var(--text); color: #111; }

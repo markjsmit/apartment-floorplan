@@ -6,6 +6,7 @@ import { useMeasure } from './measureStore';
 import { LightModeSwitch, MoodSwitch } from './LightSwitches';
 import { LIGHT_MODES } from '../model/lights';
 import { useGallery } from './galleryStore';
+import { useWorkshop } from './workshop/workshopStore';
 
 /** Copies a link to the open room + version (and the other rooms' choices). */
 export async function share() {
@@ -52,6 +53,9 @@ export function Toolbar() {
       <button className={measuring ? 'on' : ''} onClick={toggleMeasure} title="Measure between two surfaces (M)">📏 Measure</button>
       <button onClick={share}>🔗 Share</button>
       {s.bundle?.gallery && <button onClick={() => useGallery.getState().show()} title="Photo renders of the plan, per room">🖼️ Gallery</button>}
+      {s.bundle && Object.keys(s.bundle.designs ?? {}).length > 0 && (
+        <button onClick={() => useWorkshop.getState().show()} title="Furniture we build ourselves: every part, cut list, shopping list, build steps">🪚 Workshop</button>
+      )}
     </div>
   );
 }

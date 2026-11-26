@@ -20,6 +20,7 @@ export function readRawFiles(root = ROOT): RawFile[] {
     ...walk(path.join(root, 'house')).filter((p) => p.endsWith('.json')),
     ...walk(path.join(root, 'assets/furniture')).filter((p) => p.endsWith('/asset.json')),
     ...walk(path.join(root, 'assets/textures')).filter((p) => p.endsWith('/texture.json')),
+    ...walk(path.join(root, 'designs')).filter((p) => p.endsWith('/design.json')),
     ...[path.join(root, GALLERY_FILE)].filter((p) => fs.existsSync(p)),
   ];
   return paths.map((p) => {

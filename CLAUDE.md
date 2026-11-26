@@ -129,6 +129,22 @@ Ids are globally unique and room-prefixed: `bedroom.kallax-1`, `storage.door`.
   record `source` + `license` (public repo). ambientCG has an API: `https://ambientcg.com/api/v2/full_json?q=...`.
 - Use real product dimensions (IKEA etc.) and say where they came from in `description`/`source.notes`.
 
+## 🪚 Workshop: furniture Mark builds himself
+
+Separate from the house: `designs/<id>/design.json` (the knobs: sizes in cm, choices, `assumptions`, `notes`, `usedIn`)
++ a design generator in `src/model/design/` (`registry.ts` lists them; first one: `wallBed.ts` = `guest-wall-bed`).
+The generator returns **every physical piece** (board, batten, hinge, leg, bracket, owned mattress) as a part with
+`name`, `group`, `stock` (a line in the shopping list), `cut` (L × W × T), `notes`, build `step`; its home pose + poses per
+state; build `steps`, `checks` (✅/⚠️ clearances), `extras` (screws, glue). Parts with `bom: false` are only drawn (a
+hinge's second leaf). `bom.ts`: cut list, sheet layouts (guillotine plan per plywood sheet), timber lengths, shopping list.
+- In a room: an ordinary item `{ "asset": "design/<id>" }` (+ params to override the design's). The bundle adds furniture
+  `design/<id>` per design. Changing the design changes the room.
+- App: 🪚 Workshop (toolbar / phone ☰): 3D (states, 💥 explode, build steps), a picture per part, 🔍 a part alone with its
+  sizes, cut list + sheet plans, shopping list (copy as text), build steps, checks. Link: `?workshop=<id>&part=…&wstate=…&step=…&explode=…&alone=1&wtab=cut`.
+- `npm run -s design -- list | bom <id>` (text: checks, cut list, sheets, shopping) `| snap <id> [--state s] [--part p --alone] [--step n] [--explode 0.6] [--cam yaw,pitch] [--tab cut] [--ui]`
+  `| parts <id>` (one PNG per part → `.snaps/design/<id>/`). Read them to check your edits.
+- When Mark gives a real size: change `params` in design.json, drop its assumption, look at `design -- bom` checks.
+
 ## Other commands
 
 - `npm run -s storage -- [room] [--names]` — usable storage in litres per version (`src/model/storage.ts`: reachable

@@ -1,0 +1,257 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Billboard, Line, OrbitControls, Text } from '@react-three/drei';
+import { Box3, Color, Euler, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { Design, DesignPart } from '../../model/design/types';
+import type { Vec3 } from '../../model/schema';
+import { partTransform } from '../../model/assets';
+import { partGeometry } from '../../scene/cmGeometry';
+import { getMaterial } from '../../scene/materials';
+import { useStore } from '../store';
+import { useWorkshop } from './workshopStore';
+import labelFont from '../../../assets/fonts/inter-latin-600-normal.woff?url';
+
+declare global {
+  interface Window { __designReady?: boolean }
+}
+
+const DEG = Math.PI / 180;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+const ghostCache = new Map<string, Material>();
+function ghost(m: Material): Material {
+  let g = ghostCache.get(m.uuid);
+  if (!g) {
+    g = (m as MeshStandardMaterial).clone();
+    g.transparent = true;
+    g.opacity = 0.16;
+    g.depthWrite = false;
+    ghostCache.set(m.uuid, g);
+  }
+  return g;
+}
+const glowCache = new Map<string, Material>();
+function glow(m: Material): Material {
+  let g = glowCache.get(m.uuid);
+  if (!g) {
+    const c = (m as MeshStandardMaterial).clone();
+    c.emissive = new Color('#2f8cff');
+    c.emissiveIntensity = 0.45;
+    g = c;
+    glowCache.set(m.uuid, g);
+  }
+  return g;
+}
+
+/** 3D view of a design: all parts in the chosen state (exploded, up to a build step), or one part alone with its sizes. */
+export function DesignCanvas({ design, clean }: { design: Design; clean: boolean }) {
+  return (
+    <Canvas
+      shadows={{ type: PCFSoftShadowMap }}
+      dpr={[1, 2]}
+      camera={{ fov: 35, near: 1, far: 20000, position: [260, 200, 380] }}
+      gl={{ antialias: true, preserveDrawingBuffer: true }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = NeutralToneMapping;
+      }}
+      onPointerMissed={(e) => e.type === 'click' && !useWorkshop.getState().alone && useWorkshop.getState().set({ partId: null })}
+    >
+      <color attach="background" args={['#e9e6e1']} />
+      <ambientLight intensity={0.7} />
+      <hemisphereLight args={['#ffffff', '#9a9080', 1.1]} />
+      <directionalLight position={[200, 400, 300]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-300} shadow-camera-right={300} shadow-camera-top={300} shadow-camera-bottom={-300} shadow-camera-far={1500} shadow-bias={-0.0005} />
+      <Scene design={design} clean={clean} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} maxPolarAngle={Math.PI * 0.95} />
+    </Canvas>
+  );
+}
+
+function Scene({ design, clean }: { design: Design; clean: boolean }) {
+  const ws = useWorkshop();
+  const bundle = useStore((s) => s.bundle);
+  const state = design.states.find((s) => s.id === ws.state) ?? design.states[0];
+  const selected = design.parts.find((p) => p.id === ws.partId) ?? null;
+  const alone = ws.alone && !!selected;
+  const groupRef = useRef<Group>(null);
+
+  // exploded view: each group moves along its own direction, each part a little away from the middle
+  const centre = useMemo(() => {
+    const c = new Vector3();
+    design.parts.forEach((p) => c.add(new Vector3(...p.position)));
+    return c.divideScalar(Math.max(1, design.parts.length));
+  }, [design]);
+  const explodeOf = (p: DesignPart, pos: Vec3): Vec3 => {
+    const e = ws.explode;
+    if (!e) return [0, 0, 0];
+    const g = design.groups.find((x) => x.id === p.group)?.explode ?? [0, 0, 0];
+    const k = 0.35;
+    return [(g[0] + (pos[0] - centre.x) * k) * e, (g[1] + (pos[1] - centre.y) * k) * e, (g[2] + (pos[2] - centre.z) * k) * e];
+  };
+
+  const shown = alone
+    ? [selected!]
+    : design.parts.filter((p) => !p.hidden && (ws.step === null || p.step <= ws.step));
+  const highlighted = (p: DesignPart) => (selected ? p.id === selected.id : ws.step !== null && p.step === ws.step);
+  const ghosted = (p: DesignPart) => !alone && !!selected && p.id !== selected.id;
+
+  const fitKey = `${alone ? selected!.id : 'all'}|${ws.designId}|${ws.state}|${ws.explode > 0.3 ? 'x' : ''}`;
+
+  return (
+    <>
+      {!alone && (
+        <>
+          {/* the floor and the wall it stands against (z = 0) */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 150]} receiveShadow>
+            <planeGeometry args={[900, 900]} />
+            <meshStandardMaterial color="#d9d2c6" roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 150, -0.05]} receiveShadow>
+            <planeGeometry args={[900, 300]} />
+            <meshStandardMaterial color="#f2f0ec" roughness={0.95} />
+          </mesh>
+        </>
+      )}
+      <group ref={groupRef}>
+        {shown.map((p) => {
+          const pose = alone ? { position: [0, 0, 0] as Vec3, rotationDeg: p.rotation, visible: true } : partTransform(p, state.parts[p.id]);
+          const off = alone ? [0, 0, 0] : explodeOf(p, pose.position);
+          const base = getMaterial(bundle, p.material, p.color, p.glass);
+          const material = highlighted(p) && !alone ? glow(base) : ghosted(p) ? ghost(base) : base;
+          return (
+            <PartMesh
+              key={p.id}
+              part={p}
+              position={[pose.position[0] + off[0], pose.position[1] + off[1], pose.position[2] + off[2]]}
+              rotationDeg={pose.rotationDeg}
+              visible={pose.visible}
+              material={material}
+              onPick={() => !alone && ws.set({ partId: ws.partId === p.id ? null : p.id })}
+            />
+          );
+        })}
+      </group>
+      {alone && selected && <Dimensions part={selected} />}
+      <Fit target={groupRef} fitKey={fitKey} clean={clean} alone={alone} />
+    </>
+  );
+}
+
+function PartMesh({ part, position, rotationDeg, visible, material, onPick }: {
+  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void;
+}) {
+  const ref = useRef<Mesh | null>(null);
+  const target = useRef({ pos: new Vector3(), quat: new Quaternion() });
+  target.current.pos.set(...position);
+  target.current.quat.setFromEuler(new Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG));
+  const init = useRef(false);
+  useFrame((_, dt) => {
+    const m = ref.current;
+    if (!m) return;
+    if (!init.current) {
+      m.position.copy(target.current.pos);
+      m.quaternion.copy(target.current.quat);
+      init.current = true;
+      return;
+    }
+    const k = 1 - Math.exp(-dt * 9);
+    m.position.lerp(target.current.pos, k);
+    m.quaternion.slerp(target.current.quat, k);
+  });
+  if (!part.geometry || part.geometry.type === 'model') return null;
+  return (
+    <mesh
+      ref={ref}
+      geometry={partGeometry(part.geometry)}
+      material={material}
+      visible={visible}
+      castShadow
+      receiveShadow
+      userData={{ part: part.id }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.delta > 6) return;
+        onPick();
+      }}
+      onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = ''; }}
+    />
+  );
+}
+
+/** Size lines along the part's three axes (cm). */
+function Dimensions({ part }: { part: DesignPart }) {
+  const box = useMemo(() => {
+    const g = partGeometry(part.geometry!).clone();
+    g.applyQuaternion(new Quaternion().setFromEuler(new Euler(part.rotation[0] * DEG, part.rotation[1] * DEG, part.rotation[2] * DEG)));
+    g.computeBoundingBox();
+    return g.boundingBox!.clone();
+  }, [part]);
+  const { min, max } = box;
+  const size = box.getSize(new Vector3());
+  const big = Math.max(size.x, size.y, size.z);
+  const pad = Math.max(3, big * 0.06);
+  const font = Math.max(2.2, big * 0.045);
+  const dims: { from: Vec3; to: Vec3; label: string; at: Vec3 }[] = [
+    { from: [min.x, min.y - pad, max.z + pad], to: [max.x, min.y - pad, max.z + pad], label: `${r1(size.x)}`, at: [(min.x + max.x) / 2, min.y - pad - font, max.z + pad] },
+    { from: [min.x - pad, min.y, max.z + pad], to: [min.x - pad, max.y, max.z + pad], label: `${r1(size.y)}`, at: [min.x - pad - font * 1.6, (min.y + max.y) / 2, max.z + pad] },
+    { from: [max.x + pad, min.y - pad, min.z], to: [max.x + pad, min.y - pad, max.z], label: `${r1(size.z)}`, at: [max.x + pad + font * 1.6, min.y - pad, (min.z + max.z) / 2] },
+  ];
+  return (
+    <>
+      {dims.map((d, i) => (
+        <group key={i}>
+          <Line points={[d.from, d.to]} color="#1f5fbf" lineWidth={2} />
+          <Billboard position={d.at}>
+            <Text fontSize={font} font={labelFont} color="#1f3f7a" anchorX="center" anchorY="middle" outlineWidth={font * 0.08} outlineColor="#ffffff">
+              {d.label}
+            </Text>
+          </Billboard>
+        </group>
+      ))}
+    </>
+  );
+}
+
+/** Frame what's shown when the view changes (keeps the viewing direction). Sets window.__designReady for snapshots. */
+function Fit({ target, fitKey, clean, alone }: { target: React.RefObject<Group>; fitKey: string; clean: boolean; alone: boolean }) {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const size = useThree((s) => s.size);
+  const pending = useRef(2);
+  const camParam = useMemo(() => new URLSearchParams(location.search).get('wcam'), []);
+  useEffect(() => {
+    pending.current = 3;
+    window.__designReady = false;
+  }, [fitKey, controls]);
+  useFrame(() => {
+    if (pending.current <= 0 || !target.current || !controls) return;
+    if (--pending.current > 0) return;
+    const box = new Box3();
+    target.current.traverse((o) => {
+      if ((o as { isMesh?: boolean }).isMesh && o.visible) box.expandByObject(o);
+    });
+    if (box.isEmpty()) return;
+    const centre = box.getCenter(new Vector3());
+    const radius = box.getSize(new Vector3()).length() / 2;
+    // a part alone: a 3/4 view from the front right, a bit from above (its size lines read best)
+    let dir = alone ? new Vector3(0.75, 0.55, 1).normalize() : camera.position.clone().sub(controls.target).normalize();
+    if (camParam) {
+      // wcam=yaw,pitch (degrees): yaw 0 = straight at the front (+z), positive = from the right
+      const [yaw, pitch] = camParam.split(',').map(Number);
+      dir = new Vector3(Math.sin(yaw * DEG) * Math.cos(pitch * DEG), Math.sin(pitch * DEG), Math.cos(yaw * DEG) * Math.cos(pitch * DEG));
+    }
+    const fov = (camera as { fov?: number }).fov ?? 35;
+    const aspect = size.width / Math.max(1, size.height);
+    const half = Math.min(fov / 2, (Math.atan(Math.tan((fov / 2) * DEG) * aspect) / DEG));
+    // room for the size lines (alone) and the panels over the view
+    const dist = (radius / Math.sin(half * DEG)) * (alone ? 1.45 : clean ? 0.95 : 1.12);
+    controls.target.copy(centre);
+    camera.position.copy(centre).addScaledVector(dir, dist);
+    camera.lookAt(centre);
+    controls.update();
+    setTimeout(() => (window.__designReady = true), 400);
+  });
+  return null;
+}

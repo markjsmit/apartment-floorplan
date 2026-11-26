@@ -13,6 +13,7 @@ import { kitchenCounter, kitchenIsland, kitchenTall, kitchenWallCabinet, plainBo
 import { bench, cleaningCorner, sofaConsole, hallStand, tvGear, wallSpeakers, waterBar, kitchenRail, kitchenShelf, coffeeTable, cornerCabinet, cornerCloset, curtain, cushions, designChair, designTable, floorLamp, mediaUnit, pendant, plant, rug, shelfUnit, slatPanel, stool, tableDecor, tallCabinet, tvArm, tvStand, wallArt } from './decor';
 import { bedShelf, mirrorCabinet, paxOpen } from './bedroom';
 import { railingBar, rattanSeat, rattanTable } from './outdoor';
+import { designFurnitureGenerators } from '../design/registry';
 import { bathroomVanity, bathtub, closetSystem, showerEnclosure, toiletWallHung, washerDryerColumn } from './bathroom';
 
 // Procedural furniture referenced from asset.json as { "source": { "kind": "procedural", "generator": "<name>" } }.
@@ -102,4 +103,6 @@ export const generators: Record<string, Generator> = {
   'rattan-seat': rattanSeat,
   'rattan-table': rattanTable,
   'railing-bar': railingBar,
+  // 🪚 Workshop designs (designs/<id>/design.json), used in rooms as asset design/<id>
+  ...designFurnitureGenerators,
 };

@@ -3315,87 +3315,75 @@
         },
         {
           "id": "storage.wall-bed",
-          "asset": "diy-wall-bed-desk",
-          "name": "Wall bed 90x190 + fold-down desk",
+          "asset": "design/guest-wall-bed",
+          "name": "Guest wall bed + fold-down desk (our own build, 🪚 Workshop)",
           "tags": [
             "wall bed",
             "guest bed",
             "murphy bed",
             "desk"
           ],
-          "description": "for the spare 90x190 mattress",
+          "description": "Mark's build: 18 mm birch plywood, 90x190 mattress; every part, cut list and shopping list in the 🪚 Workshop",
           "against": {
             "wall": "storage.wall-1",
-            "offset": 2
+            "offset": 0
           },
-          "state": "folded",
-          "params": {
-            "bedWidth": 90,
-            "bedLength": 190,
-            "baseDepth": 39,
-            "baseHeight": 30,
-            "hinge": 31.8,
-            "housing": true,
-            "housingHeight": 224,
-            "topDepth": 39,
-            "deskWidth": 90,
-            "deskOffset": 0
-          }
+          "state": "folded"
         },
         {
           "id": "storage.stuff-bed-top",
           "asset": "stuff",
           "params": {
-            "width": 90,
+            "width": 110,
             "depth": 38,
-            "height": 44,
+            "height": 42.8,
             "seed": "storage.stuff-bed-top"
           },
           "against": {
             "wall": "storage.wall-1",
-            "offset": 3.8,
-            "elevation": 225.8
+            "offset": 4,
+            "elevation": 227.2
           }
         },
         {
           "id": "storage.folding-chair-1",
           "asset": "folding-chair-folded",
-          "name": "Folding chair 1 (IKEA GUNDE, folded) in the gap between the wall bed and the Kallax",
+          "name": "Folding chair 1 (IKEA GUNDE, folded) against the window wall, next to the desk",
           "tags": [
             "folding chair",
             "guest chair"
           ],
           "position": [
-            875,
+            821,
             0,
-            112.5
+            16
           ],
           "rotation": 0,
           "assumptions": [
             {
               "path": "params",
-              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it); the 19 cm gap fits 3 at 5 cm, 2 at up to ~9 cm. 45 wide: sticks out ~6 cm past the bed + Kallax fronts."
+              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it). Stand flat against the window wall beside the wall bed: the desk chair when the desk is down."
             }
           ]
         },
         {
           "id": "storage.folding-chair-2",
           "asset": "folding-chair-folded",
-          "name": "Folding chair 2 (IKEA GUNDE, folded) in the gap between the wall bed and the Kallax",
+          "name": "Folding chair 2 (IKEA GUNDE, folded) against the window wall, next to the desk",
           "tags": [
             "folding chair",
             "guest chair"
           ],
           "position": [
-            875,
+            821,
             0,
-            118.5
+            21.5
           ],
           "rotation": 0,
           "assumptions": [
             {
               "path": "params",
-              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it); the 19 cm gap fits 3 at 5 cm, 2 at up to ~9 cm. 45 wide: sticks out ~6 cm past the bed + Kallax fronts."
+              "note": "Folded thickness ~5 cm is a guess (IKEA does not list it). Stand flat against the window wall beside the wall bed: the desk chair when the desk is down."
             }
           ]
         },
@@ -3469,7 +3457,7 @@
           },
           "against": {
             "wall": "storage.wall-1",
-            "offset": 114.5
+            "offset": 118
           },
           "assumptions": [
             {
@@ -3544,7 +3532,7 @@
           },
           "against": {
             "wall": "storage.wall-1",
-            "offset": 114.5,
+            "offset": 118,
             "elevation": 112
           },
           "assumptions": [
@@ -3625,7 +3613,7 @@
           "position": [
             740,
             0,
-            203.5
+            207.0
           ],
           "rotation": 90,
           "assumptions": [
@@ -3702,7 +3690,7 @@
           "position": [
             740,
             112,
-            203.5
+            207.0
           ],
           "rotation": 90,
           "assumptions": [
@@ -3783,7 +3771,7 @@
           "position": [
             739.5,
             0,
-            203.5
+            207.0
           ],
           "rotation": -90,
           "assumptions": [
@@ -3860,7 +3848,7 @@
           "position": [
             739.5,
             112,
-            203.5
+            207.0
           ],
           "rotation": -90,
           "assumptions": [
@@ -3886,7 +3874,7 @@
           "position": [
             739.5,
             0,
-            203.5
+            207.0
           ],
           "rotation": 90
         },
@@ -3901,7 +3889,7 @@
           "position": [
             739.75,
             0,
-            130
+            133.5
           ],
           "rotation": 180,
           "params": {
@@ -3929,7 +3917,7 @@
           "params": {
             "width": 200,
             "height": 1.8,
-            "depth": 55.5,
+            "depth": 52,
             "material": "birch-ply"
           },
           "against": {
@@ -3948,7 +3936,7 @@
           "params": {
             "width": 200,
             "height": 1.8,
-            "depth": 55.5,
+            "depth": 52,
             "material": "birch-ply"
           },
           "against": {
@@ -3967,7 +3955,7 @@
           "params": {
             "width": 200,
             "height": 1.8,
-            "depth": 55.5,
+            "depth": 52,
             "material": "birch-ply"
           },
           "against": {
@@ -3986,7 +3974,7 @@
           "params": {
             "width": 200,
             "height": 1.8,
-            "depth": 55.5,
+            "depth": 52,
             "material": "birch-ply"
           },
           "against": {
@@ -4004,14 +3992,14 @@
           ],
           "params": {
             "width": 197.5,
-            "height": 1.8,
+            "height": 3.2,
             "depth": 58,
             "material": "birch-ply"
           },
           "position": [
             799.25,
             224,
-            130
+            133.5
           ],
           "rotation": 0
         },
@@ -4024,14 +4012,14 @@
           ],
           "params": {
             "width": 197.5,
-            "height": 44.2,
+            "height": 42.8,
             "depth": 1.8,
             "material": "birch-ply"
           },
           "position": [
             799.25,
-            225.8,
-            186.2
+            227.2,
+            189.7
           ],
           "rotation": 0
         },
@@ -4044,14 +4032,14 @@
           ],
           "params": {
             "width": 197.5,
-            "height": 1.8,
-            "depth": 90.5,
+            "height": 3.2,
+            "depth": 87,
             "material": "birch-ply"
           },
           "position": [
             799.25,
             224,
-            242
+            245.5
           ],
           "rotation": 0
         },
@@ -4067,8 +4055,8 @@
           },
           "position": [
             739.75,
-            225.8,
-            186
+            227.2,
+            189.5
           ],
           "rotation": 180
         },
@@ -4084,8 +4072,8 @@
           },
           "position": [
             819,
-            225.8,
-            186
+            227.2,
+            189.5
           ],
           "rotation": 180
         },
@@ -4101,7 +4089,7 @@
           "position": [
             739.75,
             224,
-            189
+            192.5
           ],
           "rotation": 0
         },
@@ -4117,7 +4105,7 @@
           "position": [
             878.5,
             224,
-            189
+            192.5
           ],
           "rotation": 0
         },
@@ -4126,13 +4114,13 @@
           "asset": "stuff",
           "params": {
             "width": 194.5,
-            "depth": 88.5,
-            "height": 44,
+            "depth": 85,
+            "height": 42.8,
             "seed": "storage.stuff-end-top"
           },
           "position": [
             799.25,
-            225.8,
+            227.2,
             332.5
           ],
           "rotation": 180
@@ -4147,7 +4135,7 @@
           "position": [
             819,
             224,
-            159
+            162.5
           ],
           "params": {
             "diameter": 22,
@@ -4166,7 +4154,7 @@
           "position": [
             739.75,
             0,
-            130
+            133.5
           ],
           "rotation": 180
         },
@@ -4430,27 +4418,6 @@
             "color": "#3f4a3c",
             "seed": "bp2"
           }
-        },
-        {
-          "id": "storage.bed-frame-led",
-          "asset": "led-strip",
-          "params": {
-            "length": 84,
-            "axis": "x",
-            "role": "decorative",
-            "intensity": 5,
-            "color": "#ffd2a0"
-          },
-          "against": {
-            "wall": "storage.wall-1",
-            "offset": 5,
-            "elevation": 224,
-            "gap": 33
-          },
-          "allowOverlap": [
-            "storage.wall-bed"
-          ],
-          "name": "Warm LED strip under the top of the wall-bed frame, a cozy light over the guest bed"
         }
       ],
       "assumptions": [

@@ -1,0 +1,385 @@
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { computeDesign } from '../../model/design/registry';
+import { cutList, sheetLayouts, shoppingList, timberLengths, type SheetLayout } from '../../model/design/bom';
+import type { Design, DesignFile, DesignPart } from '../../model/design/types';
+import { useStore } from '../store';
+import { DesignCanvas } from './DesignCanvas';
+import { partThumb, subscribeThumbs, thumbsVersion } from './partThumbs';
+import { useWorkshop, type WorkshopTab } from './workshopStore';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const dims = (c: number[]) => c.map(r1).join(' × ');
+
+const TABS: { id: WorkshopTab; label: string }[] = [
+  { id: 'parts', label: '🧩 Parts' },
+  { id: 'cut', label: '🪚 Cut list' },
+  { id: 'shop', label: '🛒 Shopping' },
+  { id: 'steps', label: '🔨 Build' },
+  { id: 'checks', label: '✅ Checks' },
+];
+
+/** 🪚 Workshop: furniture designs Mark builds himself, part by part. */
+export function Workshop() {
+  const ws = useWorkshop();
+  const bundle = useStore((s) => s.bundle);
+  const designs = bundle?.designs ?? {};
+  const ids = Object.keys(designs);
+  const file: DesignFile | undefined = designs[ws.designId ?? ''] ?? designs[ids[0]];
+  const design = useMemo(() => {
+    try {
+      return file ? computeDesign(file) : null;
+    } catch {
+      return null;
+    }
+  }, [file]);
+  const clean = useMemo(() => new URLSearchParams(location.search).get('wclean') === '1', []);
+
+  // keys belong to the workshop while it's open
+  useEffect(() => {
+    if (!ws.open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey) return;
+      if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
+      e.stopImmediatePropagation();
+      if (e.type !== 'keydown') return;
+      const s = useWorkshop.getState();
+      if (e.key === 'Escape') {
+        if (s.alone) s.set({ alone: false });
+        else if (s.partId) s.set({ partId: null });
+        else s.close();
+      }
+      if (design && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && s.step !== null) {
+        const n = design.steps.length;
+        s.set({ step: Math.min(n, Math.max(1, s.step + (e.key === 'ArrowRight' ? 1 : -1))) });
+      }
+    };
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('keyup', key, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      window.removeEventListener('keyup', key, true);
+    };
+  });
+
+  // a snapshot / link may name the design before the bundle is there: settle on a real one
+  useEffect(() => {
+    if (ws.open && file && ws.designId !== file.id) ws.set({ designId: file.id });
+  }, [ws.open, file?.id]);
+
+  if (!ws.open) return null;
+  if (!file || !design) {
+    return (
+      <div className="workshop">
+        <header className="workshop-bar">
+          <button onClick={ws.close}>‹ 3D</button>
+          <h2>🪚 Workshop</h2>
+        </header>
+        <p className="gallery-intro" style={{ padding: 16 }}>{bundle ? 'No furniture designs yet (designs/<id>/design.json).' : 'Loading…'}</p>
+      </div>
+    );
+  }
+
+  const selected = design.parts.find((p) => p.id === ws.partId) ?? null;
+  const showInHouse = () => {
+    const u = file.usedIn[0];
+    if (!u) return;
+    ws.close();
+    const s = useStore.getState();
+    s.setVersion(u.version, u.room);
+    s.setRoom(u.room);
+    setTimeout(() => useStore.getState().lookAt(u.item), 300);
+  };
+
+  return (
+    <div className={clean ? 'workshop clean' : 'workshop'}>
+      {!clean && (
+        <header className="workshop-bar">
+          <button onClick={ws.close} aria-label="Back to the house">‹ 3D</button>
+          <h2>
+            🪚{' '}
+            {ids.length > 1 ? (
+              <select value={file.id} onChange={(e) => ws.set({ designId: e.target.value, partId: null, step: null, state: null })}>
+                {ids.map((id) => <option key={id} value={id}>{designs[id].name}</option>)}
+              </select>
+            ) : file.name}
+          </h2>
+          {file.usedIn.length > 0 && <button onClick={showInHouse} title="Close the workshop and look at it in its room">🏠 In the house</button>}
+          <button onClick={ws.close} aria-label="Close workshop">✕</button>
+        </header>
+      )}
+      <div className="workshop-body">
+        <div className="workshop-view">
+          <DesignCanvas design={design} clean={clean} />
+          {!clean && <ViewControls design={design} />}
+          {!clean && selected && (
+            <div className="workshop-selected">
+              <strong>{selected.name}</strong>
+              <span>{selected.cut ? dims(selected.cut) + ' cm' : design.stock.find((s) => s.id === selected.stock)?.name}</span>
+              <button className={ws.alone ? 'on' : ''} onClick={() => ws.set({ alone: !ws.alone })}>{ws.alone ? '↩ Whole design' : '🔍 Alone + sizes'}</button>
+              <button onClick={() => ws.set({ partId: null, alone: false })} aria-label="Deselect">✕</button>
+            </div>
+          )}
+        </div>
+        {!clean && (
+          <aside className="workshop-panel">
+            <nav className="workshop-tabs">
+              {TABS.map((t) => (
+                <button key={t.id} className={ws.tab === t.id ? 'on' : ''} onClick={() => ws.set({ tab: t.id })}>{t.label}</button>
+              ))}
+            </nav>
+            <div className="workshop-scroll">
+              {ws.tab === 'parts' && <PartsTab design={design} />}
+              {ws.tab === 'cut' && <CutTab design={design} />}
+              {ws.tab === 'shop' && <ShopTab design={design} />}
+              {ws.tab === 'steps' && <StepsTab design={design} />}
+              {ws.tab === 'checks' && <ChecksTab design={design} file={file} />}
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ViewControls({ design }: { design: Design }) {
+  const ws = useWorkshop();
+  const state = ws.state ?? design.states[0].id;
+  return (
+    <div className="workshop-controls">
+      <div className="seg">
+        {design.states.map((s) => (
+          <button key={s.id} className={state === s.id ? 'on' : ''} onClick={() => ws.set({ state: s.id })}>{s.name}</button>
+        ))}
+      </div>
+      <label className="workshop-slider" title="Pull the parts apart">
+        💥 <input type="range" min={0} max={1} step={0.05} value={ws.explode} onChange={(e) => ws.set({ explode: Number(e.target.value) })} />
+      </label>
+      <div className="seg">
+        <button onClick={() => ws.set({ step: ws.step === null ? 1 : Math.max(1, ws.step - 1) })} aria-label="Previous build step">‹</button>
+        <button className={ws.step !== null ? 'on' : ''} onClick={() => ws.set({ step: ws.step === null ? 1 : null, tab: 'steps' })}>
+          {ws.step === null ? '🔨 Build steps' : `Step ${ws.step} / ${design.steps.length}`}
+        </button>
+        <button onClick={() => ws.set({ step: ws.step === null ? 1 : Math.min(design.steps.length, ws.step + 1) })} aria-label="Next build step">›</button>
+      </div>
+    </div>
+  );
+}
+
+function usePartThumb(part: DesignPart): string | null {
+  const bundle = useStore((s) => s.bundle);
+  const v = useSyncExternalStore(subscribeThumbs, thumbsVersion);
+  return useMemo(() => partThumb(bundle, part), [bundle, part, v]);
+}
+
+function PartCard({ part, design }: { part: DesignPart; design: Design }) {
+  const ws = useWorkshop();
+  const src = usePartThumb(part);
+  const stock = design.stock.find((s) => s.id === part.stock);
+  const on = ws.partId === part.id;
+  const ref = useRef<HTMLButtonElement>(null);
+  // picked in the 3D view (or a link): bring its card into view
+  useEffect(() => {
+    if (on) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [on]);
+  return (
+    <button
+      ref={ref}
+      className={on ? 'part-card on' : 'part-card'}
+      onClick={() => ws.set({ partId: on ? null : part.id, alone: on ? false : ws.alone })}
+      onDoubleClick={() => ws.set({ partId: part.id, alone: true })}
+      title="Click: show it in the design · double-click: alone with its sizes"
+    >
+      {src ? <img src={src} alt="" /> : <span className="part-card-noimg" />}
+      <span className="part-card-text">
+        <strong>{part.name}</strong>
+        <span>{part.cut ? `${dims(part.cut)} cm` : ''}{part.cut ? ' · ' : ''}{stock?.name}</span>
+        {on && part.notes && <em>{part.notes}</em>}
+        {on && <em>Build step {part.step}: {design.steps[part.step - 1]?.title}</em>}
+      </span>
+    </button>
+  );
+}
+
+function PartsTab({ design }: { design: Design }) {
+  return (
+    <>
+      <p className="workshop-intro">
+        Every piece to cut or buy. Click one to find it in the design, double-click to see it alone with its sizes.
+      </p>
+      {design.groups.map((g) => {
+        const ps = design.parts.filter((p) => p.group === g.id && p.bom !== false);
+        if (!ps.length) return null;
+        return (
+          <section key={g.id} className="workshop-group">
+            <h3>{g.name} <span>{ps.length}</span></h3>
+            <div className="part-grid">
+              {ps.map((p) => <PartCard key={p.id} part={p} design={design} />)}
+            </div>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function SheetSvg({ layout, n, of }: { layout: SheetLayout; n: number; of: number }) {
+  const ws = useWorkshop();
+  const [L, Wd] = layout.size;
+  return (
+    <figure className="sheet">
+      <figcaption>Sheet {n} / {of} · {L} × {Wd} · {Math.round((layout.used / (L * Wd)) * 100)}% used</figcaption>
+      <svg viewBox={`-1 -1 ${L + 2} ${Wd + 2}`}>
+        <rect x={0} y={0} width={L} height={Wd} className="sheet-board" />
+        {layout.pieces.map((p) => (
+          <g key={p.id} onClick={() => ws.set({ partId: p.id, tab: 'parts' })} className={ws.partId === p.id ? 'on' : ''}>
+            <rect x={p.x} y={p.y} width={p.w} height={p.h} className="sheet-piece" />
+            {p.w > 18 && p.h > 6 && (
+              <text x={p.x + p.w / 2} y={p.y + p.h / 2} fontSize={Math.min(5.5, p.h * 0.45, p.w / 7)} textAnchor="middle" dominantBaseline="middle">
+                {r1(p.w)}×{r1(p.h)}
+              </text>
+            )}
+          </g>
+        ))}
+      </svg>
+    </figure>
+  );
+}
+
+function CutTab({ design }: { design: Design }) {
+  const ws = useWorkshop();
+  const lines = cutList(design);
+  const stocks = [...new Set(lines.map((l) => l.stock.id))].map((id) => design.stock.find((s) => s.id === id)!);
+  return (
+    <>
+      <p className="workshop-intro">Sizes in cm: length × width × thickness. Grain / good face along the length.</p>
+      {stocks.map((s) => {
+        const ls = lines.filter((l) => l.stock.id === s.id);
+        const sheets = s.kind === 'sheet' ? sheetLayouts(design, s.id) : [];
+        const bars = s.kind === 'timber' ? timberLengths(design, s.id) : null;
+        return (
+          <section key={s.id} className="workshop-group">
+            <h3>{s.name} <span>{ls.reduce((a, l) => a + l.qty, 0)} pieces</span></h3>
+            <table className="cut-table">
+              <tbody>
+                {ls.map((l) => (
+                  <tr key={l.ids.join()} className={l.ids.includes(ws.partId ?? '') ? 'on' : ''} onClick={() => ws.set({ partId: l.ids[0] })}>
+                    <td className="qty">{l.qty}×</td>
+                    <td className="size">{dims(l.cut)}</td>
+                    <td>{l.names.join(', ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {sheets.map((l, i) => <SheetSvg key={i} layout={l} n={i + 1} of={sheets.length} />)}
+            {bars && (
+              <p className="workshop-note">
+                {bars.lengths} × {s.length} cm: {bars.bars.map((b) => b.map(r1).join(' + ')).join(' | ')}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function ShopTab({ design }: { design: Design }) {
+  const lines = shoppingList(design);
+  const sections = [...new Set(lines.map((l) => l.section))];
+  const copy = async () => {
+    const text = sections
+      .map((s) => `${s}\n${lines.filter((l) => l.section === s).map((l) => `- ${l.qty}  ${l.name}${l.spec ? ` (${l.spec})` : ''}${l.note ? ` - ${l.note}` : ''}`).join('\n')}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      useStore.getState().toast('Shopping list copied.');
+    } catch {
+      window.prompt('Copy this', text);
+    }
+  };
+  return (
+    <>
+      <p className="workshop-intro">
+        What to buy for this design. <button className="link-button" onClick={copy}>📋 Copy as text</button>
+      </p>
+      {sections.map((s) => (
+        <section key={s} className="workshop-group">
+          <h3>{s}</h3>
+          <ul className="shop-list">
+            {lines.filter((l) => l.section === s).map((l, i) => (
+              <li key={i}>
+                <span className="qty">{l.qty}</span>
+                <span>
+                  <strong>{l.name}</strong>
+                  {l.spec && <em>{l.spec}</em>}
+                  {l.note && <em>{l.note}</em>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function StepsTab({ design }: { design: Design }) {
+  const ws = useWorkshop();
+  return (
+    <>
+      <p className="workshop-intro">Click a step: the 3D view shows the build up to it, its new parts in blue. ← → to step.</p>
+      <ol className="steps">
+        {design.steps.map((s, i) => {
+          const n = i + 1;
+          const parts = design.parts.filter((p) => p.step === n && p.bom !== false);
+          return (
+            <li key={n} ref={(el) => { if (el && ws.step === n) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }} className={ws.step === n ? 'on' : ''} onClick={() => ws.set({ step: ws.step === n ? null : n, partId: null, alone: false })}>
+              <h4>{n}. {s.title}</h4>
+              {s.text.map((t, k) => <p key={k}>{t}</p>)}
+              {parts.length > 0 && <p className="steps-parts">{parts.length} parts: {[...new Set(parts.map((p) => p.name.replace(/ (left|right|\d+)\b.*$/i, '')))].join(', ')}</p>}
+            </li>
+          );
+        })}
+      </ol>
+      {ws.step !== null && <button className="link-button" onClick={() => ws.set({ step: null })}>Show everything</button>}
+    </>
+  );
+}
+
+function ChecksTab({ design, file }: { design: Design; file: DesignFile }) {
+  return (
+    <>
+      <section className="workshop-group">
+        <h3>Checks</h3>
+        <ul className="check-list">
+          {design.checks.map((c, i) => <li key={i}>{c.ok ? '✅' : '⚠️'} {c.text}</li>)}
+        </ul>
+      </section>
+      {file.notes.length > 0 && (
+        <section className="workshop-group">
+          <h3>Notes</h3>
+          <ul className="check-list">{file.notes.map((n, i) => <li key={i}>📝 {n}</li>)}</ul>
+        </section>
+      )}
+      {file.assumptions.length > 0 && (
+        <section className="workshop-group">
+          <h3>Assumptions (not measured yet)</h3>
+          <ul className="check-list">{file.assumptions.map((a, i) => <li key={i}>🔍 <code>{a.path}</code> {a.note}</li>)}</ul>
+        </section>
+      )}
+      <section className="workshop-group">
+        <h3>Sizes (design.json)</h3>
+        <table className="cut-table">
+          <tbody>
+            {Object.entries(file.params).map(([k, v]) => (
+              <tr key={k}>
+                <td className="size">{String(v.default)}</td>
+                <td><code>{k}</code> {v.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
+  );
+}

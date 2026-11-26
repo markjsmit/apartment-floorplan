@@ -1,0 +1,9 @@
+{
+  "id": "pine-planed",
+  "name": "Planed pine",
+  "tags": ["wood", "pine", "timber", "light"],
+  "fallbackColor": "#e3c995",
+  "roughness": 0.7,
+  "source": "self-made (plain colour)",
+  "license": "CC0"
+}
