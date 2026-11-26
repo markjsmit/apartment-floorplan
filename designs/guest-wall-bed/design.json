@@ -80,7 +80,7 @@
     },
     "keepSlats": {
       "default": true,
-      "description": "the old slats stay, the plate lies on them"
+      "description": "the old slats stay and carry the mattress; the plywood plate sits under them on the desk side (the bed front)"
     },
     "slatCount": {
       "default": 14,
@@ -282,7 +282,7 @@
     "Bed legs (30 cm) and desk legs (75 cm) are standard bought parts (Mark, 26 Nov): their lengths set the bed underside (30) and the desk underside (75, top 76.8).",
     "Mark already has the bed legs (30), desk legs (75) and the heavy hinges (26 Nov): measure the hinge knuckle Ø (= bed rest strip thickness).",
     "Bed = frame + recessed plate (Mark, 26 Nov): legs, bolts and handle sit in the 4.5 cm recess (flush front), the desk box sides fix to the frame rails and the recess adds depth. Screen(s) on a flat VESA mount INSIDE the desk box, packed away behind the folded desk when the bed goes down (no clamp arm). Sockets + reading lights on the housing (static), desk socket strip + LED in the desk box, one flex cable across the hinge line.",
-    "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate lies on the slats; legs on the beams; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit)."
+    "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate sits under the slats on the desk side (Mark: plate on the desk side, not under the mattress) and closes the bed front; legs on the beams' front edges; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit)."
   ],
   "usedIn": [
     {

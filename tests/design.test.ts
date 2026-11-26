@@ -58,11 +58,13 @@ describe('guest wall bed design', () => {
 
   it('lays the bed down on its legs at 30 cm, mattress inside the box', () => {
     const bedState = design.states.find((s) => s.id === 'bed')!;
-    // the standard 30 cm legs reach the bottom of the recess (the old slats; the plate lies on them)
-    const slat = assetSize([parts.find((p) => p.id === 'slat-1')!], bedState);
-    expect(slat.min[1]).toBeCloseTo(30, 1);
+    // the standard 30 cm legs sit on the old beams' front edges: the beams are 30 up; plate (desk side) above, slats on it
+    const rail = assetSize([parts.find((p) => p.id === 'bed-rail-left')!], bedState);
+    expect(rail.min[1]).toBeCloseTo(30, 1);
     const plate = assetSize([parts.find((p) => p.id === 'bed-plate')!], bedState);
-    expect(plate.min[1]).toBeCloseTo(slat.max[1], 1);
+    const slat = assetSize([parts.find((p) => p.id === 'slat-1')!], bedState);
+    expect(slat.min[1]).toBeCloseTo(plate.max[1], 1);
+    expect(plate.min[1]).toBeGreaterThan(rail.min[1]);
     expect(plate.h).toBeCloseTo(1.8, 1);
     // the frame (beams + plywood ends over their ends) is the full bed length around the 190 mattress
     const frame = assetSize(parts.filter((p) => ['bed-rail-left', 'bed-end-head', 'bed-end-foot'].includes(p.id)), bedState);
@@ -70,7 +72,8 @@ describe('guest wall bed design', () => {
     // the standard 30 cm legs: floor to plate
     const leg = assetSize([parts.find((p) => p.id === 'leg-foot-l')!], bedState);
     expect(leg.min[1]).toBeCloseTo(0, 1);
-    expect(leg.max[1]).toBeCloseTo(30, 1);
+    // + its 6 mm mounting plate = 30
+    expect(leg.max[1]).toBeCloseTo(29.4, 1);
     // the desk box hangs under the bed, clear of the floor
     const box = assetSize(parts.filter((p) => design.parts.find((d) => d.id === p.id)!.group === 'desk'), bedState);
     expect(box.min[1]).toBeGreaterThan(5);
@@ -82,8 +85,10 @@ describe('guest wall bed design', () => {
     const get = (id: string, st?: typeof bedState) => assetSize([parts.find((p) => p.id === id)!], st);
     const top = get('base-top');
     const strip = get('bed-rest-2');
-    const B = strip.max[1]; // frame front edges when down
-    const r = 30 - B; // the recess: legs reach 30 from the floor
+    const B = strip.max[1]; // frame front edges when down = the legs' 30 cm
+    expect(B).toBeCloseTo(30, 1);
+    const p = (k: string) => file.params[k].default as number;
+    const r = p('beamHeight') - p('slatFromTop') - p('slatThickness') - 1.8; // the recess in front of the plate
     expect(top.max[1]).toBeCloseTo(B - 2 * R, 1);
     // one piece each, full depth, flush with the desk box front
     expect(top.max[2]).toBeCloseTo(get('box-top').max[2], 1);
@@ -94,17 +99,16 @@ describe('guest wall bed design', () => {
     // bed down: the frame rails + head panel lie on the strip, the plate r higher
     expect(get('bed-rail-left', bedState).min[1]).toBeCloseTo(strip.max[1], 1);
     expect(get('bed-head-panel', bedState).min[1]).toBeCloseTo(strip.max[1], 1);
-    expect(get('slat-1', bedState).min[1]).toBeCloseTo(strip.max[1] + r, 1);
+    expect(get('bed-plate', bedState).min[1]).toBeCloseTo(strip.max[1] + r, 1);
     // the knuckle lies on the base top, as high as the strip
     const k = get('hinge-1');
     expect(k.min[1]).toBeCloseTo(top.max[1], 1);
     expect(k.max[1]).toBeCloseTo(B, 1);
     // side panels stand on the base sides
     expect(get('side-left').min[1]).toBeCloseTo(top.max[1], 1);
-    // folded legs, bolts and handle stay inside the recess (flush front)
-    for (const id of ['bed-handle', 'bed-lock-left']) expect(get(id).max[2], id).toBeLessThanOrEqual(39 + 0.01);
-    // the folded legs (4.5 thick) lie in the recess, sticking out what it lacks (Mark: fine)
-    expect(get('leg-foot-l').max[2]).toBeCloseTo(39 - r + 4.5, 1);
+    // the bolts sit in the recess; the folded legs lie on the beams' front (they stick out, Mark: fine)
+    expect(get('bed-lock-left').max[2]).toBeLessThanOrEqual(39 + 0.01);
+    expect(get('leg-foot-l').min[2]).toBeGreaterThanOrEqual(39 - 0.01);
     // the screen sits inside the desk box, behind the folded desk
     const m = get('monitor-1');
     expect(m.max[2]).toBeLessThan(get('desk-top').min[2]);
