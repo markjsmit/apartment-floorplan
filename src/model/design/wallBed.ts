@@ -110,7 +110,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'bed-leg', weight: 0.65, name: `Wall bed folding leg, ${B} cm (standard part, leg + its own swing hinge)`, kind: 'hardware', spec: `ready-made wall bed / Murphy bed folding leg with mounting plate: swings down by itself when the bed comes down, ${B} cm to the bed underside (adjustable is handy), rated for a bed (≥ 60 kg per leg), light wood or white` },
     { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${r1(legH)} cm (pair, standard part)`, kind: 'hardware', spec: `ready-made pair of folding table legs with self-locking brackets, ${r1(legH)} cm incl. bracket, white or light wood` },
     { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock, plain slide bolt)', kind: 'hardware', spec: 'plain surface barrel / slide bolt ~100 mm (no spring), straight keeper, steel or brass' },
-    { id: 'magnet-catch', weight: 0.05, name: 'Magnetic catch, strong (≥ 10 kg pull) + its metal plate', kind: 'hardware', spec: 'cabinet magnetic catch, ≥ 10 kg pull force, with strike plate, screw-on' },
+    { id: 'turn-button', weight: 0.04, name: 'Turn button / cupboard turn (desk lock)', kind: 'hardware', spec: 'turn button ~60 mm, brass or hardwood, one screw (use 4 × 30 mm)' },
     { id: 'bar-handle', weight: 0.2, name: 'Bar handle ~32 cm (to pull the bed down)', kind: 'hardware', spec: 'cabinet bar pull, 320 mm hole spacing, light wood or brushed steel, with bolts for 18 mm' },
     { id: 'knob', weight: 0.03, name: 'Cabinet knob Ø ~3 cm (to pull the desk down)', kind: 'hardware', spec: 'flat cabinet knob Ø 25–35 mm, ≤ 25 mm deep, light wood or brushed steel' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
@@ -332,15 +332,15 @@ export const wallBed: DesignGenerator = (params) => {
   }));
   onBed(box('box-top', 'Desk box top', 'desk', 'ply18', 5, [BW - 2 * t, t, boxD], [0, boxTop + t / 2, D + boxD / 2]));
   onBed(knuckle('desk-hinge', 'Desk piano hinge', 'desk', 'piano-hinge', 6, dw, 0.4, [0, yq, zq + 0.4], { notes: 'Screws 3.5 × 16 mm every ~8 cm on both leaves.' }));
-  // desk catches: a strong magnet under the box top, right behind the folded desk's top edge; its plate on the desk
-  const plates: DesignPart[] = [];
+  // desk locks: 2 turn buttons on the box top's front edge, turned down over the folded desk. A positive lock: with the
+  // bed down the folded desk is the bottom of the box and carries whatever is in the tray (magnets wouldn't be enough)
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
-    onBed(box(`desk-catch-${s}`, `Desk magnet catch ${s}`, 'desk', 'magnet-catch', 6, [4, 1.8, 1.6], [side * 30, boxTop - 0.9, zq - dt - 0.8], {
-      color: '#d9d9d6', material: undefined, with: [`desk-catch-${s}-plate`],
-      notes: 'Screwed under the box top so it touches the folded desk just below its top edge. Holds the desk up (also when the bed is down and the desk hangs under it).',
+    onBed(box(`desk-catch-${s}`, `Desk lock ${s} (turn button)`, 'desk', 'turn-button', 6, [1.6, 6, 0.8], [side * 30, boxTop + 0.4, zq + 0.4], {
+      color: '#b08d57', material: undefined,
+      notes: 'On the box top front edge (4 × 30 screw, pre-drill), turned down over the folded desk. Turn it flat to open the desk. Always locked before the bed goes down.',
     }));
-    plates.push(box(`desk-catch-${s}-plate`, `Desk magnet catch ${s}, metal plate`, 'desk', 'magnet-catch', 6, [3, 1.6, 0.15], [side * 30, boxTop - 0.9, zq - dt - 0.075], { color: '#9a9ca0', material: undefined, bom: false }));
+    deskState[`desk-catch-${s}`] = { rotation: [0, 0, 90] };
   }
 
   // ---------- 6. desk: home = folded up, `desk` = down on its legs ----------
@@ -355,10 +355,8 @@ export const wallBed: DesignGenerator = (params) => {
     geometry: { type: 'cylinder', radius: 1.5, height: 2, segments: 16 }, rotation: [90, 0, 0], color: '#d8c39a', material: undefined,
     notes: `On the desk's underside (outside when folded), ${r1(deskKnobY - yq)} cm from the hinge, below the folded legs. Flat: it's under the desk when you sit.`,
   });
-  for (const p of [...plates, knob]) {
-    deskState[p.id] = rotX(p, Q, 90);
-    bedState[p.id] = rotX(p, P, 90);
-  }
+  deskState[knob.id] = rotX(knob, Q, 90);
+  bedState[knob.id] = rotX(knob, P, 90);
   // legs + brackets are drawn in the desk-down frame, then folded (−90 about the desk hinge) for the home pose
   const legOut = (x: number, zf: number): Pose => ({ position: [x, legH / 2, zq + dd - zf], rotation: [0, 0, 0] });
   for (const side of [-1, 1]) {
@@ -458,6 +456,9 @@ export const wallBed: DesignGenerator = (params) => {
   // 3. top board with 30 kg of boxes on it, between the side panels; with the back rail it is an L
   const topI = backPanel ? tee(D, t, 1, t, rail).I : Ip(D);
   const topSag = (5 * 30 * g * HI ** 3) / (384 * E * topI);
+  // 5. bed down: the folded desk is the bottom of the desk box and carries the tray's contents (laptop etc., say 5 kg);
+  // the piano hinge takes one side, the 2 turn buttons the other; a landing bed jolts it ~3×
+  const deskLockKg = ((deskKg + 5) / 2 / 2) * 3;
   // 4. hinges while lifting: what the hinges carry, shared by 3
   const perHinge = (bedKg - liftKg) / 3;
   const checks: DesignCheck[] = [
@@ -473,7 +474,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: fd >= 8, text: `Bed down: it lies on the bed rest strip over ${r1(fd)} cm (not only on the hinges); the strip is ${r1(2 * R)} thick = the knuckle Ø` },
     { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the base!' : 'Swinging down, the desk box passes in front of the base' },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, base top = shelf behind the pillow at ${r1(Bb)} cm` },
-    { ok: lockY <= 195, text: `Locks: bed = 2 plain slide bolts at ${r1(lockY)} cm + a bar handle at ${r1(handleY)} (Heli, 1.62 m, reaches ~205); desk = 2 magnet catches + a knob` },
+    { ok: lockY <= 195, text: `Locks: bed = 2 plain slide bolts at ${r1(lockY)} cm + a bar handle at ${r1(handleY)} (Heli, 1.62 m, reaches ~205); desk = 2 turn buttons + a knob` },
     { ok: lockClear, text: lockClear ? `The bed bolts (${r1(lockY)} cm) sit between the hanging legs and above the desk box` : `The bed bolts (${r1(lockY)} cm) hit a hanging leg or the desk box: move them` },
     { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: weight is no problem for Mark or Heli; the bed locks at the top are the reach limit)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
     { ok: backPanel, text: backPanel ? `Strength: the housing is a rigid box by itself (${bt * 10} mm back panel all round): it can't rack sideways, even if a wall plug or Kallax screw is weak` : 'Strength: no back panel, the housing stays square only through the wall plugs and the Kallax screws' },
@@ -481,8 +482,9 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: the standard wall bed legs are made for this (check: rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg per leg)` },
     { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
     { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
+    { ok: deskLockKg <= 25, text: `Strength: bed down, the folded desk is the bottom of the box and holds the tray's stuff: with a 5 kg load + the bed landing, each turn button holds ~${Math.round(deskLockKg)} kg (a positive lock, fine; magnets would let go)` },
     { ok: perHinge <= 30, text: `Strength: while lifting, each hinge holds ~${Math.round(perHinge)} kg (a 100 mm heavy hinge takes ~40+)` },
-    { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; pull the knob, the magnets let go` },
+    { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; turn the 2 buttons, pull the knob` },
   ];
 
   const sheetParts = parts.filter((p) => p.stock === 'ply18' && p.bom !== false);
@@ -535,7 +537,7 @@ export const wallBed: DesignGenerator = (params) => {
       title: 'Desk',
       text: [
         'Piano hinge on the tray front top edge, desk top on it (good face up when the desk is down).',
-        'Folding legs near the front corners, staggered so they fold side by side. 2 magnet catches under the box top (plates on the desk), a flat knob on the desk underside below the folded legs.',
+        'Folding legs near the front corners, staggered so they fold side by side. 2 turn buttons on the box top front edge (they hold the desk), a flat knob on the desk underside below the folded legs.',
       ],
     },
     {
@@ -579,7 +581,7 @@ export const wallBed: DesignGenerator = (params) => {
     checks,
     extras: [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
-      { name: 'Wood screws 4 × 16 mm', qty: '~80', note: 'hinges, brackets, magnet catches' },
+      { name: 'Wood screws 4 × 16 mm', qty: '~80', note: 'hinges, brackets, handle, knob' },
       { name: 'Screws 5 × 70 mm + wall plugs 8 mm', qty: backPanel ? '10' : '8', note: backPanel ? 'left spacers + back panel (top) into the wall' : 'left spacers + angle brackets into the wall' },
       ...(backPanel ? [{ name: 'Screws 3.5 × 25 mm (or brad nails)', qty: '~60', note: 'back panel all round' }] : []),
       { name: 'Screws 5 × 50 mm', qty: '6', note: 'right spacers into the Kallax side (near its shelves)' },
