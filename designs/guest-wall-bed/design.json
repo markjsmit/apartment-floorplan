@@ -118,7 +118,7 @@
     },
     "liftAccepted": {
       "default": true,
-      "description": "the ~28 kg lift at the foot end is OK (Mark opens the bed; Heli only the desk)"
+      "description": "the ~28 kg lift at the foot end is OK (strength is no issue; reach to the top locks is)"
     }
   },
   "assumptions": [
@@ -153,7 +153,7 @@
     "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
-    "Lifting weight accepted (Mark, 26 Nov): only Mark opens the bed (the locks at 215 cm need his height anyway), so no gas struts for now. Heli must be able to open the desk."
+    "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). The real limit is reach: the bed locks at ~215 cm, so in practice Mark opens the bed; Heli must be able to open the desk."
   ],
   "usedIn": [
     {
