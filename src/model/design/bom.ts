@@ -34,7 +34,9 @@ export function cutList(d: Design): CutLine[] {
     if (!line.names.includes(base)) line.names.push(base);
     lines.set(k, line);
   }
-  return [...lines.values()].sort((a, b) => (a.stock.id === b.stock.id ? b.cut[0] * b.cut[1] - a.cut[0] * a.cut[1] : a.stock.kind === 'sheet' ? -1 : 1));
+  // grouped per stock (sheets first, in the design's stock order), biggest pieces first
+  const rank = (st: Stock) => (st.kind === 'sheet' ? 0 : 1000) + d.stock.indexOf(st);
+  return [...lines.values()].sort((a, b) => rank(a.stock) - rank(b.stock) || b.cut[0] * b.cut[1] - a.cut[0] * a.cut[1]);
 }
 
 export function hardwareList(d: Design, kind: 'hardware' | 'owned' = 'hardware'): HardwareLine[] {

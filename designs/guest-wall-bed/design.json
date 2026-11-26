@@ -60,11 +60,15 @@
     },
     "bedHeight": {
       "default": 10,
-      "description": "bed box: plate + rails (Mark: frame ~10 cm)"
+      "description": "mattress side of the bed frame: plate + rail above it (the frame adds the recess below the plate)"
+    },
+    "plateRecess": {
+      "default": 4.5,
+      "description": "the mattress plate sits this far up inside the bed frame: the recess on the bed front takes the legs, bolts and handle (flush) and gives the desk box extra depth"
     },
     "baseHeight": {
       "default": 30,
-      "description": "bed underside when down = the standard wall bed legs (30 cm, Mark: exact)"
+      "description": "the standard wall bed legs: floor to the bed plate when down (30, Mark: exact); the frame edges are the recess lower"
     },
     "baseBays": {
       "default": 3,
@@ -95,6 +99,26 @@
     "trayHeight": {
       "default": 15,
       "description": "drop-in tray under the desk hinge (laptop on its side, keyboard, mouse)"
+    },
+    "monitors": {
+      "default": 1,
+      "description": "screens on flat VESA mounts inside the desk box (one 24\" fits; two need ~109 cm)"
+    },
+    "monitorInch": {
+      "default": 24,
+      "description": "screen size (inch), for the name"
+    },
+    "monitorWidth": {
+      "default": 54,
+      "description": "24\" screen width incl. bezel"
+    },
+    "monitorHeight": {
+      "default": 32.5,
+      "description": "24\" screen height incl. bezel"
+    },
+    "monitorDepth": {
+      "default": 5,
+      "description": "screen depth without its stand"
     },
     "midLegs": {
       "default": false,
@@ -173,6 +197,14 @@
     {
       "path": "params.topOverKallax",
       "note": "from the house model: wall → lip at the end of the Kallax top shelf (storage.top-front-wall) = 174.2; measure it"
+    },
+    {
+      "path": "params.monitorWidth",
+      "note": "typical 24\" with thin bezels: 54 × 32.5 × 5 cm without stand; measure the real one"
+    },
+    {
+      "path": "notes",
+      "note": "a wall socket near the bed is assumed (storage room sockets not surveyed)"
     }
   ],
   "notes": [
@@ -184,7 +216,8 @@
     "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block.",
     "Strength pass (26 Nov, Mark asked to simulate weak spots): back panel added (housing square on its own, top board stiffened by a back rail); middle legs dropped (the stiff bed box spans head strip → foot legs; with 3 supports the share is unpredictable); foot leg brackets must take ~60 kg each with the leg end bearing on the plate. Numbers in the ✅ Checks.",
     "Bed legs (30 cm) and desk legs (75 cm) are standard bought parts (Mark, 26 Nov): their lengths set the bed underside (30) and the desk underside (75, top 76.8).",
-    "Mark already has the bed legs (30), desk legs (75) and the heavy hinges (26 Nov): measure the hinge knuckle Ø (= bed rest strip thickness)."
+    "Mark already has the bed legs (30), desk legs (75) and the heavy hinges (26 Nov): measure the hinge knuckle Ø (= bed rest strip thickness).",
+    "Bed = frame + recessed plate (Mark, 26 Nov): legs, bolts and handle sit in the 4.5 cm recess (flush front), the desk box sides fix to the frame rails and the recess adds depth. Screen(s) on a flat VESA mount INSIDE the desk box, packed away behind the folded desk when the bed goes down (no clamp arm). Sockets + reading lights on the housing (static), desk socket strip + LED in the desk box, one flex cable across the hinge line."
   ],
   "usedIn": [
     {
