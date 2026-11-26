@@ -52,19 +52,55 @@
     },
     "lengthPlay": {
       "default": 0.25,
-      "description": "per end, mattress → bed box (length; the height budget is tight)"
+      "description": "plywood frame only: play at the mattress ends (with the beams: beam length − mattress)"
     },
     "bedPlay": {
       "default": 1,
       "description": "per side, bed box → side panel"
     },
+    "frame": {
+      "default": "beams",
+      "description": "bed frame: 'beams' = the 2 solid beams + slats of our old bed, 'ply' = plywood rails"
+    },
+    "beamLength": {
+      "default": 190,
+      "description": "old bed beam length"
+    },
+    "beamHeight": {
+      "default": 10,
+      "description": "old bed beam height (the frame height)"
+    },
+    "beamThickness": {
+      "default": 4,
+      "description": "old bed beam thickness"
+    },
+    "slatFromTop": {
+      "default": 5,
+      "description": "the slats' top, below the beams' top (roughly halfway)"
+    },
+    "keepSlats": {
+      "default": true,
+      "description": "the old slats stay, the plate lies on them"
+    },
+    "slatCount": {
+      "default": 14,
+      "description": "old slats"
+    },
+    "slatWidth": {
+      "default": 6,
+      "description": "old slat width"
+    },
+    "slatThickness": {
+      "default": 2,
+      "description": "old slat thickness"
+    },
     "bedHeight": {
       "default": 10,
-      "description": "mattress side of the bed frame: plate + rail above it (the frame adds the recess below the plate)"
+      "description": "plywood frame only: mattress side (plate + rail above it)"
     },
     "plateRecess": {
       "default": 4.5,
-      "description": "the mattress plate sits this far up inside the bed frame: the recess on the bed front takes the legs, bolts and handle (flush) and gives the desk box extra depth"
+      "description": "plywood frame only: how far the plate sits up inside the frame (with the beams it follows from the slats)"
     },
     "baseHeight": {
       "default": 30,
@@ -183,10 +219,6 @@
       "note": "2 Kallax + 3.2 cm shelf, from Mark (26 Nov)"
     },
     {
-      "path": "params.mattressThickness",
-      "note": "guess: 14 cm makes 'sinks in halfway, ~6 cm out' with a 10 cm box (8.2 inside)"
-    },
-    {
       "path": "params.spaceWidth",
       "note": "read 'window and Kallax both stick out ~7 cm' as: both sides need ~7 cm free → bed centred, 8.9 cm spacer zones"
     },
@@ -205,6 +237,38 @@
     {
       "path": "notes",
       "note": "a wall socket near the bed is assumed (storage room sockets not surveyed)"
+    },
+    {
+      "path": "params.beamLength",
+      "note": "Mark's best guess (26 Nov): ~190 × 10 × 4 beams, slats about halfway. Measure the old bed"
+    },
+    {
+      "path": "params.beamHeight",
+      "note": "Mark's best guess (26 Nov): ~190 × 10 × 4 beams, slats about halfway. Measure the old bed"
+    },
+    {
+      "path": "params.beamThickness",
+      "note": "Mark's best guess (26 Nov): ~190 × 10 × 4 beams, slats about halfway. Measure the old bed"
+    },
+    {
+      "path": "params.slatFromTop",
+      "note": "Mark's best guess (26 Nov): ~190 × 10 × 4 beams, slats about halfway. Measure the old bed"
+    },
+    {
+      "path": "params.slatCount",
+      "note": "guess: count and measure the old slats"
+    },
+    {
+      "path": "params.slatWidth",
+      "note": "guess: count and measure the old slats"
+    },
+    {
+      "path": "params.slatThickness",
+      "note": "guess: count and measure the old slats"
+    },
+    {
+      "path": "params.mattressThickness",
+      "note": "guess: 14 cm (mattress is 190 × 90, Mark 26 Nov); measure the thickness"
     }
   ],
   "notes": [
@@ -217,7 +281,8 @@
     "Strength pass (26 Nov, Mark asked to simulate weak spots): back panel added (housing square on its own, top board stiffened by a back rail); middle legs dropped (the stiff bed box spans head strip → foot legs; with 3 supports the share is unpredictable); foot leg brackets must take ~60 kg each with the leg end bearing on the plate. Numbers in the ✅ Checks.",
     "Bed legs (30 cm) and desk legs (75 cm) are standard bought parts (Mark, 26 Nov): their lengths set the bed underside (30) and the desk underside (75, top 76.8).",
     "Mark already has the bed legs (30), desk legs (75) and the heavy hinges (26 Nov): measure the hinge knuckle Ø (= bed rest strip thickness).",
-    "Bed = frame + recessed plate (Mark, 26 Nov): legs, bolts and handle sit in the 4.5 cm recess (flush front), the desk box sides fix to the frame rails and the recess adds depth. Screen(s) on a flat VESA mount INSIDE the desk box, packed away behind the folded desk when the bed goes down (no clamp arm). Sockets + reading lights on the housing (static), desk socket strip + LED in the desk box, one flex cable across the hinge line."
+    "Bed = frame + recessed plate (Mark, 26 Nov): legs, bolts and handle sit in the 4.5 cm recess (flush front), the desk box sides fix to the frame rails and the recess adds depth. Screen(s) on a flat VESA mount INSIDE the desk box, packed away behind the folded desk when the bed goes down (no clamp arm). Sockets + reading lights on the housing (static), desk socket strip + LED in the desk box, one flex cable across the hinge line.",
+    "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate lies on the slats; legs on the beams; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit)."
   ],
   "usedIn": [
     {
