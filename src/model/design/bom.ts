@@ -71,19 +71,38 @@ export function sheetLayouts(d: Design, stockId: string, kerf = 0.4): SheetLayou
     (a, b) => Math.max(b.l, b.w) - Math.max(a.l, a.w),
   ];
   let best: SheetLayout[] | null = null;
-  for (const order of orders) {
+  const tail = (p: SheetLayout[]) => p[p.length - 1]?.used ?? 0;
+  const consider = (list: Piece[]) => {
     for (const score of ['short', 'area'] as const) {
-      const plan = pack([...pieces].sort(order), stock.sheet, kerf, score);
-      const tail = (p: SheetLayout[]) => p[p.length - 1]?.used ?? 0;
-      if (!best || plan.length < best.length || (plan.length === best.length && tail(plan) < tail(best))) best = plan;
+      for (const split of ['area', 'long'] as const) {
+        const plan = pack(list, stock.sheet!, kerf, score, split);
+        if (!best || plan.length < best.length || (plan.length === best.length && tail(plan) < tail(best))) best = plan;
+      }
     }
+  };
+  for (const order of orders) consider([...pieces].sort(order));
+  // then shuffled orders (seeded, so the plan is the same every time) until the area says we can't do better
+  const area = pieces.reduce((a, p) => a + p.l * p.w, 0);
+  const floor = Math.ceil(area / (stock.sheet[0] * stock.sheet[1]));
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const base = [...pieces].sort(orders[0]);
+  for (let trial = 0; trial < 3000 && best!.length > floor; trial++) {
+    // mostly big-first, with some pieces swapped around
+    const list = [...base];
+    for (let k = 0; k < 1 + Math.floor(rnd() * 12); k++) {
+      const i = Math.floor(rnd() * list.length);
+      const j = Math.floor(rnd() * list.length);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    consider(list);
   }
   return best ?? [];
 }
 
 type Piece = { id: string; label: string; l: number; w: number };
 
-function pack(pieces: Piece[], [SL, SW]: [number, number], kerf: number, scoring: 'short' | 'area'): SheetLayout[] {
+function pack(pieces: Piece[], [SL, SW]: [number, number], kerf: number, scoring: 'short' | 'area', split: 'area' | 'long' = 'area'): SheetLayout[] {
   type Free = { x: number; y: number; w: number; h: number };
   const sheets: { free: Free[]; layout: SheetLayout }[] = [];
   const newSheet = () => {
@@ -115,7 +134,7 @@ function pack(pieces: Piece[], [SL, SW]: [number, number], kerf: number, scoring
     // guillotine cut: the bigger leftover keeps the full side
     const rw = f.w - w - kerf;
     const rh = f.h - h - kerf;
-    const fullRight = rw * f.h > f.w * rh;
+    const fullRight = split === 'area' ? rw * f.h > f.w * rh : f.w >= f.h;
     const right: Free = { x: f.x + w + kerf, y: f.y, w: rw, h: fullRight ? f.h : h };
     const below: Free = { x: f.x, y: f.y + h + kerf, w: fullRight ? w : f.w, h: rh };
     s.free.splice(i, 1, ...[right, below].filter((r) => r.w > 1 && r.h > 1));
@@ -152,7 +171,17 @@ export function shoppingList(d: Design): ShoppingLine[] {
     const sheets = sheetLayouts(d, s.id);
     if (!sheets.length) continue;
     const pieces = sheets.reduce((a, l) => a + l.pieces.length, 0);
-    out.push({ section: 'Wood', name: s.name, qty: `${sheets.length} sheet${sheets.length > 1 ? 's' : ''}`, spec: s.spec, note: `${pieces} pieces, cut list below (ask the shop to cut)` });
+    // a nearly empty last sheet: say how big a piece is enough (an offcut or a small panel instead of a whole sheet)
+    const last = sheets[sheets.length - 1];
+    const size = s.sheet![0] * s.sheet![1];
+    if (sheets.length > 1 && last.used / size < 0.25) {
+      const bw = Math.ceil(Math.max(...last.pieces.map((p) => p.x + p.w)));
+      const bh = Math.ceil(Math.max(...last.pieces.map((p) => p.y + p.h)));
+      const n = sheets.length - 1;
+      out.push({ section: 'Wood', name: s.name, qty: `${n} sheet${n > 1 ? 's' : ''} + 1 small piece`, spec: s.spec, note: `${pieces} pieces, cut list below (ask the shop to cut). The small piece: at least ${bw} × ${bh} cm (an offcut or a small panel; ${last.pieces.map((p) => p.label).join(', ')})` });
+    } else {
+      out.push({ section: 'Wood', name: s.name, qty: `${sheets.length} sheet${sheets.length > 1 ? 's' : ''}`, spec: s.spec, note: `${pieces} pieces, cut list below (ask the shop to cut)` });
+    }
   }
   for (const s of d.stock.filter((x) => x.kind === 'timber')) {
     const t = timberLengths(d, s.id);

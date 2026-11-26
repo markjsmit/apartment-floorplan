@@ -72,11 +72,11 @@
     },
     "hingeRail": {
       "default": 6,
-      "description": "height of the rails in both base boxes (the hinges screw onto the front box back rail)"
+      "description": "height of the base back rail (screwed to the wall)"
     },
     "hingeKnuckle": {
       "default": 0.9,
-      "description": "heavy hinge knuckle radius: the slot between the base boxes is 2x this, the back box is this much lower than the front box"
+      "description": "heavy hinge knuckle radius: the bed rest strip on the base top is 2x this thick (= knuckle Ø)"
     },
     "deskHeight": {
       "default": 75,
@@ -90,7 +90,7 @@
     },
     "boxDepth": {
       "default": 14,
-      "description": "desk box: how far it sticks out of the bed front; the front box of the base sticks out just as far"
+      "description": "desk box: how far it sticks out of the bed front; the base is just as much deeper than the Kallax"
     },
     "trayHeight": {
       "default": 15,
@@ -164,7 +164,7 @@
     },
     {
       "path": "params.hingeKnuckle",
-      "note": "guess: knuckle Ø 18 mm for a heavy 100 mm hinge. Measure the real hinge: the step between the two base boxes = knuckle radius"
+      "note": "guess: knuckle Ø 18 mm for a heavy 100 mm hinge (= 18 mm plywood strip). Measure the real hinge: the bed rest strip must be as thick as its knuckle"
     },
     {
       "path": "params.topOverKallax",
@@ -174,7 +174,7 @@
   "notes": [
     "Height is the tight one: the bed box swings about the hinge pins, so its foot end corner passes just under the top board (see the checks). The back box is lower by the knuckle radius, which buys a bit of room. Keep the bed box length exact (mattress 190 + 2 × 0.25 + 2 × 1.8).",
     "The bed must always be locked when up: 2 barrel bolts at 180 cm (Heli reaches them) into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
-    "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
+    "Base = one box (Mark, 26 Nov): one bottom, one top, sides and dividers in one piece each, as deep as bed + desk box (straight open bays). The bed stands on its top when up; a strip as thick as the hinge knuckle lies on the top in front of the hinges, the bed lies on it when down (not only on the hinges).",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
     "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). Bolts at 180 cm so Heli (1.62 m) can open the bed too.",
