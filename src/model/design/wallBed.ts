@@ -52,6 +52,7 @@ export const wallBed: DesignGenerator = (params) => {
   const midAt = num(params.midLegAt, 142);
   const midLegs = params.midLegs !== false;
   const fillers = params.fillers !== false;
+  const liftAccepted = params.liftAccepted === true; // Mark: only he opens the bed, the weight is OK
   const sheet: [number, number] = [num(params.sheetLength, 244), num(params.sheetWidth, 122)];
   const timberLength = num(params.timberLength, 300);
   const spacerT = num(params.spacerThickness, 4.5);
@@ -351,6 +352,10 @@ export const wallBed: DesignGenerator = (params) => {
   const bedKg = moving.reduce((a, p) => a + partWeight(partial, p), 0);
   const moment = moving.reduce((a, p) => a + partWeight(partial, p) * (p.position[1] - P[0]), 0);
   const liftKg = moment / BL;
+  // the desk swings on its own hinge: desk top + its legs, half of it at the front edge when it's level
+  const deskParts = parts.filter((p) => p.id === 'desk-top' || p.id.startsWith('desk-leg-'));
+  const deskKg = deskParts.reduce((a, p) => a + partWeight(partial, p), 0);
+  const deskEdgeKg = deskKg / 2;
   // swinging down, the desk box (+ folded desk legs) must pass in front of the front box: sweep its outline
   const env = { y0: boxBot - P[0], y1: boxTop + t - P[0], z0: D - P[1], z1: D + boxD + legFold - P[1] };
   let sweepHit = false;
@@ -379,7 +384,8 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the front box!' : 'Swinging down, the desk box passes in front of the front box' },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, back box top = shelf behind the pillow at ${r1(Bb)} cm` },
     { ok: lockY <= 220, text: `Locks at the top: bed = 2 barrel bolts at ${r1(lockY)} cm (top corners), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
-    { ok: liftKg <= 25, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg > 25 ? ' (heavy: gas struts, or lighter plywood / desk box)' : ''}` },
+    { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: only Mark opens the bed; he reaches the locks)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
+    { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; the turn buttons are at ${r1(boxTop + t)} cm` },
   ];
 
   const sheetParts = parts.filter((p) => p.stock === 'ply18' && p.bom !== false);

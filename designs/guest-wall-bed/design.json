@@ -115,6 +115,10 @@
     },
     "legMaterial": {
       "default": "wood-oak-light"
+    },
+    "liftAccepted": {
+      "default": true,
+      "description": "the ~28 kg lift at the foot end is OK (Mark opens the bed; Heli only the desk)"
     }
   },
   "assumptions": [
@@ -148,7 +152,8 @@
     "The bed must always be locked when up: 2 barrel bolts at the top corners into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
     "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
-    "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box."
+    "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
+    "Lifting weight accepted (Mark, 26 Nov): only Mark opens the bed (the locks at 215 cm need his height anyway), so no gas struts for now. Heli must be able to open the desk."
   ],
   "usedIn": [
     {
