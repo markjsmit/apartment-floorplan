@@ -3328,7 +3328,13 @@
             "wall": "storage.wall-1",
             "offset": 0
           },
-          "state": "folded"
+          "state": "folded",
+          "allowOverlap": [
+            "storage.kallax-east-low",
+            "storage.kallax-east-high",
+            "storage.top-front",
+            "storage.suitcase-2"
+          ]
         },
         {
           "id": "storage.stuff-bed-top",
@@ -3336,13 +3342,13 @@
           "params": {
             "width": 110,
             "depth": 38,
-            "height": 42.8,
+            "height": 41,
             "seed": "storage.stuff-bed-top"
           },
           "against": {
             "wall": "storage.wall-1",
             "offset": 4,
-            "elevation": 227.2
+            "elevation": 229
           }
         },
         {

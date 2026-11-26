@@ -16,6 +16,22 @@
       "default": 227.2,
       "description": "total height = 2 Kallax (224) + the 3.2 cm shelf on top"
     },
+    "topOnShelf": {
+      "default": true,
+      "description": "top board lies ON the Kallax top shelf and runs on over the Kallax (screwed into it); false = flush between wall and Kallax"
+    },
+    "topOverKallax": {
+      "default": 56.2,
+      "description": "how far the top board runs over the Kallax top shelf: from the bed to the lip at the end of that shelf (wall → lip ≈ 174)"
+    },
+    "kallaxShelf": {
+      "default": 3.2,
+      "description": "the shelf on top of the Kallax"
+    },
+    "kallaxTopBoard": {
+      "default": 4.25,
+      "description": "Kallax outer board thickness (for the screw length)"
+    },
     "board": {
       "default": 1.8,
       "description": "plywood thickness (18 mm)"
@@ -145,6 +161,10 @@
     {
       "path": "params.hingeKnuckle",
       "note": "guess: knuckle Ø 18 mm for a heavy 100 mm hinge. Measure the real hinge: the step between the two base boxes = knuckle radius"
+    },
+    {
+      "path": "params.topOverKallax",
+      "note": "from the house model: wall → lip at the end of the Kallax top shelf (storage.top-front-wall) = 174.2; measure it"
     }
   ],
   "notes": [
@@ -153,7 +173,8 @@
     "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
-    "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). The real limit is reach: the bed locks at ~215 cm, so in practice Mark opens the bed; Heli must be able to open the desk."
+    "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). The real limit is reach: the bed locks at ~215 cm, so in practice Mark opens the bed; Heli must be able to open the desk.",
+    "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block."
   ],
   "usedIn": [
     {

@@ -41,15 +41,16 @@ describe('guest wall bed design', () => {
     expect(design.checks.filter((c) => !c.ok && !/ lift /.test(c.text))).toEqual([]);
   });
 
-  it('fits the space when folded: 118 wide, 227.2 high, the desk box only in front of the 39 cm', () => {
+  it('fits the space when folded: 118 wide + the top board over the Kallax, top board on the 227.2 shelf', () => {
     const s = assetSize(parts, findState({ ...bundle.furniture['design/guest-wall-bed'], ...design }, 'folded'));
-    expect(s.w).toBeCloseTo(118, 1);
-    expect(s.max[1]).toBeCloseTo(227.2, 1);
+    expect(s.min[0]).toBeCloseTo(-59, 1);
+    expect(s.max[0]).toBeCloseTo(59 + 56.2, 1);
+    expect(s.max[1]).toBeCloseTo(227.2 + 1.8, 1);
     expect(s.min[2]).toBeGreaterThanOrEqual(-0.01);
     // bed parts (up) never higher than the top board's underside
     for (const p of design.parts.filter((x) => x.group === 'bed' || x.group === 'legs')) {
       const ps = assetSize([toPart(p)], undefined);
-      expect(ps.max[1], p.id).toBeLessThanOrEqual(227.2 - 1.8 + 0.01);
+      expect(ps.max[1], p.id).toBeLessThanOrEqual(227.2 + 0.01);
     }
   });
 
@@ -97,7 +98,7 @@ describe('guest wall bed design', () => {
   it('follows the size knobs (wider space → wider unit)', () => {
     const wide = computeDesign(file, { spaceWidth: 124 });
     const top = wide.parts.find((p) => p.id === 'top')!;
-    expect(top.cut![0]).toBeCloseTo(124, 1);
+    expect(top.cut![0]).toBeCloseTo(124 + 56.2, 1);
   });
 });
 

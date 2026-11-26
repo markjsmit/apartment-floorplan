@@ -68,7 +68,14 @@ export const wallBed: DesignGenerator = (params) => {
   const sideX = HI / 2 + t / 2;
   const gap = W / 2 - (HI / 2 + t); // side panel → wall / Kallax
   const sideD = fillers ? D - t : D;
-  const sideH = H - t;
+  // the top board lies ON the Kallax top shelf (side panels up to the shelf's top) and runs on over the Kallax to the
+  // lip at the end of that shelf: long screws through board + shelf into the Kallax tie the bed into the Kallax block
+  const topOnShelf = params.topOnShelf !== false;
+  const ext = topOnShelf ? num(params.topOverKallax, 56.2) : 0;
+  const shelfT = num(params.kallaxShelf, 3.2);
+  const kallaxTop = num(params.kallaxTopBoard, 4.25);
+  const sideH = topOnShelf ? H : H - t;
+  const topY = sideH; // top board underside
   // Base in two boxes: the back box (Kallax depth, the bed stands on it when up) and the front box under the desk box
   // (the bed lies on it when down). The hinge pins sit at the front box's back top edge; their fat knuckles fit in a
   // slot (2R) between the boxes, so the back box is R lower and the bed stands R lower when up.
@@ -100,6 +107,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'turn-button', weight: 0.03,  name: 'Turn button / cupboard turnbuckle', kind: 'hardware', spec: 'turn button 50–60 mm with one screw, brass or wood' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
     { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
+    { id: 'long-screw', weight: 0.012, name: 'Wood screw 5 × 80 mm (top board → Kallax)', kind: 'hardware', spec: `5 × 80 mm wood screws, countersunk (through ${t} board + ${shelfT} shelf, ~3 cm into the Kallax top)` },
     { id: 'mattress', weight: 8,  name: `Mattress ${mw} × ${ml} × ${mt} cm`, kind: 'owned' },
     { id: 'bedding', weight: 1.5,  name: 'Duvet + pillow', kind: 'owned' },
   ];
@@ -192,7 +200,7 @@ export const wallBed: DesignGenerator = (params) => {
       box(`spacer-${s}-${k}`, `Spacer ${s} ${k} (side panel → ${where})`, 'housing', 'pine-spacer', 3, [gap, sideH, spacerT], [side * (HI / 2 + t + gap / 2), sideH / 2, z], {
         notes: side < 0
           ? 'Screwed to the wall with plugs (3 screws). Notch it where the window frame / sill sticks out.'
-          : 'Screwed into the Kallax side (3 screws near the Kallax shelves, where the board is solid) and into the side panel.',
+          : 'Screwed into the Kallax end panel (5 × 50, 3 per Kallax) and into the side panel. Kallax boards are hollow inside: screw only within ~3 cm of their edges (front, back, top, bottom of each Kallax).',
       });
     }
     if (fillers) {
@@ -201,12 +209,28 @@ export const wallBed: DesignGenerator = (params) => {
       });
     }
   }
-  box('top', 'Top board (flush with the Kallax top shelf)', 'housing', 'ply18', 3, [W, t, D], [0, H - t / 2, D / 2], {
-    notes: `Wall to Kallax. Its underside is ${r1(sideH)} cm from the floor: the bed swings up to ${r1(yb + swing)} cm.`,
+  box('top', topOnShelf ? `Top board (${r1(W + ext)} long: wall → over the Kallax top shelf)` : 'Top board (flush with the Kallax top shelf)', 'housing', 'ply18', 3, [W + ext, t, D], [ext / 2, topY + t / 2, D / 2], {
+    notes: topOnShelf
+      ? `Lies on the side panels and, for ${r1(ext)} cm, on the Kallax top shelf (up to its lip). Underside ${r1(topY)} cm: the bed swings up to ${r1(yb + swing)} cm. 6 long screws into the Kallax tie it all together.`
+      : `Wall to Kallax. Its underside is ${r1(sideH)} cm from the floor: the bed swings up to ${r1(yb + swing)} cm.`,
   });
+  if (topOnShelf) {
+    // through the board + shelf into the Kallax: only where Kallax boards are solid (edges): above its end panel and along the front/back edges
+    const xs = [W / 2 + 2.1, W / 2 + ext / 2, W / 2 + ext - 4];
+    let n = 0;
+    for (const x of xs) {
+      for (const z of [3, D - 3]) {
+        n++;
+        knuckle(`kallax-screw-${n}`, 'Long screw, top board → Kallax', 'housing', 'long-screw', 3, 8, 0.45, [x, topY + t - 4, z], {
+          rotation: [0, 0, 0], tags: ['housing', 'hardware'], color: '#7d7f83',
+          notes: `Through the top board (${t}) + Kallax shelf (${shelfT}) into the Kallax top (${kallaxTop}). Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge (Kallax boards are hollow in the middle)'}.`,
+        });
+      }
+    }
+  }
   for (const side of [-1, 1]) {
-    box(`top-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, top board → wall', 'housing', 'angle-bracket', 3, [4, 4, 4], [side * 30, H - t - 2, 2], {
-      geometry: { type: 'box', size: [4, 4, 0.3] }, position: [side * 30, H - t - 2, 0.15], color: '#7d7f83', material: undefined,
+    box(`top-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, top board → wall', 'housing', 'angle-bracket', 3, [4, 4, 4], [side * 30, topY - 2, 2], {
+      geometry: { type: 'box', size: [4, 4, 0.3] }, position: [side * 30, topY - 2, 0.15], color: '#7d7f83', material: undefined,
     });
   }
   // bed lock: a barrel bolt at each top corner of the bed front, shooting sideways onto a keeper on the cover strip
@@ -373,6 +397,7 @@ export const wallBed: DesignGenerator = (params) => {
   }
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Bed swings up to ${r1(yb + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
+    { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, 6 long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
     { ok: gap >= 7, text: `Side zones ${r1(gap + t)} cm each (spacer ${r1(gap)} + panel ${t}): room for the ~7 cm the window and Kallax stick out` },
     { ok: bp >= 0.8, text: `${r1(bp)} cm play each side between the bed box and the side panels` },
     { ok: floorGap >= 5, text: `Bed down: the desk box (folded desk + legs) is ${r1(floorGap)} cm above the floor` },
@@ -412,7 +437,11 @@ export const wallBed: DesignGenerator = (params) => {
         `Stand the side panels on the floor against the base sides (${r1(HI)} cm apart inside) and screw the base to them.`,
         `Spacers (${r1(gap)} cm) between the side panels and the wall / Kallax; dry-fit in the niche, notch for the window frame.`,
         'Screw the left spacers to the wall (plugs), the right ones into the Kallax side near its shelves.',
-        `Top board on top (${r1(H)} cm, flush with the Kallax top) + 2 angle brackets to the back wall. Cover strips on the front.`,
+        topOnShelf
+          ? `Top board (${r1(W + ext)} long) on the side panels and the Kallax top shelf, against the shelf's lip. Screw it down into the side panels + spacers, 2 angle brackets to the back wall.`
+          : `Top board on top (${r1(H)} cm, flush with the Kallax top) + 2 angle brackets to the back wall.`,
+        ...(topOnShelf ? [`6 long screws (5 × 80) through top board + shelf into the Kallax: 2 above the Kallax end panel, the rest 3 cm from the front and back edge (Kallax boards are hollow in the middle). Now bed, Kallax and the Kallax top shelf are one block.`] : []),
+        'Cover strips on the front.',
       ],
     },
     {
