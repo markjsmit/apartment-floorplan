@@ -90,8 +90,11 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
     return [(g[0] + (pos[0] - centre.x) * k) * e, (g[1] + (pos[1] - centre.y) * k) * e, (g[2] + (pos[2] - centre.z) * k) * e];
   };
 
+  // a part alone comes with its companions (a hinge's leaves, the second leg of a pair), around the part itself
+  const aloneSet = alone ? [selected!, ...(selected!.with ?? []).flatMap((id) => design.parts.filter((p) => p.id === id))] : [];
+  const rel = (p: DesignPart): Vec3 => [p.position[0] - selected!.position[0], p.position[1] - selected!.position[1], p.position[2] - selected!.position[2]];
   const shown = alone
-    ? [selected!]
+    ? aloneSet
     : design.parts.filter((p) => !p.hidden && (ws.step === null || p.step <= ws.step));
   const highlighted = (p: DesignPart) => (selected ? p.id === selected.id : ws.step !== null && p.step === ws.step);
   const ghosted = (p: DesignPart) => !alone && !!selected && p.id !== selected.id;
@@ -115,7 +118,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
       )}
       <group ref={groupRef}>
         {shown.map((p) => {
-          const pose = alone ? { position: [0, 0, 0] as Vec3, rotationDeg: p.rotation, visible: true } : partTransform(p, state.parts[p.id]);
+          const pose = alone ? { position: rel(p), rotationDeg: p.rotation, visible: true } : partTransform(p, state.parts[p.id]);
           const off = alone ? [0, 0, 0] : explodeOf(p, pose.position);
           const base = getMaterial(bundle, p.material, p.color, p.glass);
           const material = highlighted(p) && !alone ? glow(base) : ghosted(p) ? ghost(base) : base;
@@ -132,7 +135,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
           );
         })}
       </group>
-      {alone && selected && <Dimensions part={selected} />}
+      {alone && selected && <Dimensions parts={aloneSet.map((p) => ({ part: p, at: rel(p) }))} />}
       <Fit target={groupRef} fitKey={fitKey} clean={clean} alone={alone} />
     </>
   );
@@ -180,19 +183,25 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick }: {
   );
 }
 
-/** Size lines along the part's three axes (cm). */
-function Dimensions({ part }: { part: DesignPart }) {
+/** Size lines along the three axes (cm) around a part (and its companions). */
+function Dimensions({ parts }: { parts: { part: DesignPart; at: Vec3 }[] }) {
   const box = useMemo(() => {
-    const g = partGeometry(part.geometry!).clone();
-    g.applyQuaternion(new Quaternion().setFromEuler(new Euler(part.rotation[0] * DEG, part.rotation[1] * DEG, part.rotation[2] * DEG)));
-    g.computeBoundingBox();
-    return g.boundingBox!.clone();
-  }, [part]);
+    const b = new Box3();
+    for (const { part, at } of parts) {
+      if (!part.geometry || part.geometry.type === 'model') continue;
+      const g = partGeometry(part.geometry).clone();
+      g.applyQuaternion(new Quaternion().setFromEuler(new Euler(part.rotation[0] * DEG, part.rotation[1] * DEG, part.rotation[2] * DEG)));
+      g.translate(...at);
+      g.computeBoundingBox();
+      b.union(g.boundingBox!);
+    }
+    return b;
+  }, [parts.map((p) => p.part.id).join()]);
   const { min, max } = box;
   const size = box.getSize(new Vector3());
   const big = Math.max(size.x, size.y, size.z);
-  const pad = Math.max(3, big * 0.06);
-  const font = Math.max(2.2, big * 0.045);
+  const pad = Math.max(0.8, big * 0.07);
+  const font = Math.max(0.9, big * 0.05);
   const dims: { from: Vec3; to: Vec3; label: string; at: Vec3 }[] = [
     { from: [min.x, min.y - pad, max.z + pad], to: [max.x, min.y - pad, max.z + pad], label: `${r1(size.x)}`, at: [(min.x + max.x) / 2, min.y - pad - font, max.z + pad] },
     { from: [min.x - pad, min.y, max.z + pad], to: [min.x - pad, max.y, max.z + pad], label: `${r1(size.y)}`, at: [min.x - pad - font * 1.6, (min.y + max.y) / 2, max.z + pad] },

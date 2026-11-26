@@ -1,5 +1,6 @@
 import type { PartOverride, Vec3 } from '../schema';
 import type { Design, DesignCheck, DesignGenerator, DesignPart, Stock } from './types';
+import { partWeight } from './bom';
 
 const num = (v: unknown, d: number) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -78,18 +79,18 @@ export const wallBed: DesignGenerator = (params) => {
   const legFold = 3; // folded desk legs stick out this much
 
   const stock: Stock[] = [
-    { id: 'ply18', name: `${t * 10} mm birch plywood`, kind: 'sheet', sheet, thickness: t, spec: `birch plywood ${t * 10} mm, ${sheet[0]} × ${sheet[1]} cm sheets (good face one side at least)` },
-    { id: 'pine-spacer', name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
-    { id: 'hinge-heavy', name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'hardware', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
-    { id: 'piano-hinge', name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
-    { id: 'leg-bracket', name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'self-locking folding table leg bracket for 45 × 45 mm legs, one per leg' },
-    { id: 'bed-leg', name: `Wooden leg ${B} cm, 4.5 × 4.5 cm`, kind: 'hardware', spec: `square solid wood furniture leg 45 × 45 mm, ${B * 10} mm long (or cut from a 45 × 45 batten)` },
-    { id: 'desk-legs', name: `Folding table legs ${Math.round(legH)} cm (pair, locking brackets)`, kind: 'hardware', spec: `pair of folding table legs with self-locking brackets, ~${Math.round(legH)} cm incl. bracket (cut if longer), white` },
-    { id: 'turn-button', name: 'Turn button / cupboard turnbuckle', kind: 'hardware', spec: 'turn button 50–60 mm with one screw, brass or wood' },
-    { id: 'strap', name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
-    { id: 'angle-bracket', name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
-    { id: 'mattress', name: `Mattress ${mw} × ${ml} × ${mt} cm`, kind: 'owned' },
-    { id: 'bedding', name: 'Duvet + pillow', kind: 'owned' },
+    { id: 'ply18', density: 0.68,  name: `${t * 10} mm birch plywood`, kind: 'sheet', sheet, thickness: t, spec: `birch plywood ${t * 10} mm, ${sheet[0]} × ${sheet[1]} cm sheets (good face one side at least)` },
+    { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
+    { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'hardware', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
+    { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
+    { id: 'leg-bracket', weight: 0.25,  name: 'Folding leg bracket, self-locking (bed leg)', kind: 'hardware', spec: 'self-locking folding table leg bracket for 45 × 45 mm legs, one per leg' },
+    { id: 'bed-leg', weight: 0.4,  name: `Wooden leg ${B} cm, 4.5 × 4.5 cm`, kind: 'hardware', spec: `square solid wood furniture leg 45 × 45 mm, ${B * 10} mm long (or cut from a 45 × 45 batten)` },
+    { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${Math.round(legH)} cm (pair, locking brackets)`, kind: 'hardware', spec: `pair of folding table legs with self-locking brackets, ~${Math.round(legH)} cm incl. bracket (cut if longer), white` },
+    { id: 'turn-button', weight: 0.03,  name: 'Turn button / cupboard turnbuckle', kind: 'hardware', spec: 'turn button 50–60 mm with one screw, brass or wood' },
+    { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
+    { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
+    { id: 'mattress', weight: 8,  name: `Mattress ${mw} × ${ml} × ${mt} cm`, kind: 'owned' },
+    { id: 'bedding', weight: 1.5,  name: 'Duvet + pillow', kind: 'owned' },
   ];
 
   const parts: DesignPart[] = [];
@@ -202,6 +203,7 @@ export const wallBed: DesignGenerator = (params) => {
   for (const [i, x] of [-BW / 2 + 12, 0, BW / 2 - 12].entries()) {
     knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, 0.7, [x, B, D + 0.7], {
       notes: 'Knuckle exactly on the base top front edge. 6 screws 4 × 16 mm per leaf (pre-drill).',
+      with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, base leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, B - 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false });
     onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, B + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
@@ -267,6 +269,7 @@ export const wallBed: DesignGenerator = (params) => {
     const home = rotX(foldedUnder, Q, -90);
     const leg = box(`desk-leg-${s}`, `Desk leg ${s}`, 'desk', 'desk-legs', 6, [3, legH, 3], home.position, {
       rotation: home.rotation, color: '#ecebe7', material: undefined, bom: side < 0, notes: 'Folds flat under the desk; the bracket locks it straight.',
+      with: side < 0 ? ['desk-leg-right', 'desk-leg-bracket-left', 'desk-leg-bracket-right'] : undefined,
     });
     deskState[leg.id] = legOut(x, 4);
     bedState[leg.id] = rotX(home, P, 90);
@@ -296,6 +299,12 @@ export const wallBed: DesignGenerator = (params) => {
   const floorGap = B - boxD - legFold;
   const midLegBottom = midAt + 2.25;
   const beddingGap = surf - 12;
+  // what you lift: everything that swings with the bed, its weight times its distance from the hinge line
+  const partial = { parts, stock } as unknown as Design;
+  const moving = parts.filter((p) => bedState[p.id] && p.group !== 'housing');
+  const bedKg = moving.reduce((a, p) => a + partWeight(partial, p), 0);
+  const moment = moving.reduce((a, p) => a + partWeight(partial, p) * (p.position[1] - B), 0);
+  const liftKg = moment / BL;
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Bed swings up to ${r1(B + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: gap >= 7, text: `Side zones ${r1(gap + t)} cm each (spacer ${r1(gap)} + panel ${t}): room for the ~7 cm the window and Kallax stick out` },
@@ -306,6 +315,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: boxD - t - dt >= 9, text: `Tray inside: ${r1(boxD - t)} cm deep, ${r1(tray)} cm high, ${r1(BW - 2 * t)} cm wide: laptop on its side + keyboard + mouse` },
     { ok: legH < dw, text: `Desk legs (${r1(legH)} cm) fold flat side by side under the ${r1(dw)} cm desk` },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, base top = shelf behind the pillow at ${B} cm` },
+    { ok: liftKg <= 25, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding): lifting the foot end takes ~${Math.round(liftKg)} kg at first, less as it rises${liftKg > 25 ? ' (heavy: think about a gas strut or lighter desk box)' : ''}` },
   ];
 
   const sheetParts = parts.filter((p) => p.stock === 'ply18' && p.bom !== false);

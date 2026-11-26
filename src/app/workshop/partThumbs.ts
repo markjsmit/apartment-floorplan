@@ -1,5 +1,5 @@
 import {
-  AmbientLight, Box3, DefaultLoadingManager, DirectionalLight, Euler, HemisphereLight, Mesh, PerspectiveCamera, Scene, SRGBColorSpace,
+  AmbientLight, Box3, DefaultLoadingManager, DirectionalLight, Euler, Group, HemisphereLight, Mesh, PerspectiveCamera, Scene, SRGBColorSpace,
   Vector3, WebGLRenderer,
 } from 'three';
 import type { Bundle } from '../../model/bundle';
@@ -33,14 +33,14 @@ export function subscribeThumbs(cb: () => void): () => void {
 }
 export const thumbsVersion = () => version;
 
-function keyOf(p: Part): string {
-  return JSON.stringify([p.geometry, p.material, p.color, p.rotation]);
+function keyOf(p: Part, extra: Part[]): string {
+  return JSON.stringify([p.geometry, p.material, p.color, p.rotation, extra.map((x) => [x.id, x.geometry, x.position, x.rotation])]);
 }
 
 /** A PNG data URL of the part alone: longest side lying left-right, seen from the front-right, a bit from above. */
-export function partThumb(bundle: Bundle | null, part: Part): string | null {
+export function partThumb(bundle: Bundle | null, part: Part, companions: Part[] = []): string | null {
   if (!part.geometry || part.geometry.type === 'model') return null;
-  const key = keyOf(part);
+  const key = keyOf(part, companions);
   const hit = cache.get(key);
   if (hit) return hit;
   try {
@@ -55,8 +55,15 @@ export function partThumb(bundle: Bundle | null, part: Part): string | null {
     const sun = new DirectionalLight('#ffffff', 2.2);
     sun.position.set(2, 3, 2.5);
     scene.add(sun);
-    const mesh = new Mesh(partGeometry(part.geometry), getMaterial(bundle, part.material, part.color, part.glass));
-    mesh.rotation.copy(new Euler(part.rotation[0] * DEG, part.rotation[1] * DEG, part.rotation[2] * DEG));
+    // the part (+ companions, placed around it as in the design) in one group
+    const mesh = new Group();
+    for (const p of [part, ...companions]) {
+      if (!p.geometry || p.geometry.type === 'model') continue;
+      const m = new Mesh(partGeometry(p.geometry), getMaterial(bundle, p.material, p.color, p.glass));
+      m.rotation.copy(new Euler(p.rotation[0] * DEG, p.rotation[1] * DEG, p.rotation[2] * DEG));
+      m.position.set(p.position[0] - part.position[0], p.position[1] - part.position[1], p.position[2] - part.position[2]);
+      mesh.add(m);
+    }
     // lay it down: the longest side left-right, the shortest front-back... except thin boards stay upright facing us
     const size = new Box3().setFromObject(mesh).getSize(new Vector3());
     if (size.y > size.x && size.y >= size.z) mesh.rotateOnWorldAxis(new Vector3(0, 0, 1), Math.PI / 2);

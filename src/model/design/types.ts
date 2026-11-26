@@ -37,6 +37,10 @@ export type Stock = {
   thickness?: number;
   /** how to ask for it in a shop */
   spec?: string;
+  /** g/cm³ (sheet / timber), for the weight */
+  density?: number;
+  /** kg per piece (hardware / owned) */
+  weight?: number;
 };
 
 /**
@@ -54,6 +58,8 @@ export type DesignPart = Part & {
   /** build step (1-based) it's added in */
   step: number;
   bom?: boolean;
+  /** parts drawn with it when it's shown alone (a hinge's leaves, the second leg of a pair) */
+  with?: string[];
 };
 
 export type DesignStep = { title: string; text: string[] };

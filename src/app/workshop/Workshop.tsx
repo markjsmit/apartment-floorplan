@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { computeDesign } from '../../model/design/registry';
-import { cutList, sheetLayouts, shoppingList, timberLengths, type SheetLayout } from '../../model/design/bom';
+import { cutList, designWeight, partWeight, sheetLayouts, shoppingList, timberLengths, type SheetLayout } from '../../model/design/bom';
 import type { Design, DesignFile, DesignPart } from '../../model/design/types';
 import { useStore } from '../store';
 import { DesignCanvas } from './DesignCanvas';
@@ -165,15 +165,15 @@ function ViewControls({ design }: { design: Design }) {
   );
 }
 
-function usePartThumb(part: DesignPart): string | null {
+function usePartThumb(part: DesignPart, design: Design): string | null {
   const bundle = useStore((s) => s.bundle);
   const v = useSyncExternalStore(subscribeThumbs, thumbsVersion);
-  return useMemo(() => partThumb(bundle, part), [bundle, part, v]);
+  return useMemo(() => partThumb(bundle, part, (part.with ?? []).flatMap((id) => design.parts.filter((p) => p.id === id))), [bundle, part, design, v]);
 }
 
 function PartCard({ part, design }: { part: DesignPart; design: Design }) {
   const ws = useWorkshop();
-  const src = usePartThumb(part);
+  const src = usePartThumb(part, design);
   const stock = design.stock.find((s) => s.id === part.stock);
   const on = ws.partId === part.id;
   const ref = useRef<HTMLButtonElement>(null);
@@ -192,7 +192,7 @@ function PartCard({ part, design }: { part: DesignPart; design: Design }) {
       {src ? <img src={src} alt="" /> : <span className="part-card-noimg" />}
       <span className="part-card-text">
         <strong>{part.name}</strong>
-        <span>{part.cut ? `${dims(part.cut)} cm` : ''}{part.cut ? ' · ' : ''}{stock?.name}</span>
+        <span>{part.cut ? `${dims(part.cut)} cm` : ''}{part.cut ? ' · ' : ''}{stock?.name}{partWeight(design, part) >= 0.1 ? ` · ${r1(partWeight(design, part))} kg` : ''}</span>
         {on && part.notes && <em>{part.notes}</em>}
         {on && <em>Build step {part.step}: {design.steps[part.step - 1]?.title}</em>}
       </span>
@@ -353,6 +353,7 @@ function ChecksTab({ design, file }: { design: Design; file: DesignFile }) {
         <h3>Checks</h3>
         <ul className="check-list">
           {design.checks.map((c, i) => <li key={i}>{c.ok ? '✅' : '⚠️'} {c.text}</li>)}
+          <li>⚖️ All together ~{Math.round(designWeight(design))} kg</li>
         </ul>
       </section>
       {file.notes.length > 0 && (

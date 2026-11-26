@@ -23,7 +23,7 @@ export function computeDesign(file: DesignFile, overrides: Record<string, unknow
 
 /** A design part as a plain furniture part (drops the build info). */
 export function toPart(p: DesignPart): Part {
-  const { name: _n, group: _g, stock: _s, cut: _c, notes: _no, step: _st, bom: _b, ...part } = p;
+  const { name: _n, group: _g, stock: _s, cut: _c, notes: _no, step: _st, bom: _b, with: _w, ...part } = p;
   return part;
 }
 

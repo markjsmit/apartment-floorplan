@@ -2,6 +2,18 @@ import type { Design, DesignPart, Stock } from './types';
 
 // Cut list, sheet / timber estimate and the shopping list of a design. All cm.
 
+/** kg: sheet / timber from its cut size and density, hardware / owned from the stock's weight per piece. */
+export function partWeight(d: Design, p: DesignPart): number {
+  const stock = d.stock.find((s) => s.id === p.stock);
+  if (!stock || p.bom === false) return 0;
+  if (p.cut && stock.density) return (p.cut[0] * p.cut[1] * p.cut[2] * stock.density) / 1000;
+  return stock.weight ?? 0;
+}
+
+export function designWeight(d: Design): number {
+  return d.parts.reduce((a, p) => a + partWeight(d, p), 0);
+}
+
 export type CutLine = { stock: Stock; cut: [number, number, number]; qty: number; names: string[]; ids: string[] };
 export type HardwareLine = { stock: Stock; qty: number; ids: string[] };
 
