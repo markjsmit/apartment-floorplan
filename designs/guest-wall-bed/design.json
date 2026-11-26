@@ -130,7 +130,7 @@
     },
     "boxDepth": {
       "default": 14,
-      "description": "desk box: how far it sticks out of the bed front; the base is just as much deeper than the Kallax"
+      "description": "desk box: how far it sticks out past the bed frame (Mark 26 Nov: keep it sticking out, the screen packs away inside); the base is just as much deeper than the Kallax"
     },
     "trayHeight": {
       "default": 15,
