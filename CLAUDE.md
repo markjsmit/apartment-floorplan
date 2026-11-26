@@ -34,6 +34,7 @@ npm run -s ui -- select <id>        # "just in case — I selected the one I mea
 npm run -s ui -- look-at <id>       # select + turn his camera towards it
 npm run -s ui -- goto <room> [version]
 npm run -s ui -- toast "short message"
+npm run -s ui -- workshop [design] [part]   # open the 🪚 Workshop (on that part)
 npm run -s ui -- clear
 ```
 Ids: items/openings by id, walls `<room>.wall-<n>` (or their stored id), `<room>.floor`, `<room>.ceiling`.

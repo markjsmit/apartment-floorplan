@@ -9,6 +9,7 @@ export type Command =
   | { type: 'goto'; room: string; version?: string }
   | { type: 'look-at'; id: string }
   | { type: 'toast'; text: string }
+  | { type: 'workshop'; id?: string; part?: string }
   | { type: 'reload' };
 
 export const DEV_LINK = import.meta.env.DEV;

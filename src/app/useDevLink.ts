@@ -6,6 +6,7 @@ import { facing } from '../model/geometry';
 import { labelOf } from './labels';
 import { currentMeasurement, useMeasure } from './measureStore';
 import { claimActiveTab, createReporter, isActiveTab } from './uiState';
+import { useWorkshop } from './workshop/workshopStore';
 
 type StoreState = ReturnType<typeof useStore.getState>;
 
@@ -92,6 +93,10 @@ export function useDevLink() {
       if (c.type === 'goto') void goto(c.room, c.version);
       if (c.type === 'look-at') s.lookAt(c.id);
       if (c.type === 'toast') s.toast(c.text);
+      if (c.type === 'workshop') {
+        useWorkshop.getState().show(c.id ?? null);
+        if (c.part) useWorkshop.getState().set({ partId: c.part, tab: 'parts' });
+      }
       if (c.type === 'reload') void reload();
     };
     return subscribe(() => void reload(), onCommand);
