@@ -379,7 +379,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the front box!' : 'Swinging down, the desk box passes in front of the front box' },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, back box top = shelf behind the pillow at ${r1(Bb)} cm` },
     { ok: lockY <= 220, text: `Locks at the top: bed = 2 barrel bolts at ${r1(lockY)} cm (top corners), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
-    { ok: liftKg <= 25, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding): lifting the foot end takes ~${Math.round(liftKg)} kg at first, less as it rises${liftKg > 25 ? ' (heavy: think about a gas strut or lighter desk box)' : ''}` },
+    { ok: liftKg <= 25, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg > 25 ? ' (heavy: gas struts, or lighter plywood / desk box)' : ''}` },
   ];
 
   const sheetParts = parts.filter((p) => p.stock === 'ply18' && p.bom !== false);
