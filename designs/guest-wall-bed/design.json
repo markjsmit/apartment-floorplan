@@ -135,6 +135,10 @@
     "liftAccepted": {
       "default": true,
       "description": "the ~28 kg lift at the foot end is OK (strength is no issue; reach to the top locks is)"
+    },
+    "lockHeight": {
+      "default": 180,
+      "description": "height of the 2 bed barrel bolts (Mark 26 Nov: 180 so Heli, 1.62 m, can open the bed too; easy to move while building)"
     }
   },
   "assumptions": [
@@ -169,11 +173,11 @@
   ],
   "notes": [
     "Height is the tight one: the bed box swings about the hinge pins, so its foot end corner passes just under the top board (see the checks). The back box is lower by the knuckle radius, which buys a bit of room. Keep the bed box length exact (mattress 190 + 2 × 0.25 + 2 × 1.8).",
-    "The bed must always be locked when up: 2 barrel bolts at the top corners into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
+    "The bed must always be locked when up: 2 barrel bolts at 180 cm (Heli reaches them) into keepers on the cover strips. The folded desk: 2 turn buttons on the desk box top. With the desk down its weight is in front of the hinge line.",
     "Base in two boxes (Mark, 26 Nov): back box = Kallax depth, the bed stands on it when up; front box under the desk box, sticking out just as far; the bed lies on the front box when down (strength), not only on the hinges.",
     "Everything 18 mm birch plywood except the spacers (pine). Edges stay visible: sand and round them, no edge banding.",
     "Middle legs hang just above the desk box when the bed is up; moving them towards the head makes them hit the box.",
-    "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). The real limit is reach: the bed locks at ~215 cm, so in practice Mark opens the bed; Heli must be able to open the desk.",
+    "Lifting weight accepted (Mark, 26 Nov): ~28 kg is no problem (Heli deadlifts 60 kg in sets of 10). Bolts at 180 cm so Heli (1.62 m) can open the bed too.",
     "Tied to the Kallax (Mark, 26 Nov): at the sides (spacers screwed into the Kallax end panel) and on top: the top board runs ~174 from the wall over the Kallax top shelf to its lip, long screws through board + shelf into the Kallax. The Kallax top shelves bridge to the middle Kallax pair, so the bed becomes part of that whole block."
   ],
   "usedIn": [

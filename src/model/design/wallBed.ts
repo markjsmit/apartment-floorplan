@@ -234,13 +234,13 @@ export const wallBed: DesignGenerator = (params) => {
     });
   }
   // bed lock: a barrel bolt at each top corner of the bed front, shooting sideways onto a keeper on the cover strip
-  const lockY = yb + BL - 8;
+  const lockY = Math.min(num(params.lockHeight, 180), yb + BL - 8);
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
     const bodyX = side * (BW / 2 - 5);
     const bolt = box(`bed-lock-${s}`, `Bed lock ${s} (barrel bolt at the top)`, 'bed', 'barrel-bolt', 8, [8, 2.4, 1], [bodyX, lockY, D + 0.5], {
       color: '#b08d57', material: undefined, with: [`bed-lock-${s}-pin`, `bed-lock-${s}-keeper`],
-      notes: `Slid into the keeper on the cover strip whenever the bed is up (${r1(lockY)} cm high): the bed can never fall forward by itself.`,
+      notes: `Slid into the keeper on the cover strip whenever the bed is up (${r1(lockY)} cm high, Heli reaches it): the bed can never fall forward by itself. Keeper with 4 × 30 mm screws (the screws are the weak spot, not the bolt).`,
     });
     onBed(bolt);
     // the bolt itself: shot across the 1 cm gap when locked, pulled back when the bed is down
@@ -395,6 +395,9 @@ export const wallBed: DesignGenerator = (params) => {
       }
     }
   }
+  // the bolts sit on the plate front at the sides, like the hanging legs: keep them out of the legs' height range
+  const lockSpans: [number, number][] = [[boxBot, boxTop + t], ...legAt.flatMap((a) => [[yb + a + 2.25 - (B - 0.6), yb + a + 3] as [number, number]])];
+  const lockClear = lockSpans.every(([lo, hi]) => lockY + 1.2 < lo || lockY - 1.2 > hi);
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Bed swings up to ${r1(yb + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, 6 long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
@@ -408,7 +411,8 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: fd >= 8, text: `Bed down: the head end lies on the front box over ${r1(fd)} cm (not only on the hinges); the back box is ${r1(R)} cm lower for the ${r1(2 * R)} cm knuckles` },
     { ok: !sweepHit, text: sweepHit ? 'Swinging down, the desk box hits the front box!' : 'Swinging down, the desk box passes in front of the front box' },
     { ok: true, text: `Bed down: mattress top at ${r1(B + t + mt)} cm, back box top = shelf behind the pillow at ${r1(Bb)} cm` },
-    { ok: lockY <= 220, text: `Locks at the top: bed = 2 barrel bolts at ${r1(lockY)} cm (top corners), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
+    { ok: lockY <= 195, text: `Locks: bed = 2 barrel bolts at ${r1(lockY)} cm (Heli, 1.62 m, reaches ~205), desk = 2 turn buttons on the desk box top at ${r1(boxTop + t)} cm` },
+    { ok: lockClear, text: lockClear ? `The bed bolts (${r1(lockY)} cm) sit between the hanging legs and above the desk box` : `The bed bolts (${r1(lockY)} cm) hit a hanging leg or the desk box: move them` },
     { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: weight is no problem for Mark or Heli; the bed locks at the top are the reach limit)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
     { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; the turn buttons are at ${r1(boxTop + t)} cm` },
   ];
@@ -479,7 +483,7 @@ export const wallBed: DesignGenerator = (params) => {
         `Two people. Bed upright on the back box, plate flush with its front. 3 heavy hinges: knuckle in the slot (top flush with the front box top), fixed leaf on the front box back rail, bed leaf on the plate.`,
         "Mortise the bed leaves 3 mm into the front box top's back edge so the plate lies flat when down.",
         `Swing it down and up slowly: check the top (${r1(topGap)} cm spare) and the sides (${r1(bp)} cm).`,
-        `Barrel bolts at the top corners (${r1(lockY)} cm), keepers on the cover strips: always shot when the bed is up.`,
+        `Barrel bolts on the bed front at ${r1(lockY)} cm (easy to move later: only 4 screw holes), keepers on the cover strips with 4 × 30 screws: always shot when the bed is up.`,
       ],
     },
     { title: 'Mattress + bedding', text: ['Mattress in, duvet + pillow on, 2 straps around the box. Spare bedding in the base bays.'] },
@@ -516,6 +520,7 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
       { name: 'Wood screws 4 × 50 mm', qty: '8', note: 'front box → spacer blocks → back box' },
+      { name: 'Wood screws 4 × 30 mm', qty: '8', note: 'bed bolt keepers (stronger than 16 mm)' },
       { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the two boxes' },
     ],
   };
