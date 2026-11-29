@@ -137,7 +137,6 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
               rotationDeg={pose.rotationDeg}
               visible={pose.visible}
               material={material}
-              thick={now && !!p.tags?.includes('screw') ? 3 : 1}
               onPick={() => !alone && ws.set({ partId: ws.partId === p.id ? null : p.id })}
             />
           );

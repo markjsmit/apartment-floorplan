@@ -208,19 +208,35 @@ export const wallBed: DesignGenerator = (params) => {
   /** a part fixed to the bed: home = bed up, `bed` state = swung down about the hinge line */
   /** a screw where it goes: an orange pin from its head (pos) along the axis into the wood (sign = direction) */
   const SCREW = '#ff7a1a';
-  const screw = (id: string, stockId: string, step: number, head: Vec3, axis: 'x' | 'y' | 'z', dir: 1 | -1, len: number, group = 'housing') => {
+  // a screw as it really is: shank Ø + length from its stock ("5 × 70 mm"), plus its head (Ø ≈ 2 × the shank) on the surface
+  const screw = (id: string, stockId: string, step: number, head: Vec3, axis: 'x' | 'y' | 'z', dir: 1 | -1, len: number, group = 'housing', notes?: string) => {
+    const st = stock.find((x) => x.id === stockId)!;
+    const m = /(\d+(?:\.\d+)?)\s*×\s*(\d+)/.exec(st.name);
+    const dia = m ? Number(m[1]) / 10 : 0.5;
+    const L = m ? Number(m[2]) / 10 : len;
+    const i = axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
     const c: Vec3 = [...head] as Vec3;
-    c[axis === 'x' ? 0 : axis === 'y' ? 1 : 2] += (dir * len) / 2;
+    c[i] += (dir * L) / 2;
+    const rotation: Vec3 = axis === 'x' ? [0, 0, 90] : axis === 'z' ? [90, 0, 0] : [0, 0, 0];
     const p: DesignPart = {
-      id, name: stock.find((x) => x.id === stockId)!.name, group, stock: stockId, step, tags: [group, 'hardware', 'screw'], section: group,
-      geometry: { type: 'cylinder', radius: 0.25, height: len, segments: 8 }, position: c,
-      rotation: axis === 'x' ? [0, 0, 90] : axis === 'z' ? [90, 0, 0] : [0, 0, 0], color: SCREW, castShadow: false, glass: false,
+      id, name: st.name, group, stock: stockId, step, tags: [group, 'hardware', 'screw'], section: group, notes,
+      geometry: { type: 'cylinder', radius: dia / 2, height: L, segments: 8 }, position: c,
+      rotation, color: SCREW, castShadow: false, glass: false,
     };
-    parts.push(p);
+    const hc: Vec3 = [...head] as Vec3;
+    hc[i] += dir * 0.045; // countersunk: flush with the surface (a hair proud, so you see it)
+    const h: DesignPart = {
+      id: `${id}-head`, name: `${st.name} (head)`, group, stock: stockId, step, tags: [group, 'hardware', 'screw'], section: group, bom: false,
+      geometry: { type: 'cylinder', radius: dia, height: 0.1, segments: 12 }, position: hc,
+      rotation, color: SCREW, castShadow: false, glass: false,
+    };
+    parts.push(p, h);
     return p;
   };
   const onBed = (p: DesignPart) => {
     bedState[p.id] = rotX({ position: p.position, rotation: p.rotation }, P, 90);
+    const h = p.tags?.includes('screw') ? parts.find((x) => x.id === `${p.id}-head`) : undefined;
+    if (h) bedState[h.id] = rotX({ position: h.position, rotation: h.rotation }, P, 90);
     return p;
   };
 
@@ -452,20 +468,15 @@ export const wallBed: DesignGenerator = (params) => {
     const xs = Array.from({ length: nxTop }, (_, i) => W / 2 + 2.1 + ((ext - 6.1) * i) / (nxTop - 1));
     let n = 0;
     // above the Kallax end panel: 3 extra-long ones go through board + desk top + Kallax top deep into the end panel's edge
-    const deep = t + shelfT + kallaxTop + 4.5;
     for (const [k, z] of [3, D / 2, D - 3].entries()) {
-      knuckle(`kallax-bolt-${k + 1}`, 'Extra-long screw, top board → Kallax end panel', 'housing', 'long-screw-140', 3, deep, 0.5, [W / 2 + 2.1, topY + t - deep / 2, z], {
-        rotation: [0, 0, 0], tags: ['housing', 'hardware', 'screw'], color: '#ff7a1a',
-        notes: `Through the top board, the desk top and the Kallax top, then ~4.5 cm down into the solid edge of the Kallax end panel (it's ${kallaxTop} cm thick). Pre-drill 4 mm all the way.`,
-      });
+      screw(`kallax-bolt-${k + 1}`, 'long-screw-140', 1, [W / 2 + 2.1, topY + t, z], 'y', -1, 14, 'housing',
+        `Through the top board, the desk top and the Kallax top, then down into the solid edge of the Kallax end panel (it's ${kallaxTop} cm thick). Pre-drill 4 mm all the way.`);
     }
     for (const x of xs.slice(1)) {
       for (const z of [3, D - 3]) {
         n++;
-        knuckle(`kallax-screw-${n}`, 'Long screw, top board → Kallax', 'housing', 'long-screw', 3, 8, 0.45, [x, topY + t - 4, z], {
-          rotation: [0, 0, 0], tags: ['housing', 'hardware', 'screw'], color: '#ff7a1a',
-          notes: `Through the top board (${t}) + the honeycomb desk top on the Kallax (${shelfT}) into the Kallax top (${kallaxTop}), both at their solid edge strips. Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge: only the edge strips of a Kallax board are solid (honeycomb inside)'}.`,
-        });
+        screw(`kallax-screw-${n}`, 'long-screw', 1, [x, topY + t, z], 'y', -1, 8, 'housing',
+          `Through the top board (${t}) + the honeycomb desk top on the Kallax (${shelfT}) into the Kallax top (${kallaxTop}), both at their solid edge strips. Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge: only the edge strips of a Kallax board are solid (honeycomb inside)'}.`);
       }
     }
   }
@@ -907,7 +918,8 @@ export const wallBed: DesignGenerator = (params) => {
 
 
   const stepOf = (p: DesignPart): number => {
-    const id = p.id;
+    // a screw head goes in with its screw
+    const id = p.tags?.includes('screw') ? p.id.replace(/-head$/, '') : p.id;
     if (frameFirst) {
       const rule = frameRules.find(([re]) => re.test(id));
       return rule ? rule[1] : p.step;
