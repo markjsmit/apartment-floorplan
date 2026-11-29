@@ -245,19 +245,26 @@ export const wallBed: DesignGenerator = (params) => {
         ['front', D - (fillers ? sk : 0) - stickT / 2, stickT, stickT, 'stick-thick'],
       ] as const;
       for (const [k, z, w, d, stockId] of posts) {
-        const x = side * (HI / 2 + sk + w / 2);
+        // wall side: right behind the skin (clear of the wall); Kallax side: AGAINST the Kallax, screwed straight into it
+        const x = side < 0 ? side * (HI / 2 + sk + w / 2) : W / 2 - w / 2;
         box(`spacer-${s}-${k}`, `Post ${s} ${k} (${where} side)${k === 'front' ? ' ★' : ''}`, 'housing', stockId, 2, [w, topY, d], [x, topY / 2, z], {
           notes: (k === 'front' ? '★ Thick is better here (it carries the bolts). ' : 'Thin is fine: it only holds the back panel. ')
             + (side < 0
               ? `Stands on the floor, ${r1(gap - w + wallGap)} cm from the window wall (nothing into the wall). Hangs on the top board: angle bracket on top + 2 × 5 × 80 down through the top board.`
-              : 'Hangs on the top board (angle bracket + 2 × 5 × 80 down) and on the Kallax side (2 angle brackets, screws within 3 cm of the Kallax edges).'),
+              : 'Against the Kallax: 6 × 5 × 70 straight through it into the Kallax side, within 3 cm of the Kallax front / back edge (the only solid strip: honeycomb inside). Plus a bracket + 2 × 5 × 80 to the top board. A filler batten between it and the skin.'),
         });
         // on top: an angle bracket under the top board, on the face that looks at the other post (reachable before the skins)
         const zf = k === 'back' ? z + d / 2 + 0.15 : z - d / 2 - 0.15;
         bracket(`post-bracket-${s}-${k}`, 'Angle bracket, post → top board', 2, [x, topY - 2, zf], 'z', '4 × 16 screws: 2 up into the top board, 2 into the post.');
         if (side > 0) {
-          for (const [hk, y] of [['low', 40], ['high', topY - 50]] as const) {
-            bracket(`kallax-bracket-${k}-${hk}`, 'Angle bracket, post → Kallax side', 2, [W / 2 - 2, y, zf], 'z', '4 × 16 into the post, 4 × 30 into the Kallax side: within 3 cm of its front / back edge (honeycomb inside).');
+          // straight into the Kallax side, spread over the height (before the filler goes on)
+          for (let k2 = 0; k2 < 6; k2++) screw(`screw-kallaxpost-${k}-${k2}`, 'screw-5x70', 2, [W / 2 - w, 15 + ((topY - 30) * k2) / 5, z], 'x', 1, 7);
+          // the gap between the post and the skin: a filler batten (the skin is nailed onto it)
+          const fw = W / 2 - w - (HI / 2 + sk);
+          if (fw > 0.3) {
+            box(`post-filler-${k}`, `Filler, Kallax post ${k} (floor → top board)`, 'housing', 'stick-thin', 2, [fw, topY, Math.min(d, lw)], [HI / 2 + sk + fw / 2, topY / 2, z], {
+              notes: `${r1(fw)} cm: whatever thin batten fits (shim it). Glued + 4 × 50 into the post every 40 cm. The base side rail screws into it, the side skin is nailed onto it.`,
+            });
           }
         }
       }
@@ -310,7 +317,9 @@ export const wallBed: DesignGenerator = (params) => {
     let sn = 0;
     const postsAt: [number, number, number, number][] = []; // x, z, width, depth
     for (const side of [-1, 1]) {
-      postsAt.push([side * (HI / 2 + sk + lw / 2), backPD / 2, lw, backPD], [side * (HI / 2 + sk + stickT / 2), D - (fillers ? sk : 0) - stickT / 2, stickT, stickT]);
+      postsAt.push(side < 0
+        ? [side * (HI / 2 + sk + lw / 2), backPD / 2, lw, backPD] : [W / 2 - lw / 2, backPD / 2, lw, backPD],
+        side < 0 ? [side * (HI / 2 + sk + stickT / 2), D - (fillers ? sk : 0) - stickT / 2, stickT, stickT] : [W / 2 - stickT / 2, D - (fillers ? sk : 0) - stickT / 2, stickT, stickT]);
     }
     for (const [x, z, , d] of postsAt) {
       for (const dz of [-d / 4, d / 4]) screw(`screw-post-${++sn}`, 'long-screw', 2, [x, topY + t, z + dz], 'y', -1, 8); // down through the top board
@@ -875,7 +884,7 @@ export const wallBed: DesignGenerator = (params) => {
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
   const frameRules: [RegExp, number][] = [
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
-    [/^(spacer-|post-bracket-|kallax-bracket-|screw-post-)/, 2],
+    [/^(spacer-|post-bracket-|post-filler-|screw-post-|screw-kallaxpost-)/, 2],
     [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 3],
     [/^(base-end-|screw-enddiv-)/, 4],
     [/^(base-.*-beam|beam-bracket-)/, 5],
@@ -1024,9 +1033,12 @@ export const wallBed: DesignGenerator = (params) => {
       `Wall side: **${r1(wallGap)} cm+** off the wall`,
       '**Bracket** on top of each post',
       '**2 screws** down through the top board',
-      'Kallax posts: **2 brackets** into the Kallax',
+      'Kallax posts **against the Kallax**',
+      '**6 screws** each straight into the Kallax',
+      'Within **3 cm** of its front / back edge',
+      '**Filler batten** on each Kallax post, inner side',
       '**Plumb** with a level, then the **prop** out',
-      '🔩 **32 × 4 × 16** for the 8 brackets',
+      '🔩 **16 × 4 × 16** for the 4 brackets',
     ] },
     { title: 'Base bottom + side rails', text: [
       '**Thin bottom** on the floor',
