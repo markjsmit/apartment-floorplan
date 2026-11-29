@@ -76,7 +76,7 @@ export const wallBed: DesignGenerator = (params) => {
   const spacerT = num(params.spacerThickness, 4.5);
   const ply = String(params.plyMaterial ?? 'birch-ply');
   const pine = String(params.pineMaterial ?? 'pine-planed');
-  const legMaterial = String(params.legMaterial ?? 'wood-oak-light');
+  const legColor = String(params.legColor ?? '#1e1e20'); // Mark's bought legs (bed + desk): black
 
   // ---- derived sizes ----
   const BW = mw + 2 * mp + 2 * railT; // bed box outer width
@@ -141,10 +141,10 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'beam70', density: 0.5, name: 'Planed pine 45 × 70 mm', kind: 'timber', length: timberLength, thickness: 4.5, spec: `planed pine 45 × 70 mm, straight, ${timberLength} cm lengths: cut to length yourself (rails + cross beams of the base, top back rail)` },
     { id: 'board22', density: 0.5, name: `Planed pine board 22 × 95 mm (ripped to ${r1(gap) * 10} mm)`, kind: 'timber', length: timberLength, thickness: 2.2, spec: `planed pine board 22 × 95 mm, ripped to ${r1(gap) * 10} mm wide: the 2 back posts` },
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
-    { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'hardware', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
+    { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'owned', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
     { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
-    { id: 'bed-leg', weight: 0.65, name: `Wall bed folding leg, ${legLen} cm (standard part, leg + its own swing hinge)`, kind: 'hardware', spec: `ready-made wall bed / Murphy bed folding leg with mounting plate: swings down by itself when the bed comes down, ${legLen} cm to the bed underside (adjustable is handy), rated for a bed (≥ 60 kg per leg), light wood or white` },
-    { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${r1(legH)} cm (pair, standard part)`, kind: 'hardware', spec: `ready-made pair of folding table legs with self-locking brackets, ${r1(legH)} cm incl. bracket, white or light wood` },
+    { id: 'bed-leg', weight: 0.65, name: `Wall bed folding leg, ${legLen} cm (standard part, leg + its own swing hinge)`, kind: 'owned', spec: `ready-made wall bed / Murphy bed folding leg with mounting plate: swings down by itself when the bed comes down, ${legLen} cm to the bed underside (adjustable is handy), rated for a bed (≥ 60 kg per leg), black (already bought)` },
+    { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${r1(legH)} cm (pair, standard part)`, kind: 'owned', spec: `ready-made pair of folding table legs with self-locking brackets, ${r1(legH)} cm incl. bracket, black (already bought)` },
     { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock, plain slide bolt)', kind: 'hardware', spec: 'plain surface barrel / slide bolt ~100 mm (no spring), straight keeper, steel or brass' },
     { id: 'turn-button', weight: 0.04, name: 'Turn button / cupboard turn (desk lock)', kind: 'hardware', spec: 'turn button ~60 mm, brass or hardwood, one screw (use 4 × 30 mm)' },
     { id: 'bar-handle', weight: 0.2, name: 'Bar handle ~32 cm (to pull the bed down)', kind: 'hardware', spec: 'cabinet bar pull, 320 mm hole spacing, light wood or brushed steel, with bolts for 18 mm' },
@@ -479,7 +479,7 @@ export const wallBed: DesignGenerator = (params) => {
       if (beams) {
         // on the beam's front edge: the leg folds along the bed front, ${legLen} cm from the beam to the floor
         const leg = box(`leg-${which}-${s}`, `Wall bed leg ${which} ${s === 'l' ? 'left' : 'right'} (standard part)`, 'legs', 'bed-leg', 7, [4.5, legLen - 0.6, 4.5], [x, pivotY - (legLen - 0.6) / 2, D + 0.6 + 2.25], {
-          material: legMaterial, with: [`leg-bracket-${which}-${s}`],
+          color: legColor, material: undefined, with: [`leg-bracket-${which}-${s}`],
           notes: `Bought ready-made. Its mounting plate screws onto the front edge of the beam (${beamT} cm wide). Folds along the bed front when the bed is up, swings straight when it comes down: ${legLen} cm from the beam to the floor. Felt pad under it.`,
         });
         bedState[leg.id] = { position: [x, (legLen - 0.6) / 2, downZ] };
@@ -490,7 +490,7 @@ export const wallBed: DesignGenerator = (params) => {
         continue;
       }
       const leg = box(`leg-${which}-${s}`, `Wall bed leg ${which} ${s === 'l' ? 'left' : 'right'} (standard part)`, 'legs', 'bed-leg', 7, [4.5, legLen, 4.5], [x, pivotY - legLen / 2, zr + 2.25], {
-        material: legMaterial, with: [`leg-bracket-${which}-${s}`],
+        color: legColor, material: undefined, with: [`leg-bracket-${which}-${s}`],
         notes: `Bought ready-made with its mounting plate and hinge. Plate screwed to the frame rail inside the recess (per the leg's instructions). Folds into the ${r1(r)} cm recess when the bed is up${r < 4.5 ? ` (sticks out ${r1(4.5 - r)})` : ''}, swings straight when it comes down: ${legLen} cm from the plate to the floor. Felt pad under it.`,
       });
       bedState[leg.id] = { position: [x, legLen / 2, downZ] };
@@ -599,7 +599,7 @@ export const wallBed: DesignGenerator = (params) => {
     const foldedUnder: Pose = { position: [x - side * (legH / 2 - 2), legH - 1.5, zq + dd - stagger], rotation: [0, 0, 90] };
     const home = rotX(foldedUnder, Q, -90);
     const leg = box(`desk-leg-${s}`, `Desk leg ${s}`, 'desk', 'desk-legs', 6, [3, legH, 3], home.position, {
-      rotation: home.rotation, color: '#ecebe7', material: undefined, bom: side < 0, notes: 'Folds flat under the desk; the bracket locks it straight.',
+      rotation: home.rotation, color: legColor, material: undefined, bom: side < 0, notes: 'Folds flat under the desk; the bracket locks it straight.',
       with: side < 0 ? ['desk-leg-right', 'desk-leg-bracket-left', 'desk-leg-bracket-right'] : undefined,
     });
     deskState[leg.id] = legOut(x, 4);

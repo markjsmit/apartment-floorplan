@@ -205,8 +205,9 @@
     "pineMaterial": {
       "default": "pine-planed"
     },
-    "legMaterial": {
-      "default": "wood-oak-light"
+    "legColor": {
+      "default": "#1e1e20",
+      "description": "colour of the bought bed + desk legs (Mark 29 Nov: black)"
     },
     "liftAccepted": {
       "default": true,
@@ -313,7 +314,8 @@
     "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate sits under the slats on the desk side (Mark: plate on the desk side, not under the mattress) and closes the bed front; legs on the beams' front edges; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit).",
     "Built IN PLACE, NOTHING into the walls (Mark, 29 Nov): the storage room is already built, nothing big fits through its door. Living room: base box + desk unit (small). Storage room: spacers (right into the Kallax, left only wedged with felt), base, side panels screwed from inside, lath frame + back panel from the front, top board from above (6 screws into the Kallax); the bed built lying in its own spot and tipped up. Held by the Kallax + its own base.",
     "Frame first (Mark, 29 Nov): 1) top board onto the honeycomb desk top on the Kallax (screws only, no glue so it stays removable: 3 × 6 × 140 deep into the Kallax end panel + 5 × 80 along the solid edge strips); 2) 4 posts (Kallax side screwed into the Kallax, wall side only against the wall), 3) base frame: side rails at ~28 cm, hinge beam, front + back beams on thick 18 mm dividers, 4) back panel from the front onto the back posts, 5) thin side skins + covers.",
-    "Skirting boards stay (rental, Mark 29 Nov): the whole build keeps 1.5 cm off the window wall and the back wall; in the room the item sits at offset 1.5 / gap 1.5. Its front is then 1.5 cm further out than a Kallax standing flat against the wall (probably flush, since the Kallax stands in front of the skirting too)."
+    "Skirting boards stay (rental, Mark 29 Nov): the whole build keeps 1.5 cm off the window wall and the back wall; in the room the item sits at offset 1.5 / gap 1.5. Its front is then 1.5 cm further out than a Kallax standing flat against the wall (probably flush, since the Kallax stands in front of the skirting too).",
+    "Mark has bought the bed legs (30 cm) and desk legs (75 cm): both black."
   ],
   "usedIn": [
     {

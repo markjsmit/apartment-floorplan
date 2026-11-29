@@ -165,7 +165,8 @@ describe('cut list and shopping', () => {
   it('counts timber lengths and hardware', () => {
     const t = timberLengths(design, 'pine-spacer');
     expect(t.lengths).toBeGreaterThanOrEqual(1);
-    const hinges = hardwareList(design).find((h) => h.stock.id === 'hinge-heavy')!;
+    // already bought (Mark): listed under 'We have'
+    const hinges = hardwareList(design, 'owned').find((h) => h.stock.id === 'hinge-heavy')!;
     // the second leaves are only drawn
     expect(hinges.qty).toBe(3);
     const list = shoppingList(design);
