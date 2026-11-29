@@ -733,8 +733,8 @@ export const wallBed: DesignGenerator = (params) => {
     }));
   }
   const tz0 = panelFront ? D : bz0; // the tray lies in front of the panel
-  onBed(box('tray-bottom', `Tray bottom (${thin * 10} mm: keyboard, mouse, laptop)`, 'desk', 'ply6', 5, [boxIn, thin, zq - t - tz0], [0, boxBot + t - thin / 2, (tz0 + zq - t) / 2], {
-    notes: 'Thin plywood: only carries a keyboard, mouse, laptop. Glued + nailed into a groove or onto 2 small battens in the box sides. Ø 6 cm cable hole at one end.',
+  onBed(box('tray-bottom', 'Tray bottom (18 mm: keyboard, mouse, laptop)', 'desk', 'ply18', 5, [boxIn, t, zq - t - tz0], [0, boxBot + t / 2, (tz0 + zq - t) / 2], {
+    notes: '18 mm (Mark): screws through the box sides straight into its edges (2 × 4 × 40 per side), and the tray front screws onto it.',
   }));
   onBed(box('tray-lip', 'Tray front (the desk hinges on its top edge)', 'desk', 'ply18', 5, [boxIn, yq - boxBot, t], [0, (boxBot + yq) / 2, D + boxD - t / 2], {
     notes: `Top edge exactly at ${r1(yq)} cm when the bed is up: the desk lands on its ${r1(legH)} cm legs, top at ${r1(deskH)} cm.`,
@@ -745,7 +745,7 @@ export const wallBed: DesignGenerator = (params) => {
     for (const side of [-1, 1]) {
       // box side → beam (from inside the box), and from the box side's free front part into the tray front + box top
       if (!panelFront) for (const k of [0, 1, 2, 3]) onBed(screw(`screw-boxside-${++dn}`, 'screw-4x50', 15, [side * (BW / 2 - railT - t), boxBot + 5 + ((boxH - 10) * k) / 3, panelFront ? D - pT / 2 : zr + Math.min(0.6, r / 2)], 'x', side as 1 | -1, 5, 'desk'));
-      for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, D + 3], [boxTop + t / 2, zq - 3]] as const) {
+      for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, D + 3], [boxTop + t / 2, zq - 3], [boxBot + t / 2, tz0 + 3], [boxBot + t / 2, zq - t - 3]] as const) {
         onBed(screw(`screw-box-${++dn}`, 'screw-4x40', 15, [side * (BW / 2 - railT), y, z], 'x', (-side) as 1 | -1, 4, 'desk'));
       }
     }
