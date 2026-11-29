@@ -20,7 +20,7 @@ const DEG = Math.PI / 180;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 const ghostCache = new Map<string, Material>();
-/** see-through copy of a material: 0.16 = barely there (around a selected part), 0.3 = earlier build steps */
+/** see-through copy of a material: 0.16 = barely there (around a selected part), 0.5 = earlier build steps */
 function ghost(m: Material, opacity = 0.16): Material {
   const key = `${m.uuid}|${opacity}`;
   let g = ghostCache.get(key);
@@ -62,7 +62,8 @@ export function DesignCanvas({ design, clean }: { design: Design; clean: boolean
       }}
       onPointerMissed={(e) => e.type === 'click' && !useWorkshop.getState().alone && useWorkshop.getState().set({ partId: null })}
     >
-      <color attach="background" args={['#e9e6e1']} />
+      {/* furniture design, not the room: a dark neutral background the wood stands out against */}
+      <color attach="background" args={['#2b2e33']} />
       <ambientLight intensity={0.7} />
       <hemisphereLight args={['#ffffff', '#9a9080', 1.1]} />
       <directionalLight position={[200, 400, 300]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]}
@@ -112,14 +113,10 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
     <>
       {!alone && (
         <>
-          {/* the floor and the wall it stands against (z = 0) */}
+          {/* no room: only a floor that catches the shadow, so the piece stands somewhere */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 150]} receiveShadow>
             <planeGeometry args={[900, 900]} />
-            <meshStandardMaterial color="#d9d2c6" roughness={0.95} />
-          </mesh>
-          <mesh position={[0, 150, -0.05]} receiveShadow>
-            <planeGeometry args={[900, 300]} />
-            <meshStandardMaterial color="#f2f0ec" roughness={0.95} />
+            <shadowMaterial opacity={0.3} />
           </mesh>
         </>
       )}
@@ -131,7 +128,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
           // build steps: the step's own parts glow, everything built before is see-through
           const earlier = !selected && ws.step !== null && p.step < ws.step;
           const now = highlighted(p) && !alone;
-          const material = now && isFastener(p) && !selected ? fastenerNow : now ? glow(base) : ghosted(p) ? ghost(base) : earlier ? ghost(base, 0.3) : base;
+          const material = now && isFastener(p) && !selected ? fastenerNow : now ? glow(base) : ghosted(p) ? ghost(base) : earlier ? ghost(base, 0.5) : base;
           return (
             <PartMesh
               key={p.id}
