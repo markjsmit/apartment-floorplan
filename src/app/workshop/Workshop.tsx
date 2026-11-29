@@ -207,7 +207,7 @@ function PartsTab({ design }: { design: Design }) {
         Every piece to cut or buy. Click one to find it in the design, double-click to see it alone with its sizes.
       </p>
       {design.groups.map((g) => {
-        const ps = design.parts.filter((p) => p.group === g.id && p.bom !== false);
+        const ps = design.parts.filter((p) => p.group === g.id && p.bom !== false && !p.tags?.includes('screw'));
         if (!ps.length) return null;
         return (
           <section key={g.id} className="workshop-group">

@@ -49,7 +49,11 @@ export const designFurnitureGenerators = Object.fromEntries(
     `design:${name}`,
     (params: Record<string, unknown>) => {
       const d = gen(params);
-      return { parts: d.parts.map(toPart), states: d.states, interactions: d.interactions };
+      // in the house the screws stay out (they're inside the wood anyway, and cost draw calls)
+      const parts = d.parts.filter((p) => !p.tags?.includes('screw'));
+      const keep = new Set(parts.map((p) => p.id));
+      const states = d.states.map((st) => ({ ...st, parts: Object.fromEntries(Object.entries(st.parts).filter(([id]) => keep.has(id))) }));
+      return { parts: parts.map(toPart), states, interactions: d.interactions };
     },
   ]),
 );

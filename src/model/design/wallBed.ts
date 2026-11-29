@@ -88,8 +88,13 @@ export const wallBed: DesignGenerator = (params) => {
   // the side walls, base top / bottom and back are thin skins screwed on from the front / inside. Nothing into the walls.
   const frameFirst = params.frameFirst !== false;
   const sk = frameFirst ? num(params.backThickness, 0.6) : t; // side wall: thin skin (frame) or 18 mm panel
-  const fbH = 7; // planed pine 45 × 70 on edge: rails, cross beams of the base frame
-  const fbT = 4.5;
+  // timber: whatever square-ish battens the shop has, between 1.5 × 3 and 4 × 4 (Mark). ★ thick = posts + base rails /
+  // beams (thicker is better there), thin = back posts, laths, small rails (anything in the range works)
+  const stickT = Math.min(4, Math.max(3, num(params.stickThick, 4)));
+  const lw = Math.min(4, Math.max(3, num(params.stickThinWidth, 3))); // thin batten: width
+  const lt = Math.min(4, Math.max(1.5, num(params.stickThinThickness, 3))); // thin batten: thickness (front → back where it matters)
+  const fbH = stickT;
+  const fbT = stickT;
   const sideX = HI / 2 + sk / 2;
   const gap = W / 2 - (HI / 2 + sk); // side wall → wall / Kallax: the posts fill it
   // a thin back panel behind the housing: makes it a rigid box on its own (no racking), stiffens the top board
@@ -97,9 +102,9 @@ export const wallBed: DesignGenerator = (params) => {
   const thin = num(params.backThickness, 0.6); // thin plywood: back panel + purely decorative / light parts
   const bt = backPanel ? thin : 0;
   // nothing goes into the walls: the back panel sits INSIDE, screwed from the front onto a frame of laths on the side panels
-  const backPD = num(params.backPostDepth, 2.2); // frame: the back posts are 22 mm boards (keeps the bedding clear of the back panel)
+  const backPD = params.frameFirst !== false ? lt : num(params.backPostDepth, 2.2); // frame: thin back posts (keeps the bedding clear of the back panel)
   const lathT = backPanel ? (params.frameFirst !== false ? backPD : num(params.lathThickness, 2.2)) : 0; // what the back panel sits in front of
-  const lathW = num(params.lathWidth, 4.4);
+  const lathW = params.frameFirst !== false ? lw : num(params.lathWidth, 4.4);
   const backZ = lathT; // back panel's back face
   const sideD = D; // side panels full depth, from the wall to the front (the cover strips only cover the spacers)
   // the top board lies ON the Kallax top shelf (side panels up to the shelf's top) and runs on over the Kallax to the
@@ -140,6 +145,8 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'lath', density: 0.5, name: `Planed pine lath ${lathT * 10 || 22} × ${lathW * 10} mm`, kind: 'timber', length: timberLength, thickness: lathT || 2.2, spec: `planed pine lath ${lathT * 10 || 22} × ${lathW * 10} mm, ${timberLength} cm lengths: cut to length yourself` },
     { id: 'beam70', density: 0.5, name: 'Planed pine 45 × 70 mm', kind: 'timber', length: timberLength, thickness: 4.5, spec: `planed pine 45 × 70 mm, straight, ${timberLength} cm lengths: cut to length yourself (rails + cross beams of the base, top back rail)` },
     { id: 'board22', density: 0.5, name: `Planed pine board 22 × 95 mm (ripped to ${r1(gap) * 10} mm)`, kind: 'timber', length: timberLength, thickness: 2.2, spec: `planed pine board 22 × 95 mm, ripped to ${r1(gap) * 10} mm wide: the 2 back posts` },
+    { id: 'stick-thick', density: 0.5, name: `Planed batten ${stickT * 10} × ${stickT * 10} mm ★ (thicker is better)`, kind: 'timber', length: timberLength, thickness: stickT, spec: `planed pine / spruce batten, ideally 40 × 40 (30 × 30 works), straight: posts at the front, base rails and beams` },
+    { id: 'stick-thin', density: 0.5, name: `Planed batten ${lt * 10} × ${lw * 10} mm (anything 15 × 30 – 40 × 40)`, kind: 'timber', length: timberLength, thickness: lt, spec: 'planed pine / spruce batten or lath, anything from 15 × 30 to 40 × 40: back posts, laths, small rails' },
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
     { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'owned', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
     { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
@@ -151,6 +158,9 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'knob', weight: 0.03, name: 'Cabinet knob Ø ~3 cm (to pull the desk down)', kind: 'hardware', spec: 'flat cabinet knob Ø 25–35 mm, ≤ 25 mm deep, light wood or brushed steel' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
     { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
+    ...([['screw-6x80', 6, 80], ['screw-5x70', 5, 70], ['screw-5x50', 5, 50], ['screw-4x50', 4, 50], ['screw-4x40', 4, 40], ['screw-4x30', 4, 30], ['screw-4x25', 4, 25], ['screw-3x25', 3.5, 25]] as const).map(([id, d, l]): Stock => ({
+      id, weight: (d * d * l) / 25000, name: `Wood screw ${d} × ${l} mm`, kind: 'hardware', spec: `${d} × ${l} mm wood screws, countersunk head, Torx`,
+    })),
     { id: 'long-screw', weight: 0.012, name: 'Wood screw 5 × 80 mm (top board → Kallax)', kind: 'hardware', spec: `5 × 80 mm wood screws, countersunk (through ${t} board + ${shelfT} shelf, ~3 cm into the Kallax top)` },
     { id: 'old-beam', weight: (beamL * beamH * beamT * 0.5) / 1000, name: `Bed frame beam ${beamL} × ${beamH} × ${beamT} (from our old bed)`, kind: 'owned' },
     { id: 'old-slat', weight: ((BW - 2 * railT) * slatW * slatT * 0.5) / 1000, name: `Slat ${r1(BW - 2 * railT)} × ${slatW} × ${slatT} (from our old bed)`, kind: 'owned' },
@@ -196,6 +206,19 @@ export const wallBed: DesignGenerator = (params) => {
     return p;
   };
   /** a part fixed to the bed: home = bed up, `bed` state = swung down about the hinge line */
+  /** a screw where it goes: an orange pin from its head (pos) along the axis into the wood (sign = direction) */
+  const SCREW = '#ff7a1a';
+  const screw = (id: string, stockId: string, step: number, head: Vec3, axis: 'x' | 'y' | 'z', dir: 1 | -1, len: number, group = 'housing') => {
+    const c: Vec3 = [...head] as Vec3;
+    c[axis === 'x' ? 0 : axis === 'y' ? 1 : 2] += (dir * len) / 2;
+    const p: DesignPart = {
+      id, name: stock.find((x) => x.id === stockId)!.name, group, stock: stockId, step, tags: [group, 'hardware', 'screw'], section: group,
+      geometry: { type: 'cylinder', radius: 0.25, height: len, segments: 8 }, position: c,
+      rotation: axis === 'x' ? [0, 0, 90] : axis === 'z' ? [90, 0, 0] : [0, 0, 0], color: SCREW, castShadow: false, glass: false,
+    };
+    parts.push(p);
+    return p;
+  };
   const onBed = (p: DesignPart) => {
     bedState[p.id] = rotX({ position: p.position, rotation: p.rotation }, P, 90);
     return p;
@@ -208,71 +231,133 @@ export const wallBed: DesignGenerator = (params) => {
   const bayClear = frameFirst ? Bb - sk - fbH - sk : Bb - 2 * t;
   const divX = (i: number) => (frameFirst ? -inner / 2 + i * (bayW + t) - t / 2 : -HI / 2 + i * (bayW + t) - t / 2);
   if (frameFirst) {
-    // ---------- the frame: posts (in the side zones, floor → top board), the top board first, then the base frame ----------
+    // ---------- the frame: posts (thick, against the side skin), the top board first, then the base frame ----------
+    const bracket = (id: string, name: string, step: number, pos: Vec3, axis: 'x' | 'z', note: string) =>
+      box(id, name, 'housing', 'angle-bracket', step, [4, 4, 4], pos, {
+        geometry: { type: 'box', size: axis === 'x' ? [0.3, 4, 4] : [4, 4, 0.3] }, color: '#e8a33a', material: undefined, notes: note,
+      });
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'left' : 'right';
       const where = side < 0 ? 'window wall' : 'Kallax';
-      for (const [k, z, pd] of [['back', backPD / 2, backPD], ['front', D - (fillers ? sk : 0) - spacerT / 2, spacerT]] as const) {
-        box(`spacer-${s}-${k}`, `Post ${s} ${k} (${where} side, floor → top board)`, 'housing', k === 'back' ? 'board22' : 'pine-spacer', 2, [gap, topY, pd], [side * (W / 2 - gap / 2), topY / 2, z], {
-          notes: side < 0
-            ? `${wallGap} cm off the window wall (clear of the skirting), not touching it: it stands on the floor and hangs on the top board (2 × 5 × 80 down through the top board). Notch it where the window frame / sill sticks out.`
-            : 'Screwed into the Kallax side (5 × 70, 4 per post, within ~3 cm of the Kallax edges: its boards are hollow) and up into the top board.',
+      const px = side * (HI / 2 + sk + stickT / 2); // posts stand right behind the side skin
+      const posts = [
+        ['back', backPD / 2, lw, backPD, 'stick-thin'],
+        ['front', D - (fillers ? sk : 0) - stickT / 2, stickT, stickT, 'stick-thick'],
+      ] as const;
+      for (const [k, z, w, d, stockId] of posts) {
+        const x = side * (HI / 2 + sk + w / 2);
+        box(`spacer-${s}-${k}`, `Post ${s} ${k} (${where} side)${k === 'front' ? ' ★' : ''}`, 'housing', stockId, 2, [w, topY, d], [x, topY / 2, z], {
+          notes: (k === 'front' ? '★ Thick is better here (it carries the bolts). ' : 'Thin is fine: it only holds the back panel. ')
+            + (side < 0
+              ? `Stands on the floor, ${r1(gap - w + wallGap)} cm from the window wall (nothing into the wall). Hangs on the top board: angle bracket on top + 2 × 5 × 80 down through the top board.`
+              : 'Hangs on the top board (angle bracket + 2 × 5 × 80 down) and on the Kallax side (2 angle brackets, screws within 3 cm of the Kallax edges).'),
         });
+        // on top: an angle bracket under the top board, on the face that looks at the other post (reachable before the skins)
+        const zf = k === 'back' ? z + d / 2 + 0.15 : z - d / 2 - 0.15;
+        bracket(`post-bracket-${s}-${k}`, 'Angle bracket, post → top board', 2, [x, topY - 2, zf], 'z', '4 × 16 screws: 2 up into the top board, 2 into the post.');
+        if (side > 0) {
+          for (const [hk, y] of [['low', 40], ['high', topY - 50]] as const) {
+            bracket(`kallax-bracket-${k}-${hk}`, 'Angle bracket, post → Kallax side', 2, [W / 2 - 2, y, zf], 'z', '4 × 16 into the post, 4 × 30 into the Kallax side: within 3 cm of its front / back edge (honeycomb inside).');
+          }
+        }
       }
+      void px;
       // base: a rail front → back on the inside of the posts, just under the base top (the bed stands on it when up)
-      box(`side-rail-${s}`, `Base side rail ${s} (front → back)`, 'base', 'beam70', 3, [fbT, fbH, BD], [side * (HI / 2 + sk - fbT / 2), frameY, BD / 2], {
-        notes: 'On the inside of the 2 posts (2 × 5 × 70 into each), its front end on the end divider. The bed\'s beams stand right above it when the bed is up.',
+      box(`side-rail-${s}`, `Base side rail ${s} ★`, 'base', 'stick-thick', 4, [fbT, fbH, BD], [side * (HI / 2 + sk - fbT / 2), frameY, BD / 2], {
+        notes: '★ Thick is better: the bed stands on it when up. On the inside of the 2 posts: 2 × 5 × 70 through the rail into each post. Its front end rests on the end divider.',
       });
       box(`base-end-${s}`, `Base end divider ${s} (18 mm)`, 'base', 'ply18', 3, [t, Bb - fbH - 2 * sk, BD], [side * (inner / 2 + t / 2), sk + (Bb - fbH - 2 * sk) / 2, BD / 2], {
-        notes: 'Thick: carries the side rail and the cross beams. Stands on the base bottom, screwed up into the rail.',
+        notes: 'Thick plywood: carries the side rail and the cross beams. Stands on the base bottom.',
       });
-      // a mid rail between the posts: backs the side skin + the reading light
-      box(`side-rail-${s}-light`, `Side frame rail ${s}`, 'housing', 'pine-spacer', 5, [gap, spacerT, D - (fillers ? sk : 0) - spacerT - backPD], [side * (W / 2 - gap / 2), Bb + 50, (backPD + D - (fillers ? sk : 0) - spacerT) / 2], {
-        notes: 'Between the front and back post (2 × 5 × 70 each end): backs the side skin and the reading light.',
+      // a rail between the posts behind the skin: backs the skin + the reading light
+      box(`side-rail-${s}-light`, `Side frame rail ${s}`, 'housing', 'stick-thin', 7, [lt, lw, D - (fillers ? sk : 0) - stickT - backPD], [side * (HI / 2 + sk + lt / 2), Bb + 50, (backPD + D - (fillers ? sk : 0) - stickT) / 2], {
+        notes: 'Thin is fine. Between the front and back post, right behind the skin: 1 × 5 × 70 through each post into its end. Backs the skin and the reading light.',
       });
-      box(`side-${s}`, `Side skin ${s} (${sk * 10} mm, ${where} side)`, 'housing', 'ply6', 5, [sk, sideH - Bb, D - lathT - bt], [side * sideX, (Bb + sideH) / 2, lathT + bt + (D - lathT - bt) / 2], {
-        notes: `Decorative: glue + brad nails onto the front post, the frame rail and the edge of the back panel. Exactly ${r1(bp)} cm play to the bed box.`,
+      box(`side-${s}`, `Side skin ${s} (${sk * 10} mm, ${where} side)`, 'housing', 'ply6', 7, [sk, sideH - Bb, D - lathT - bt], [side * sideX, (Bb + sideH) / 2, lathT + bt + (D - lathT - bt) / 2], {
+        notes: `Decorative: glue + brad nails onto the front post, the frame rail and the back post. Exactly ${r1(bp)} cm play to the bed box.`,
       });
       if (fillers) {
-        box(`cover-${s}`, `Front cover strip ${s} (${sk * 10} mm, decorative)`, 'housing', 'ply6', 5, [gap, sideH, sk], [side * (W / 2 - gap / 2), sideH / 2, D - sk / 2], {
-          notes: 'Covers the front post: glue + brad nails. Flush with the Kallax front.',
+        box(`cover-${s}`, `Front cover strip ${s} (${sk * 10} mm, decorative)`, 'housing', 'ply6', 8, [gap, sideH, sk], [side * (W / 2 - gap / 2), sideH / 2, D - sk / 2], {
+          notes: 'Covers the post and the gap beside it: glue + brad nails. Flush with the Kallax front.',
         });
       }
     }
     for (const [id, name, z, note] of [
-      ['base-back-beam', 'Base back beam', backPD / 2, 'Between the side rails at the back: the back panel screws onto its front face.'],
-      ['base-hinge-beam', 'Hinge beam (the bed hinges screw into it)', D + fbT / 2, 'Between the side rails, right under the hinge line: the hinges\' fixed leaves screw through the base top into it (5 × 50).'],
-      ['base-front-beam', 'Base front beam', BD - fbT / 2, 'Between the side rails at the front: carries the bed rest strip (the bed lies on it when down).'],
+      ['base-back-beam', 'Base back beam', backPD / 2, 'Thin is fine. Between the side rails at the back: the back panel screws onto its front face.'],
+      ['base-hinge-beam', 'Hinge beam ★', D + fbT / 2, '★ Thick is better: the 3 hinges screw into it (5 × 50 through the base top).'],
+      ['base-front-beam', 'Base front beam ★', BD - fbT / 2, '★ Thick is better: the bed rests on it (via the strip) when down.'],
     ] as const) {
-      box(id, name, 'base', id === 'base-back-beam' ? 'lath' : 'beam70', 3, id === 'base-back-beam' ? [inner, lathW, backPD] : [inner, fbH, fbT], [0, id === 'base-back-beam' ? Bb - sk - lathW / 2 : frameY, z], { notes: `${note} Screwed through the side rails (2 × 5 × 90 each end) and down onto the dividers.` });
+      const thin = id === 'base-back-beam';
+      box(id, name, 'base', thin ? 'stick-thin' : 'stick-thick', 5, thin ? [inner, lw, backPD] : [inner, fbH, fbT], [0, thin ? Bb - sk - lw / 2 : frameY, z], {
+        notes: `${note} Between the side rails: an angle bracket each end (on top, in the corner), screwed down onto every divider (4 × 50).`,
+      });
+      for (const side of [-1, 1]) {
+        bracket(`beam-bracket-${id.replace('base-', '').replace('-beam', '')}-${side < 0 ? 'l' : 'r'}`, 'Angle bracket, beam → side rail', 5, [side * (inner / 2 - 2), Bb - sk - 0.15, thin ? backPD + 2 : z], 'x', '4 × 16: into the beam top and the side rail. Lies flat under the base top.');
+      }
     }
     for (let i = 1; i < bays; i++) {
       box(`base-divider-${i}`, `Base divider ${i} (18 mm)`, 'base', 'ply18', 3, [t, Bb - fbH - 2 * sk, BD], [divX(i), sk + (Bb - fbH - 2 * sk) / 2, BD / 2], {
-        notes: `Thick: carries the 3 cross beams (and the bed). Bays ${r1(bayW)} wide × ${r1(bayClear)} high under the beams, open to the front.`,
+        notes: `Thick plywood: carries the cross beams (and the bed). Bays ${r1(bayW)} wide × ${r1(bayClear)} high, open to the front.`,
       });
     }
     box('base-bottom', `Base bottom (${sk * 10} mm)`, 'base', 'ply6', 3, [HI + 2 * sk, sk, BD], [0, sk / 2, BD / 2], { notes: 'Thin: just the floor of the bays. Lay it first, the dividers stand on it.' });
-    box('base-top', `Base top (${sk * 10} mm, on the frame)`, 'base', 'ply6', 3, [HI + 2 * sk, sk, BD], [0, Bb - sk / 2, BD / 2], {
-      notes: 'Thin: closes the bays. Lies on the rails and cross beams (glue + brad nails); the bed\'s weight goes through it straight into the rails / beams.',
+    box('base-top', `Base top (${sk * 10} mm, on the frame)`, 'base', 'ply6', 6, [HI + 2 * sk, sk, BD], [0, Bb - sk / 2, BD / 2], {
+      notes: 'Thin: closes the bays. Lies on the rails and beams (glue + brad nails); the bed\'s weight goes straight into them.',
     });
+    // ---- the screws of the frame, where they go ----
+    let sn = 0;
+    const postsAt: [number, number, number, number][] = []; // x, z, width, depth
+    for (const side of [-1, 1]) {
+      postsAt.push([side * (HI / 2 + sk + lw / 2), backPD / 2, lw, backPD], [side * (HI / 2 + sk + stickT / 2), D - (fillers ? sk : 0) - stickT / 2, stickT, stickT]);
+    }
+    for (const [x, z, , d] of postsAt) {
+      for (const dz of [-d / 4, d / 4]) screw(`screw-post-${++sn}`, 'long-screw', 2, [x, topY + t, z + dz], 'y', -1, 8); // down through the top board
+    }
+    for (const side of [-1, 1]) {
+      const rx = side * (HI / 2 + sk - fbT); // the rail's inner face
+      for (const [, z] of postsAt.filter(([x]) => Math.sign(x) === side)) {
+        for (const dy of [-fbH / 4, fbH / 4]) screw(`screw-rail-${++sn}`, 'screw-5x70', 4, [rx, frameY + dy, z], 'x', side as 1 | -1, 7, 'base');
+      }
+      for (const z of [10, BD - 10]) screw(`screw-rail-${++sn}`, 'screw-4x50', 4, [side * (HI / 2 + sk - fbT / 2), Bb - sk, z], 'y', -1, 5, 'base');
+    }
+    for (const z of [backPD / 2, D + fbT / 2, BD - fbT / 2]) {
+      for (let i = 1; i < bays; i++) screw(`screw-beam-${++sn}`, 'screw-4x50', 5, [divX(i), Bb - sk, z], 'y', -1, 5, 'base');
+    }
+    if (backPanel) {
+      for (const x of [-HI / 3, 0, HI / 3]) screw(`screw-lath-${++sn}`, 'screw-4x40', 7, [x, topY - lw, backPD / 2], 'y', 1, Math.min(4, lw + t - 0.4));
+      const bz = lathT + bt;
+      const pH = sideH - Bb;
+      const nv = Math.round(pH / 10);
+      for (const side of [-1, 1]) {
+        for (let k = 0; k <= nv; k++) screw(`screw-back-${++sn}`, 'screw-3x25', 7, [side * (HI / 2 + sk + lw / 2), Bb + 2 + ((pH - 4) * k) / nv, bz], 'z', -1, 2.5);
+      }
+      const nh = Math.round((HI + 2 * sk) / 10);
+      for (let k = 1; k < nh; k++) screw(`screw-back-${++sn}`, 'screw-3x25', 7, [-(HI / 2 + sk) + ((HI + 2 * sk) * k) / nh, topY - lw / 2, bz], 'z', -1, 2.5);
+    }
+    for (const side of [-1, 1]) {
+      // the frame rail behind each skin: screwed through the front post into its end, a bracket at the back post
+      screw(`screw-siderail-${++sn}`, 'screw-5x70', 8, [side * (HI / 2 + sk + lt / 2), Bb + 50, D - (fillers ? sk : 0)], 'z', -1, 7);
+      bracket(`rail-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, frame rail → back post', 8, [side * (HI / 2 + sk + lt + 0.15), Bb + 50, backPD + 2], 'x', '4 × 16 into the rail and the back post.');
+    }
   // bed rest strip on the top, in front of the hinges, in pieces so the hinge leaves lie on the top board in between
   const cuts = [-HI / 2, ...hingeX.flatMap((x) => [x - 5.5, x + 5.5]), HI / 2];
   for (let i = 0; i < cuts.length; i += 2) {
     const [x0, x1] = [cuts[i], cuts[i + 1]];
-    box(`bed-rest-${i / 2 + 1}`, 'Bed rest strip (the bed lies on it when down)', 'base', 'ply18', frameFirst ? 3 : 2, [x1 - x0, 2 * R, fd], [(x0 + x1) / 2, Bb + R, (fz0 + fz1) / 2], {
-      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + screw onto the base top; gaps at the 3 hinges.`,
+    for (const [dx, z] of [[-(x1 - x0) / 4, D + fbT / 2], [(x1 - x0) / 4, BD - fbT / 2]] as const) screw(`screw-strip-${++sn}`, 'screw-4x30', 6, [(x0 + x1) / 2 + dx, Bb + 2 * R, z], 'y', -1, 3, 'base');
+    box(`bed-rest-${i / 2 + 1}`, 'Bed rest strip (the bed lies on it when down)', 'base', 'ply18', 6, [x1 - x0, 2 * R, fd], [(x0 + x1) / 2, Bb + R, (fz0 + fz1) / 2], {
+      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + 4 × 30 down into the front + hinge beam; gaps at the 3 hinges.`,
     });
   }
 
-    box('top', topOnShelf ? `Top board (${r1(W + ext)} long: wall → over the Kallax top shelf)` : 'Top board', 'housing', 'ply18', 2, [W + ext, t, D], [ext / 2, topY + t / 2, D / 2], {
-      notes: `The first piece: onto the Kallax top shelf (screws only, no glue: 3 × 6 × 140 into the Kallax end panel + ${2 * (nxTop - 1)} × 5 × 80 along the edges), propped at the wall end until the left posts are under it. Underside ${r1(topY)} cm: the bed swings up to ${r1(P[0] + swing)} cm.`,
+    box('top', topOnShelf ? `Top board (${r1(W + ext)} long: wall → over the Kallax top shelf)` : 'Top board', 'housing', 'ply18', 1, [W + ext, t, D], [ext / 2, topY + t / 2, D / 2], {
+      notes: `The first piece: onto the Kallax desk top (screws only, no glue: 3 × 6 × 140 into the Kallax end panel + ${2 * (nxTop - 1)} × 5 × 80 along the edges), propped at the wall end until the posts are under it. Underside ${r1(topY)} cm.`,
     });
     if (backPanel) {
-      box('top-back-rail', 'Top back lath (under the top board)', 'housing', 'lath', 4, [HI + 2 * sk, lathW, backPD], [0, topY - lathW / 2, backPD / 2], {
-        notes: 'Between the back posts, screwed up into the top board: holds the back panel at the top.',
+      box('top-back-rail', 'Top back lath (under the top board)', 'housing', 'stick-thin', 6, [HI + 2 * sk, lw, backPD], [0, topY - lw / 2, backPD / 2], {
+        notes: 'Thin is fine. Between the back posts, 3 × 4 × 50 up into the top board: holds the back panel at the top.',
       });
-      box('back-panel', `Back panel (${bt * 10} mm, onto the frame from the front)`, 'housing', 'ply6', 4, [HI + 2 * sk + 6, sideH - Bb, bt], [0, (Bb + sideH) / 2, lathT + bt / 2], {
-        notes: 'Screwed from the front onto the back posts, the top back beam and the base back beam (3.5 × 25 every 10 cm): no need to reach behind. Diagonals equal first: it squares the whole frame.',
+      box('back-panel', `Back panel (${bt * 10} mm, onto the frame from the front)`, 'housing', 'ply6', 6, [HI + 2 * sk + 2 * lw, sideH - Bb, bt], [0, (Bb + sideH) / 2, lathT + bt / 2], {
+        notes: 'Screwed from the front onto the back posts, the top lath and the base back beam (3.5 × 25 every 10 cm): no reaching behind. Diagonals equal first: it squares the frame.',
       });
     }
   } else {
@@ -360,7 +445,7 @@ export const wallBed: DesignGenerator = (params) => {
     const deep = t + shelfT + kallaxTop + 4.5;
     for (const [k, z] of [3, D / 2, D - 3].entries()) {
       knuckle(`kallax-bolt-${k + 1}`, 'Extra-long screw, top board → Kallax end panel', 'housing', 'long-screw-140', 3, deep, 0.5, [W / 2 + 2.1, topY + t - deep / 2, z], {
-        rotation: [0, 0, 0], tags: ['housing', 'hardware'], color: '#7d7f83',
+        rotation: [0, 0, 0], tags: ['housing', 'hardware', 'screw'], color: '#ff7a1a',
         notes: `Through the top board, the desk top and the Kallax top, then ~4.5 cm down into the solid edge of the Kallax end panel (it's ${kallaxTop} cm thick). Pre-drill 4 mm all the way.`,
       });
     }
@@ -368,7 +453,7 @@ export const wallBed: DesignGenerator = (params) => {
       for (const z of [3, D - 3]) {
         n++;
         knuckle(`kallax-screw-${n}`, 'Long screw, top board → Kallax', 'housing', 'long-screw', 3, 8, 0.45, [x, topY + t - 4, z], {
-          rotation: [0, 0, 0], tags: ['housing', 'hardware'], color: '#7d7f83',
+          rotation: [0, 0, 0], tags: ['housing', 'hardware', 'screw'], color: '#ff7a1a',
           notes: `Through the top board (${t}) + the honeycomb desk top on the Kallax (${shelfT}) into the Kallax top (${kallaxTop}), both at their solid edge strips. Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge: only the edge strips of a Kallax board are solid (honeycomb inside)'}.`,
         });
       }
@@ -428,6 +513,15 @@ export const wallBed: DesignGenerator = (params) => {
   const endW = beams ? BW : BW - 2 * t;
   const endNote = beams ? 'Over the beam ends, full width: glue + 2 × 6 × 80 mm screws into each beam end (+ the corner brackets inside).' : 'Between the rails.';
   onBed(box('bed-end-head', 'Bed frame head end (bottom when up)', 'bed', 'ply18', 4, [endW, t, fh], [0, yb + t / 2, D - fh / 2], { notes: `${endNote} Stands on the base top when the bed is up.` }));
+  if (beams) {
+    let bn = 0;
+    for (const side of [-1, 1]) {
+      for (const dz of [-fh / 4, fh / 4]) {
+        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - railT / 2), yb, D - fh / 2 + dz], 'y', 1, 8, 'bed'));
+        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - railT / 2), yb + BL, D - fh / 2 + dz], 'y', -1, 8, 'bed'));
+      }
+    }
+  }
   onBed(box('bed-end-foot', 'Bed frame foot end (top when up)', 'bed', 'ply18', 4, [endW, t, fh], [0, yb + BL - t / 2, D - fh / 2], { notes: endNote }));
   // head panel: fills the recess at the head end so the hinges' bed leaves sit flush with the frame front
   const hpLayers = r >= t ? 1 : Math.max(1, Math.round(r / thin));
@@ -444,6 +538,7 @@ export const wallBed: DesignGenerator = (params) => {
     const y1 = yb + BL - t - slatW / 2 - 2;
     for (let i = 0; i < slatN; i++) {
       const y = slatN > 1 ? y0 + slatW / 2 + ((y1 - y0 - slatW / 2) * i) / (slatN - 1) : (y0 + y1) / 2;
+      for (const sx of [-1, 1]) onBed(screw(`screw-plate-${i + 1}-${sx < 0 ? 'l' : 'r'}`, 'screw-3x25', 12, [sx * (BW / 2 - railT - 15), y, zr], 'z', -1, 2.5, 'bed'));
       onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - t - slatT / 2], {
         material: pine, notes: `From the old bed, in their place ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate is screwed to them from the desk side.`,
       }));
@@ -463,6 +558,12 @@ export const wallBed: DesignGenerator = (params) => {
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 0.3, 4.6], [x, Bb + 0.15, P[1] + 2.6], { color: '#9a9ca0', material: undefined, bom: false });
     onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, P[0] + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
+    for (const dx of [-3.5, 0, 3.5]) {
+      for (const d of [-1.2, 1.2]) {
+        screw(`screw-hinge-${i + 1}-f${dx}${d}`, 'screw-5x50', 13, [x + dx, Bb + 0.3, P[1] + 2.6 + d], 'y', -1, 5, 'bed');
+        onBed(screw(`screw-hinge-${i + 1}-b${dx}${d}`, 'screw-4x25', 13, [x + dx, P[0] + 2.6 + d, D + 0.3], 'z', -1, 2.5, 'bed'));
+      }
+    }
   }
 
   // ---------- 7. bed legs: standard wall bed folding legs (bought: leg + its own swing hinge on a mounting plate). Bed up:
@@ -517,6 +618,16 @@ export const wallBed: DesignGenerator = (params) => {
     notes: `Top edge exactly at ${r1(yq)} cm when the bed is up: the desk lands on its ${r1(legH)} cm legs, top at ${r1(deskH)} cm.`,
   }));
   onBed(box('box-top', 'Desk box top', 'desk', 'ply18', 5, [boxIn, t, bzD], [0, boxTop + t / 2, bz0 + bzD / 2]));
+  {
+    let dn = 0;
+    for (const side of [-1, 1]) {
+      // box side → beam (from inside the box), and from the box side's free front part into the tray front + box top
+      for (const k of [0, 1, 2, 3]) onBed(screw(`screw-box-${++dn}`, 'screw-4x50', 15, [side * (BW / 2 - railT - t), boxBot + 5 + ((boxH - 10) * k) / 3, zr + Math.min(0.6, r / 2)], 'x', side as 1 | -1, 5, 'desk'));
+      for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, D + 3], [boxTop + t / 2, zq - 3]] as const) {
+        onBed(screw(`screw-box-${++dn}`, 'screw-4x40', 15, [side * (BW / 2 - railT), y, z], 'x', (-side) as 1 | -1, 4, 'desk'));
+      }
+    }
+  }
   onBed(knuckle('desk-hinge', 'Desk piano hinge', 'desk', 'piano-hinge', 6, dw, 0.4, [0, yq, zq + 0.4], { notes: 'Screws 3.5 × 16 mm every ~8 cm on both leaves.' }));
   // desk locks: 2 turn buttons on the box top's front edge, turned down over the folded desk (a positive lock)
   for (const side of [-1, 1]) {
@@ -743,6 +854,13 @@ export const wallBed: DesignGenerator = (params) => {
     keepSlats ? { ok: true, text: `Strength: the ${slatN} old slats carry the mattress as in the old bed; the plate under them only closes the front and carries the desk box + screen` } : { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
     { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
     { ok: deskLockKg <= 25, text: `Strength: bed down, the folded desk hangs on its 2 turn buttons: ~${Math.round(deskLockKg)} kg each when the bed lands. The tray's stuff ends up on the fixed tray front, not on the desk. A positive lock, so nothing drops even if something is stored behind the desk` },
+    ...(frameFirst ? [(() => {
+      // a cross beam between two dividers, someone's weight (60 kg) in the middle of the span
+      const span = bayW + t;
+      const I = (stickT ** 4) / 12;
+      const sigma = (((60 * g * span) / 4) * (stickT / 2)) / I / 100; // N/mm²
+      return { ok: sigma <= 12, text: `Strength: base beams ${stickT * 10} × ${stickT * 10} between the dividers (${r1(span)} cm), 60 kg on the middle: ~${r1(sigma)} N/mm² (pine takes 30–40). ${stickT < 4 ? '30 × 30 works; 40 × 40 is better' : 'Fine'}` };
+    })()] : []),
     { ok: perHinge <= 30, text: `Strength: while lifting, each hinge holds ~${Math.round(perHinge)} kg (a 100 mm heavy hinge takes ~40+)` },
     { ok: deskEdgeKg <= 8, text: `Opening the desk (Heli): ~${r1(deskKg)} kg desk + legs, at most ~${r1(deskEdgeKg)} kg at its front edge; turn the 2 buttons, pull the knob` },
   ];
@@ -756,42 +874,30 @@ export const wallBed: DesignGenerator = (params) => {
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
   const frameRules: [RegExp, number][] = [
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
-    [/^spacer-right-/, 2],
-    [/^spacer-left-/, 3],
-    [/^base-bottom$/, 4],
-    [/^base-end-/, 5],
-    [/^base-divider-/, 6],
-    [/^side-rail-(left|right)$/, 7],
-    [/^base-back-beam$/, 8],
-    [/^base-hinge-beam$/, 9],
-    [/^base-front-beam$/, 10],
-    [/^base-top$/, 11],
-    [/^bed-rest-/, 12],
-    [/^top-back-rail$/, 13],
-    [/^back-panel$/, 14],
-    [/^side-rail-.*-light$/, 15],
-    [/^side-(left|right)$/, 16],
-    [/^(cover-|bed-lock-.*-keeper$)/, 17],
-    [/^(bed-rail|bed-end|bed-corner)/, 18],
-    [/^leg-/, 19],
-    [/^slat-/, 20],
-    [/^(bed-plate|bed-head-panel)/, 21],
-    [/^hinge-/, 22],
-    [/^bed-(lock|handle)/, 23],
-    [/^box-side-/, 24],
-    [/^tray-/, 25],
-    [/^box-top$/, 26],
-    [/^(desk-top|desk-hinge)$/, 27],
-    [/^desk-leg/, 28],
-    [/^(desk-catch|desk-knob)/, 29],
-    [/^(monitor|vesa-mount)-/, 30],
-    [/^(desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 31],
-    [/^(mattress|duvet|pillow|strap)/, 32],
+    [/^(spacer-|post-bracket-|kallax-bracket-)/, 2],
+    [/^(base-bottom|base-end-|base-divider-)/, 3],
+    [/^side-rail-(left|right)$/, 4],
+    [/^(base-.*-beam|beam-bracket-)/, 5],
+    [/^(base-top|bed-rest-)/, 6],
+    [/^(top-back-rail|back-panel)$/, 7],
+    [/^(side-rail-.*-light|side-(left|right)$|rail-bracket-)/, 8],
+    [/^(cover-|bed-lock-.*-keeper$)/, 9],
+    [/^(bed-rail|bed-end|bed-corner)/, 10],
+    [/^leg-/, 11],
+    [/^(slat-|bed-plate|bed-head-panel)/, 12],
+    [/^hinge-/, 13],
+    [/^bed-(lock|handle)/, 14],
+    [/^(box-side-|tray-|box-top$)/, 15],
+    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob)/, 16],
+    [/^(monitor|vesa-mount|desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 17],
+    [/^(mattress|duvet|pillow|strap)/, 18],
   ];
+
 
   const stepOf = (p: DesignPart): number => {
     const id = p.id;
     if (frameFirst) {
+      if (id.startsWith('screw-')) return p.step; // screws carry their own step
       const rule = frameRules.find(([re]) => re.test(id));
       return rule ? rule[1] : p.step;
     }
@@ -906,66 +1012,123 @@ export const wallBed: DesignGenerator = (params) => {
       '**Nothing** goes into the walls',
       '**Top board** onto the Kallax desk top',
       'Push it against the **lip**',
-      `**3 × 6 × 140** above the Kallax end panel`,
-      `**${2 * (nxTop - 1)} × 5 × 80** along both edges, 3 cm in`,
+      '**3 long screws** above the Kallax end panel',
+      `**${2 * (nxTop - 1)} screws** along both edges, 3 cm in`,
       '**Prop** the wall end for now',
     ] },
-    { title: 'Posts: Kallax side', text: [
-      '**2 posts** under the top board',
-      'Front post flush with the **Kallax front**',
-      '**5 × 70** into the Kallax, near its edges',
-      'Screw **down** through the top board',
+    { title: 'The 4 posts', text: [
+      '**Front posts** ★ thick, **back posts** thin',
+      'Kallax side: against the **Kallax**',
+      `Wall side: **${r1(wallGap)} cm+** off the wall`,
+      '**Bracket** on top of each post',
+      '**2 screws** down through the top board',
+      'Kallax posts: **2 brackets** into the Kallax',
+      '**Plumb** with a level, then the **prop** out',
+      '🔩 **32 × 4 × 16** for the 8 brackets',
     ] },
-    { title: 'Posts: wall side', text: [
-      `**2 posts**, ${fT(wallGap)} off the window wall`,
-      '**Plumb** them with a level',
-      'Screw **down** through the top board',
-      'Take the **prop** away: it stands',
+    { title: 'Base bottom + dividers', text: [
+      '**Thin bottom** on the floor',
+      '**2 end dividers** against the posts',
+      `**${bays - 1} middle dividers**, bays ${fT(bayW)}`,
+      '**Clamp** them, the beams fix them later',
     ] },
-    { title: 'Base bottom', text: ['**Thin bottom** sheet on the floor', 'Between the posts, square'] },
-    { title: 'End dividers', text: ['**2 thick end dividers**, front to back', 'Against the **posts**, on the bottom'] },
-    { title: 'Middle dividers', text: [`**${bays - 1} thick dividers**, front to back`, `**Bays** ${fT(bayW)} wide`, 'Hold them with a **clamp** for now'] },
-    { title: 'Side rails', text: ['**Side rails** inside the posts', `Top at ${fT(Bb - sk)} from the floor`, '**2 × 5 × 70** into each post'] },
-    { title: 'Back beam', text: ['**Back beam** between the side rails', 'Flush with the **back posts**', 'Screw through the rails'] },
-    { title: 'Hinge beam', text: [`**Hinge beam**, ${fT(D)} from the back`, 'Level with the **side rails**', 'Screw through rails + onto **dividers**'] },
-    { title: 'Front beam', text: ['**Front beam** at the front', 'Screw through rails + onto **dividers**', 'Now the dividers are **fixed**'] },
-    { title: 'Base top', text: ['**Thin top** onto rails and beams', '**Glue** + brad nails'] },
-    { title: 'Bed rest strips', text: ['**4 strips** along the front', `**11 cm gaps** for the 3 hinges`, 'Glue + **4 × 30**'] },
-    { title: 'Top back lath', text: ['**Lath** under the top board, at the back', 'Between the **back posts**', 'Screw **up** into the top board'] },
-    { title: 'Back panel', text: ['**Back panel** in from the front', 'Onto back posts + **laths**', '**Diagonals** equal, then screw', '**3.5 × 25** every 10 cm'] },
-    { title: 'Side frame rails', text: ['**1 rail** between each pair of posts', `At ${fT(Bb + 50)} (reading lights)`] },
-    { title: 'Side skins', text: ['**Thin skins** on the inside', `Exactly ${fT(HI)} apart`, '**Glue** + brad nails'] },
-    { title: 'Cover strips + bolt holes', text: ['**Cover strips** on the front posts', `**Ø 12 holes** at ${fT(lockY)}`, '**Strike plates** in the holes'] },
+    { title: 'Side rails', text: [
+      '**Side rails** ★ inside the posts',
+      `Top at ${fT(Bb - sk)} from the floor`,
+      '**2 screws** through the rail into each post',
+      '**2 screws** down into the end divider',
+    ] },
+    { title: 'Cross beams', text: [
+      '**Back beam** (thin), flush with the back posts',
+      `**Hinge beam** ★ at ${fT(D)} from the back`,
+      '**Front beam** ★ at the front',
+      '**Bracket** at each end, on top',
+      '**Screw down** into every divider',
+      '🔩 **24 × 4 × 16** for the brackets',
+    ] },
+    { title: 'Base top + bed rest strips', text: [
+      '**Thin top**: glue + **brad nails**',
+      '**4 strips** along the front',
+      '**11 cm gaps** for the 3 hinges',
+      '**2 screws** per strip, into the beams',
+    ] },
+    { title: 'Back panel', text: [
+      '**Lath** under the top board, between the back posts',
+      '**3 screws** up into the top board (4 × 40)',
+      '**Back panel** in from the front',
+      '**Diagonals** equal, then screw',
+      'Screws every **10 cm** into posts + lath',
+    ] },
+    { title: 'Side rails + skins', text: [
+      '**Rail** between the posts, behind each skin',
+      '**Screw** through the front post, **bracket** at the back',
+      '**Thin skins** on the inside',
+      `Exactly ${fT(HI)} apart`,
+      '**Glue** + **brad nails**',
+      '🔩 **8 × 4 × 16** for the brackets',
+    ] },
+    { title: 'Cover strips + bolt holes', text: [
+      '**Cover strips** on the front: glue + brad nails',
+      `**Ø 12 holes** at ${fT(lockY)}, into the front posts`,
+      '**Strike plates** in the holes (4 × 16)',
+    ] },
     { title: 'Bed frame, lying in front', state: 'bed', text: [
       "**Old beams** where they'll lie",
       'Head end on the **bed rest strip**',
-      '**Prop** the foot end for now',
+      '**Prop** the foot end',
       '**End boards** over the beam ends',
-      'Glue + **6 × 80** + corner brackets',
+      '**2 screws** into each beam end + glue',
+      '**Corner bracket** in each corner',
+      '🔩 **16 × 4 × 16** for the brackets',
     ] },
-    { title: 'Bed legs', state: 'bed', text: ['**2 legs** on the beam front edges', 'At the **foot end**', 'Per the **legs\' instructions**', 'Take the **prop** away'] },
-    { title: 'Slats', state: 'bed', text: [`**${slatN} old slats** in their place`, 'Like in the **old bed**'] },
-    { title: 'Plate + head panel', state: 'bed', text: ['**Plate** under the slats (desk side)', 'Screw it into **every slat**', '**Head panel** at the head end'] },
+    { title: 'Bed legs', state: 'bed', text: ['**2 legs** on the beam front edges', 'At the **foot end**', "Screws: per the **legs' instructions**", 'Take the **prop** away'] },
+    { title: 'Slats, plate, head panel', state: 'bed', text: [
+      `**${slatN} old slats** in their place`,
+      '**Plate** under the slats (desk side)',
+      '**2 screws** into every slat',
+      '**Head panel** at the head end: glue',
+    ] },
     { title: 'Tip it up, hinges', text: [
       '**2 people**: tip the bed up',
       'Onto the **base**, flush at the front',
       '**Prop** it',
       '**3 hinges** in the strip gaps',
-      'Fixed leaf into the **hinge beam**',
-      'Bed leaf on the **head panel**',
+      'Fixed leaf: **6 screws** into the hinge beam',
+      'Bed leaf: **6 screws** into the head panel',
       '**Swing** down and up slowly',
     ] },
-    { title: 'Bolts + handle', text: [`**2 slide bolts** at ${fT(lockY)}`, 'Bolts through the **beams** into the posts', '**Handle** in the middle, just below', '**Always bolted** when the bed is up'] },
-    { title: 'Desk box sides', text: ['Bed **up and bolted**', '**2 box sides** inside the beams', '**4 × 50** through them into the beams'] },
-    { title: 'Tray', text: ['**Tray bottom** (thin) between the sides', '**Tray front** on top of it', 'Glue + **4 × 40**'] },
-    { title: 'Box top', text: ['**Box top** between the sides', 'Glue + **4 × 40**'] },
-    { title: 'Desk', text: ['**Piano hinge** on the tray front', '**Desk top** on the hinge', '**3.5 × 16** every 8 cm'] },
-    { title: 'Desk legs', text: ['**Folding legs** near the front corners', '**Staggered**: they fold side by side'] },
-    { title: 'Desk locks + knob', text: ['**2 turn buttons** on the box top', '**Knob** on the desk, below the legs'] },
-    { title: 'Screen', text: ['**VESA mount** through the plate', 'Into a **slat** behind it', `**Screen** on it, bottom at ${fT(mBot)}`] },
-    { title: 'Sockets + lights', text: ['**Bed sockets** on the back panel', '**Reading lights** on the side skins', '**Desk strip** + LED in the box', '**One cable**, loop at the hinge line'] },
+    { title: 'Bolts + handle', text: [
+      `**2 slide bolts** at ${fT(lockY)} (4 × 16)`,
+      'Bolts through the **beams** into the posts',
+      '**Handle** in the middle, just below',
+      '**Always bolted** when the bed is up',
+    ] },
+    { title: 'Desk box', text: [
+      'Bed **up and bolted**',
+      '**2 box sides** inside the beams',
+      '**4 screws** each into the beams',
+      '**Tray bottom** (thin) + **tray front**',
+      '**Box top**',
+      '**Screws** through the sides into both',
+    ] },
+    { title: 'Desk', text: [
+      '**Piano hinge** on the tray front',
+      '**Desk top** on it (3.5 × 16 every 8 cm)',
+      '**Folding legs** near the front corners',
+      '**2 turn buttons** on the box top (4 × 30)',
+      '**Knob** on the desk',
+    ] },
+    { title: 'Screen, sockets, lights', text: [
+      '**VESA mount** through the plate into a slat',
+      `**Screen** on it, bottom at ${fT(mBot)}`,
+      '**Bed sockets** on the back panel',
+      '**Reading lights** on the side skins',
+      '**Desk strip** + LED in the box',
+      '**One cable**, loop at the hinge line',
+    ] },
     { title: 'Mattress + bedding', state: 'bed', text: ['**Mattress** in, **duvet** + **pillow** on', '**2 straps** for when it goes up', 'Spare bedding in the **bays**'] },
   ];
+
   const steps = frameFirst ? frameSteps : panelSteps;
 
 
@@ -991,7 +1154,15 @@ export const wallBed: DesignGenerator = (params) => {
     stock,
     steps,
     checks,
-    extras: [
+    extras: frameFirst ? [
+      { name: 'Wood screws 4 × 16 mm', qty: `${parts.filter((p) => p.stock === 'angle-bracket').length * 4 + 16}`, note: 'angle brackets (4 each), bolts, strike plates' },
+      { name: 'Wood screws 3.5 × 16 mm', qty: '~25', note: 'piano hinge, sockets, lights' },
+      { name: 'Brad nails 25 mm', qty: '1 box', note: 'thin skins, base top, cover strips' },
+      { name: 'Wood glue (D3)', qty: '500 ml' },
+      { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
+      { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
+      { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the base' },
+    ] : [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
       { name: 'Wood screws 4 × 16 mm', qty: '~60', note: 'angle brackets, handle, knob' },
       { name: 'Wood screws 4 × 25 mm', qty: '18', note: 'bed leaves of the 3 hinges (head panel + plate)' },

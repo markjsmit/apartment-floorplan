@@ -44,6 +44,18 @@
       "default": true,
       "description": "built in place, frame first (Mark 29 Nov): top board + 4 posts, base frame (rails, hinge beam, thick dividers), then thin skins screwed on from the front / inside; false = 18 mm panel boxes"
     },
+    "stickThick": {
+      "default": 4,
+      "description": "★ the thick battens (front posts, base side rails, hinge + front beam): 3–4 cm square, thicker is better"
+    },
+    "stickThinWidth": {
+      "default": 3,
+      "description": "thin battens (back posts, laths, small rails): width, anything 3–4 cm"
+    },
+    "stickThinThickness": {
+      "default": 3,
+      "description": "thin battens: thickness, anything 1.5–4 cm"
+    },
     "mattressWidth": {
       "default": 90
     },
@@ -315,7 +327,8 @@
     "Built IN PLACE, NOTHING into the walls (Mark, 29 Nov): the storage room is already built, nothing big fits through its door. Living room: base box + desk unit (small). Storage room: spacers (right into the Kallax, left only wedged with felt), base, side panels screwed from inside, lath frame + back panel from the front, top board from above (6 screws into the Kallax); the bed built lying in its own spot and tipped up. Held by the Kallax + its own base.",
     "Frame first (Mark, 29 Nov): 1) top board onto the honeycomb desk top on the Kallax (screws only, no glue so it stays removable: 3 × 6 × 140 deep into the Kallax end panel + 5 × 80 along the solid edge strips); 2) 4 posts (Kallax side screwed into the Kallax, wall side only against the wall), 3) base frame: side rails at ~28 cm, hinge beam, front + back beams on thick 18 mm dividers, 4) back panel from the front onto the back posts, 5) thin side skins + covers.",
     "Skirting boards stay (rental, Mark 29 Nov): the whole build keeps 1.5 cm off the window wall and the back wall; in the room the item sits at offset 1.5 / gap 1.5. Its front is then 1.5 cm further out than a Kallax standing flat against the wall (probably flush, since the Kallax stands in front of the skirting too).",
-    "Mark has bought the bed legs (30 cm) and desk legs (75 cm): both black."
+    "Mark has bought the bed legs (30 cm) and desk legs (75 cm): both black.",
+    "Timber (Mark, 29 Nov): whatever battens the shop has between 1.5 × 3 and 4 × 4 cm. ★ thick (prefer 4 × 4): front posts, base side rails, hinge + front beam. Thin (anything): back posts, laths, small rails. Posts hang on angle brackets (top board, Kallax). Every screw is drawn (orange) where it goes, brackets amber."
   ],
   "usedIn": [
     {

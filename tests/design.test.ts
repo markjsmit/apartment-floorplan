@@ -17,7 +17,8 @@ describe('guest wall bed design', () => {
     const asset = bundle.furniture['design/guest-wall-bed'];
     expect(asset).toBeDefined();
     const resolved = resolveAsset(asset, resolveParams(asset, { params: {} }));
-    expect(resolved.parts.length).toBe(design.parts.length);
+    // the screws stay out of the house
+    expect(resolved.parts.length).toBe(design.parts.filter((p) => !p.tags?.includes('screw')).length);
     expect(resolved.states.map((s) => s.id)).toEqual(['folded', 'desk', 'bed']);
     expect(generators['design:wall-bed']).toBeDefined();
   });
@@ -163,7 +164,7 @@ describe('cut list and shopping', () => {
   });
 
   it('counts timber lengths and hardware', () => {
-    const t = timberLengths(design, 'pine-spacer');
+    const t = timberLengths(design, 'stick-thick');
     expect(t.lengths).toBeGreaterThanOrEqual(1);
     // already bought (Mark): listed under 'We have'
     const hinges = hardwareList(design, 'owned').find((h) => h.stock.id === 'hinge-heavy')!;
