@@ -287,12 +287,12 @@ export const wallBed: DesignGenerator = (params) => {
         if (k === 'front') {
           // front: a second pillar beside the post (both 0.6 back from the front), so the front board over the side zone
           // is held on both edges. Kallax side: on the inside (the skin + base rail fix to it); window side: on the outside.
-          const pw = lw;
           const room = W / 2 - (HI / 2 + sk) - w; // the side zone beside the post
-          if (room >= pw - 0.01) {
+          const pw = Math.min(lw, Math.floor(room * 10) / 10); // a standard batten, or a thinner one (≥ 1.5) if that's all that fits
+          if (pw >= 1.5) {
             const pxIn = side > 0 ? HI / 2 + sk + pw / 2 : -(W / 2 - pw / 2);
-            box(`pillar-${s}-front`, `Front pillar ${s}, beside the post (floor → top board)`, 'housing', 'stick-thin', 2, [pw, topY, pw], [pxIn, topY / 2, z], {
-              notes: `A standard ${pw} × ${pw} batten, ${sk} cm back from the front like the post (the front board covers both). ${r1(room - pw)} cm to the post: 5 × 4 × 50 through it into the post.`
+            box(`pillar-${s}-front`, `Front pillar ${s}, beside the post (floor → top board)`, 'housing', 'stick-thin', 2, [pw, topY, lw], [pxIn, topY / 2, z], {
+              notes: `A ${pw} × ${lw} batten, ${sk} cm back from the front like the post (the front board covers both). ${r1(room - pw)} cm to the post: 5 × 4 × 50 through it into the post.`
                 + (side > 0 ? ' The side skin is nailed onto it.' : ` ${r1(wallGap)} cm off the window wall (skirting).`),
             });
             const sx = side > 0 ? HI / 2 + sk : -(W / 2);
@@ -550,7 +550,7 @@ export const wallBed: DesignGenerator = (params) => {
   const hp = 10; // head panel: closes the recess at the head end, the hinges screw onto it
   onBed(box('bed-plate', keepSlats ? 'Bed plate (the bed front: under the slats, on the desk side)' : 'Bed plate (the mattress lies on it), set inside the frame', 'bed', 'ply18', 4, [BW - 2 * railT, BL - 2 * t, t], [0, bedY, zr - t / 2], {
     notes: keepSlats
-      ? `Against the old slats from the desk side, between the beams (${r1(r)} cm in from their front edges): screws up into every slat + glue blocks to the beams. The slats carry the mattress as in the old bed; the plate closes the bed front and carries the desk box, screen and handle. ~10 vent holes Ø 3 cm.`
+      ? `Against the old slats from the desk side, between the beams (${r1(r)} cm in from their front edges). Held by the beams only: 6 × 5 × 70 through each beam into its edge (pre-drill 3 mm, centred on the 18 mm edge). Not screwed to the slats: they stay as they are. The slats carry the mattress as in the old bed; the plate closes the bed front and carries the desk box, screen and handle. ~10 vent holes Ø 3 cm.`
       : beams
       ? `Replaces the slats: lies on the beams' slat ledges, ${r1(slatDrop)} cm below their top. Screw it down onto the ledges every 20 cm. ~20 vent holes Ø 3 cm in the middle. Its underside shows in the recess when the bed is up: best face there.`
       : `Between the rails and ends, ${r1(r)} cm up from their front edges: glue + 4 × 50 screws through the rails and ends every 15 cm. ~20 vent holes Ø 3 cm in the middle. Its front face shows in the recess when the bed is up: best face there.`,
@@ -595,10 +595,17 @@ export const wallBed: DesignGenerator = (params) => {
     const y1 = yb + BL - t - slatW / 2 - 2;
     for (let i = 0; i < slatN; i++) {
       const y = slatN > 1 ? y0 + slatW / 2 + ((y1 - y0 - slatW / 2) * i) / (slatN - 1) : (y0 + y1) / 2;
-      for (const sx of [-1, 1]) onBed(screw(`screw-plate-${i + 1}-${sx < 0 ? 'l' : 'r'}`, 'screw-3x25', 12, [sx * (BW / 2 - railT - 15), y, zr], 'z', -1, 2.5, 'bed'));
       onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - t - slatT / 2], {
-        material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate is screwed to them from the desk side.`,
+        material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate lies against them (screwed to the beams, not to them).`,
       }));
+    }
+  }
+  // the plate hangs on the 2 beams only (the beams are the frame's only solid parts): screws through each beam into its edge
+  if (beams) {
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 6; k++) {
+        onBed(screw(`screw-plate-${side < 0 ? 'l' : 'r'}-${k + 1}`, 'screw-5x70', 12, [side * (BW / 2), yb + t + 15 + ((BL - 2 * t - 30) * k) / 5, zr - t / 2], 'x', (-side) as 1 | -1, 7, 'bed'));
+      }
     }
   }
   for (const [i, [cx, cy]] of [[-1, 0], [1, 0], [-1, 1], [1, 1]].entries()) {
@@ -610,7 +617,7 @@ export const wallBed: DesignGenerator = (params) => {
   // base top (in the strip's gap), bed leaf on the head panel; bed down = hinge closed, the leaves 2R apart.
   for (const [i, x] of hingeX.entries()) {
     knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, R, [x, P[0], P[1]], {
-      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: on the head panel, 4 × 25 into the head panel + plate behind it (pre-drill).`,
+      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: outer edge flush with the beam: its outer screws (5 × 50) straight into the beam, the others 4 × 25 into the head panel + plate (pre-drill).`,
       with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 0.3, 4.6], [x, Bb + 0.15, P[1] + 2.6], { color: '#9a9ca0', material: undefined, bom: false });
@@ -618,7 +625,8 @@ export const wallBed: DesignGenerator = (params) => {
     for (const dx of [-3.5, 0, 3.5]) {
       for (const d of [-1.2, 1.2]) {
         screw(`screw-hinge-${i + 1}-f${dx}${d}`, 'screw-5x50', 13, [x + dx, Bb + 0.3, P[1] + 2.6 + d], 'y', -1, 5, 'bed');
-        onBed(screw(`screw-hinge-${i + 1}-b${dx}${d}`, 'screw-4x25', 13, [x + dx, P[0] + 2.6 + d, D + 0.3], 'z', -1, 2.5, 'bed'));
+        const inBeam = beams && Math.abs(x + dx) > BW / 2 - railT + 0.4; // over the beam's front edge: a long one into the beam
+        onBed(screw(`screw-hinge-${i + 1}-b${dx}${d}`, inBeam ? 'screw-5x50' : 'screw-4x25', 13, [x + dx, P[0] + 2.6 + d, D + 0.3], 'z', -1, inBeam ? 5 : 2.5, 'bed'));
       }
     }
   }
@@ -941,10 +949,10 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(side-rail-.*-light|side-(left|right)$|side-cleat-|screw-(siderail|cleat|railtoe|skin)-)/, 9],
     [/^(cover-|bed-lock-.*-keeper$)/, 10],
     [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 11],
-    [/^leg-/, 12],
-    [/^(bed-plate|bed-head-panel|screw-plate-)/, 13],
-    [/^(hinge-|screw-hinge-)/, 14],
-    [/^bed-(lock|handle)/, 15],
+    [/^(bed-plate|bed-head-panel|screw-plate-)/, 12],
+    [/^(hinge-|screw-hinge-)/, 13],
+    [/^bed-(lock|handle)/, 14],
+    [/^leg-/, 15],
     [/^(box-side-|tray-|box-top$|screw-box-)/, 16],
     [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob)/, 17],
     [/^(monitor|vesa-mount|desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 18],
@@ -1152,15 +1160,15 @@ export const wallBed: DesignGenerator = (params) => {
       '**Corner bracket** in each corner',
       '🔩 **16 × 4 × 16** for the brackets',
     ] },
-    { title: 'Bed legs', state: 'bed', text: ['**2 legs** on the beam front edges', 'At the **foot end**', "Screws: per the **legs' instructions**", 'Take the **prop** away'] },
     { title: 'Plate + head panel', state: 'bed', text: [
       '**Plate** in from **below**, under the slats',
       '**Prop** it up against the slats',
-      '**2 screws** down through every slat',
+      '**6 screws** through each **beam** into it',
+      '**Not** into the slats',
       '**Head panel** at the head end: glue',
     ] },
     { title: 'Tip it up, hinges', text: [
-      '**2 people**: tip the bed up',
+      '**Prop** away, **2 people**: tip the bed up',
       'Onto the **base**, flush at the front',
       '**Prop** it',
       `**${r1(bp)} cm shims** both sides: bed centred`,
@@ -1177,6 +1185,13 @@ export const wallBed: DesignGenerator = (params) => {
       'Bolts through the **beams** into the posts',
       '**Handle** in the middle, just below',
       '**Always bolted** when the bed is up',
+    ] },
+    { title: 'Bed legs', text: [
+      'Bed **up and bolted**',
+      'Foot end is on top: **step ladder**',
+      '**2 legs** on the beam front edges',
+      "Screws: per the **legs' instructions**",
+      'Unbolt, swing down: legs **unfold**',
     ] },
     { title: 'Desk box', text: [
       'Bed **up and bolted**',
