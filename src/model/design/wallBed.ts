@@ -783,7 +783,7 @@ export const wallBed: DesignGenerator = (params) => {
       notes: `Inside the desk box: the folded desk closes in front of it (packed away when the bed is down). Bottom at ${r1(mBot)} cm, just above an open laptop (~${r1(laptopTop)}).`,
     }));
     onBed(box(`vesa-mount-${i + 1}`, `VESA mount ${i + 1}`, 'desk', 'vesa-mount', 10, [12, 12, mount], [x, (mBot + mTop) / 2, zr + mount / 2], {
-      color: '#3a3b3e', material: undefined, notes: panelFront ? 'Screwed through the panel into the screen rail behind it (an 18 mm strip from beam to beam): the screen hangs on the beams.' : 'Bolted through the bed plate (M5 + large washers): when the bed is down the screen hangs from it.',
+      color: '#3a3b3e', material: undefined, notes: panelFront ? 'M5 bolts into the T-nuts in the desk board (18 mm, held by the beams): the screen hangs on the beams, and the mount comes off any time.' : 'Bolted through the bed plate (M5 + large washers): when the bed is down the screen hangs from it.',
     }));
   }
   // ---------- the bed front (panel mode): 18 mm strips in the cable space, screwed through the beams; the 6 mm panel
@@ -796,14 +796,13 @@ export const wallBed: DesignGenerator = (params) => {
     const strips: [string, string, number, number, number][] = [
       // id, name, y from, y to, half width
       ['bed-strip-head', 'Head strip (the hinges screw into it)', yb + t, yb + t + hp, iw / 2],
-      ['bed-strip-screen', 'Screen rail (the VESA mount screws into it)', (mBot + mTop) / 2 - 6, (mBot + mTop) / 2 + 6, bx],
       ['bed-strip-handle', 'Handle strip (the bar handle screws into it)', handleY - 4, handleY + 4, iw / 2],
       ['bed-strip-foot', 'Foot strip', yb + BL - t - 6, yb + BL - t, iw / 2],
     ];
     let sn2 = 0;
     for (const [id, name, y0, y1, hw] of strips) {
       onBed(box(id, name, 'bed', 'ply18', 12, [2 * hw, y1 - y0, sT], [0, (y0 + y1) / 2, sz], {
-        notes: `${r1(y1 - y0)} cm wide strip of 18 mm plywood across the cable space, ${id === 'bed-strip-screen' ? 'between the desk box sides: 2 × 6 × 80 through each beam + box side into its ends' : 'beam to beam: 2 × 5 × 70 through each beam into its ends'}. The panel screws onto it.`,
+        notes: `${r1(y1 - y0)} cm wide strip of 18 mm plywood across the cable space, ${id === 'bed-strip-screen' ? 'between the desk box sides: 2 × 6 × 80 through each beam + box side into its ends. 4 M5 T-nuts hammered into its back (VESA 75 / 100 pattern) before the panel goes on: the mount bolts in from the front with M5 bolts, the screen hangs on the beams' : 'beam to beam: 2 × 5 × 70 through each beam into its ends'}. The panel screws onto it.`,
       }));
       for (const side of [-1, 1]) {
         for (const dy of [-(y1 - y0) / 4, (y1 - y0) / 4]) {
@@ -823,15 +822,17 @@ export const wallBed: DesignGenerator = (params) => {
         for (let k = 0; k < n; k++) onBed(screw(`screw-bedstrip-${++sn2}`, 'screw-5x70', 12, [side * (BW / 2), y0 + ((y1 - y0) * (k + 0.5)) / n, sz], 'x', (-side) as 1 | -1, 7, 'bed'));
       });
     }
+    // inside the desk box: ONE 18 mm board between the box sides, flush with the beams' fronts (Mark: screw anything into it
+    // later). Held by the beams: through each beam + box side into its edges. The screen bolts into T-nuts in its back.
+    onBed(box('bed-desk-board', 'Desk board (18 mm, the back of the desk box)', 'bed', 'ply18', 12, [2 * bx, boxTop - boxBot, t], [0, (boxBot + boxTop) / 2, D - t / 2], {
+      notes: `Fills the desk box back, flush with the beams' fronts (best face out): 4 × 6 × 80 through each beam + box side into its edges. 4 M5 T-nuts hammered into its back (VESA 75 / 100, screen centre at ${r1((mBot + mTop) / 2)} cm) before it goes in: the screen mount bolts in from the front. Screw anything else into it later. A small notch in its bottom edge, right: the desk cable comes out there.`,
+    }));
     for (const side of [-1, 1]) {
-      onBed(box(`bed-strip-${side < 0 ? 'l' : 'r'}-box`, `Side strip ${side < 0 ? 'left' : 'right'} inside the desk box`, 'bed', 'ply18', 12, [4, boxTop - boxBot, sT], [side * (bx - 2), (boxBot + boxTop) / 2, sz], {
-        notes: 'Against the desk box side, in the cable space: 2 × 4 × 40 through it into the box side. The panel piece inside the box screws onto it.',
-      }));
+      for (let k = 0; k < 4; k++) onBed(screw(`screw-bedstrip-${++sn2}`, 'screw-6x80', 12, [side * (BW / 2), boxBot + 6 + ((boxTop - boxBot - 12) * k) / 3, D - t / 2], 'x', (-side) as 1 | -1, 8, 'bed'));
     }
     // the panel: 3 pieces (head side of the box, inside the box, foot side), flush with the beams' fronts
     const pieces: [string, string, number, number, number][] = [
       ['bed-plate', 'Bed front panel, head piece (6 mm, decorative)', yb + t, boxBot, iw / 2],
-      ['bed-plate-box', 'Bed front panel, inside the desk box (6 mm)', boxBot, boxTop, bx],
       ['bed-plate-foot', 'Bed front panel, foot piece (6 mm, decorative)', boxTop + t, yb + BL - t, iw / 2],
     ];
     let pn = 0;
@@ -839,8 +840,6 @@ export const wallBed: DesignGenerator = (params) => {
       onBed(box(id, name, 'bed', 'ply6', 12, [2 * hw, y1 - y0, sk], [0, (y0 + y1) / 2, D - sk / 2], {
         notes: id === 'bed-plate'
           ? `Flush with the beams' fronts, ${r1(pT - sk)} cm off the slats: the cables lie in between (the slats keep the mattress off them; reach them between the slats with the mattress off). 3.5 × 25 into the strips every ~25 cm. Ø 15 hole just above the head strip, right side: the desk lead comes in there.`
-          : id === 'bed-plate-box'
-          ? 'Between the desk box sides. 3.5 × 25 into the screen rail + the side strips. Ø 15 hole low on the right: the desk lead comes into the box there.'
           : 'Flush with the beams\' fronts. 3.5 × 25 into the strips every ~25 cm.',
       }));
       for (const side of [-1, 1]) {
@@ -909,9 +908,10 @@ export const wallBed: DesignGenerator = (params) => {
   const headHoleY = yb + t + hp + 3;
   const gapZ = (hingeBeamZ + fbT / 2 + BD - fbT) / 2;
   if (panelFront) {
-    cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, yq + 5, cZ], true, 'In the cable space next to the right side strip, flat on the panel side: the slats keep the mattress off it. Reach it between the slats with the mattress off.');
-    cable('cav', 'power-strip', [cX, yq + 5, cZ], [cX, yq + 5, D + 1], true, 'Into the desk box through a Ø 15 hole in the panel.');
-    cable('cav', 'power-strip', [cX, yq + 5, D + 1], [boxIn / 2 - 4, yq + 5, D + 1], true);
+    cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, boxBot + 0.6, cZ], true, 'In the cable space next to the right side strip, flat on the panel side: the slats keep the mattress off it. Reach it between the slats with the mattress off.');
+    cable('cav', 'power-strip', [cX, boxBot + 0.6, cZ], [cX, boxBot + 0.6, D + 2], true, 'Out under the desk board (notch in its bottom edge)...');
+    cable('cav', 'power-strip', [cX, boxBot + 0.6, D + 2], [cX, yq + 5, D + 2], true, '...and up through the tray cable hole to the desk strip.');
+    cable('cav', 'power-strip', [cX, yq + 5, D + 2], [boxIn / 2 - 4, yq + 5, D + 2], true);
     cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, headHoleY, D + 0.5], true, 'Out through a Ø 15 hole in the panel just above the head strip.');
   }
   const loop = [
@@ -1353,13 +1353,15 @@ export const wallBed: DesignGenerator = (params) => {
       '🔩 **16 × 4 × 16** for the brackets',
     ] },
     { title: panelFront ? 'Bed front + cable space' : 'Plate + head panel', state: 'flipped', text: panelFront ? [
-      '**18 mm strips** across: head, screen, handle, foot',
+      '**18 mm strips** across: head, handle, foot',
       '**Side strips** along the beams',
       '**Desk box sides** in, against the beams',
       '**Screws through the beams** into all of them',
+      '**18 mm desk board** between the box sides',
+      '**4 M5 T-nuts** in its back first (screen)',
       '**Desk strip cable** in, next to the right strip',
-      'Out at **Ø 15 holes**: head + inside the box',
-      '**6 mm panel** in 3 pieces, screws into the strips',
+      'Out at the head hole + under the desk board',
+      '**6 mm panel** above + below the box',
       'The slats keep the mattress **off the cable**',
     ] : [
       '**Plate** onto the slats: it just lies there',
@@ -1417,7 +1419,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**Knob** on the desk',
     ] },
     { title: 'Screen + swing test', text: [
-      '**VESA mount** through the plate',
+      '**VESA mount**: M5 bolts into the T-nuts',
       `**Screen** on it, bottom at ${fT(mBot)}`,
       'Screen lead into the **desk strip**',
       '**Fit the plugs**, plug in at the service corner',
@@ -1445,7 +1447,7 @@ export const wallBed: DesignGenerator = (params) => {
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
   const flipped: Record<string, PartOverride> = {};
   if (frameFirst) {
-    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-)/;
+    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board)/;
     const ps = parts.filter((p) => re.test(p.id));
     const turned = ps.map((p) => {
       const pose = rotX({ position: p.position, rotation: p.rotation }, P, 270);
@@ -1495,6 +1497,7 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
       { name: 'Cable clips (nail-in, white)', qty: '~30', note: 'desk + light cables along their routes' },
+      { name: 'M5 T-nuts + M5 × 25 bolts + washers', qty: '4 each', note: 'VESA mount into the desk board (T-nuts in its back before it goes in)' },
       { name: 'Rewireable plugs (Home Center)', qty: '3', note: 'desk strip + 2 reading lights: cut the moulded plug off, thread the cable, fit these' },
       { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the base' },
     ] : [
