@@ -262,7 +262,7 @@ export const wallBed: DesignGenerator = (params) => {
   }
 
     box('top', topOnShelf ? `Top board (${r1(W + ext)} long: wall → over the Kallax top shelf)` : 'Top board', 'housing', 'ply18', 2, [W + ext, t, D], [ext / 2, topY + t / 2, D / 2], {
-      notes: `The first piece: onto the Kallax top shelf (construction adhesive + 3 × 6 × 140 into the Kallax end panel + ${2 * (nxTop - 1)} × 5 × 80 along the edges), propped at the wall end until the left posts are under it. Underside ${r1(topY)} cm: the bed swings up to ${r1(P[0] + swing)} cm.`,
+      notes: `The first piece: onto the Kallax top shelf (screws only, no glue: 3 × 6 × 140 into the Kallax end panel + ${2 * (nxTop - 1)} × 5 × 80 along the edges), propped at the wall end until the left posts are under it. Underside ${r1(topY)} cm: the bed swings up to ${r1(P[0] + swing)} cm.`,
     });
     if (backPanel) {
       box('top-back-rail', 'Top back lath (under the top board)', 'housing', 'lath', 4, [HI + 2 * sk, lathW, backPD], [0, topY - lathW / 2, backPD / 2], {
@@ -366,7 +366,7 @@ export const wallBed: DesignGenerator = (params) => {
         n++;
         knuckle(`kallax-screw-${n}`, 'Long screw, top board → Kallax', 'housing', 'long-screw', 3, 8, 0.45, [x, topY + t - 4, z], {
           rotation: [0, 0, 0], tags: ['housing', 'hardware'], color: '#7d7f83',
-          notes: `Through the top board (${t}) + the honeycomb desk top on the Kallax (${shelfT}) into the Kallax top (${kallaxTop}), both at their solid edge strips. Plus construction adhesive over the whole contact area. Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge: only the edge strips of a Kallax board are solid (honeycomb inside)'}.`,
+          notes: `Through the top board (${t}) + the honeycomb desk top on the Kallax (${shelfT}) into the Kallax top (${kallaxTop}), both at their solid edge strips. Pre-drill 3 mm, ${n <= 2 ? 'above the Kallax end panel' : '3 cm from the edge: only the edge strips of a Kallax board are solid (honeycomb inside)'}.`,
         });
       }
     }
@@ -862,7 +862,7 @@ export const wallBed: DesignGenerator = (params) => {
       title: 'Top board + 4 posts',
       text: [
         topOnShelf
-          ? `Top board (${r1(W + ext)} long) onto the desk top on the Kallax, against its lip: construction adhesive over the whole contact area + 3 extra-long screws (6 × 140) above the Kallax end panel, through everything deep into its solid edge, + ${2 * (nxTop - 1)} long screws (5 × 80) through the desk top into the Kallax top, 3 cm in from the edges (the only solid strips of honeycomb boards). Prop the wall end.`
+          ? `Top board (${r1(W + ext)} long) onto the desk top on the Kallax, against its lip, screws only (no glue: stays removable): 3 extra-long screws (6 × 140) above the Kallax end panel, through everything deep into its solid edge, + ${2 * (nxTop - 1)} long screws (5 × 80) through the desk top into the Kallax top, 3 cm in from the edges (the only solid strips of honeycomb boards). Prop the wall end.`
           : 'Top board on top, flush with the Kallax top.',
         `Kallax side: 2 posts (${r1(gap)} × ${spacerT}) under the top board, front and back, screwed into the Kallax side (5 × 70, 4 each, within 3 cm of its edges) and up into the top board.`,
         'Wall side: 2 posts right against the window wall (felt tape, NO screws into the wall), screwed down through the top board (2 × 5 × 80 each). Plumb them with a level: the frame now stands.',
@@ -956,7 +956,6 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Felt tape', qty: '1 roll', note: 'left spacers against the wall (nothing screwed into it)' },
       { name: 'Screws 5 × 50 mm', qty: '6', note: 'right spacers into the Kallax side (near its shelves)' },
       { name: 'Wood glue (D3)', qty: '500 ml' },
-      { name: 'Construction adhesive (polymer / PU)', qty: '1 cartridge', note: 'top board onto the honeycomb desk top on the Kallax (whole contact area)' },
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
       { name: 'Wood screws 4 × 30 mm', qty: '8', note: 'bed bolt keepers (stronger than 16 mm)' },
