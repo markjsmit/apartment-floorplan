@@ -59,14 +59,15 @@ describe('guest wall bed design', () => {
 
   it('lays the bed down on its legs at 30 cm, mattress inside the box', () => {
     const bedState = design.states.find((s) => s.id === 'bed')!;
-    // the standard 30 cm legs sit on the old beams' front edges: the beams are 30 up; plate (desk side) above, slats on it
+    // the standard 30 cm legs sit on the old beams' front edges: the beams are 30 up. The 6 mm front panel is flush with
+    // them, the slats a cable space above it (Mark: the slats keep the mattress off the cables)
     const rail = assetSize([parts.find((p) => p.id === 'bed-rail-left')!], bedState);
     expect(rail.min[1]).toBeCloseTo(30, 1);
     const plate = assetSize([parts.find((p) => p.id === 'bed-plate')!], bedState);
     const slat = assetSize([parts.find((p) => p.id === 'slat-1')!], bedState);
-    expect(slat.min[1]).toBeCloseTo(plate.max[1], 1);
-    expect(plate.min[1]).toBeGreaterThan(rail.min[1]);
-    expect(plate.h).toBeCloseTo(1.8, 1);
+    expect(plate.min[1]).toBeCloseTo(rail.min[1], 1);
+    expect(plate.h).toBeCloseTo(0.6, 1);
+    expect(slat.min[1] - plate.max[1]).toBeGreaterThanOrEqual(1.5);
     // the frame (beams + plywood ends over their ends) is the full bed length around the 190 mattress
     const frame = assetSize(parts.filter((p) => ['bed-rail-left', 'bed-end-head', 'bed-end-foot'].includes(p.id)), bedState);
     expect(frame.d).toBeGreaterThanOrEqual(190 + 2 * 1.8 - 0.01);
@@ -89,7 +90,7 @@ describe('guest wall bed design', () => {
     const B = strip.max[1]; // frame front edges when down = the legs' 30 cm
     expect(B).toBeCloseTo(30, 1);
     const p = (k: string) => file.params[k].default as number;
-    const r = p('beamHeight') - p('slatFromTop') - p('slatThickness') - 1.8; // the recess in front of the plate
+    const cav = p('beamHeight') - p('slatFromTop') - p('slatThickness') - 0.6; // the cable space behind the front panel
     expect(top.max[1]).toBeCloseTo(B - 2 * R, 1);
     // one piece each, full depth, flush with the desk box front
     expect(top.max[2]).toBeCloseTo(get('box-top').max[2], 1);
@@ -97,18 +98,19 @@ describe('guest wall bed design', () => {
     expect(get('base-divider-1').d).toBeCloseTo(top.d, 1);
     // bed up stands on the base top
     expect(get('bed-end-head').min[1]).toBeCloseTo(top.max[1], 1);
-    // bed down: the frame rails + head panel lie on the strip, the plate r higher
+    // bed down: the frame rails + the front panel lie on the strip, the slats the cable space higher
     expect(get('bed-rail-left', bedState).min[1]).toBeCloseTo(strip.max[1], 1);
-    expect(get('bed-head-panel', bedState).min[1]).toBeCloseTo(strip.max[1], 1);
-    expect(get('bed-plate', bedState).min[1]).toBeCloseTo(strip.max[1] + r, 1);
+    expect(get('bed-plate', bedState).min[1]).toBeCloseTo(strip.max[1], 1);
+    expect(get('slat-1', bedState).min[1]).toBeCloseTo(strip.max[1] + 0.6 + cav, 1);
     // the knuckle lies on the base top, as high as the strip
     const k = get('hinge-1');
     expect(k.min[1]).toBeCloseTo(top.max[1], 1);
     expect(k.max[1]).toBeCloseTo(B, 1);
     // side panels stand on the base sides
     expect(get('side-left').min[1]).toBeCloseTo(top.max[1], 1);
-    // the bolts sit in the recess; the folded legs lie on the beams' front (they stick out, Mark: fine)
-    expect(get('bed-lock-left').max[2]).toBeLessThanOrEqual(39 + 0.01);
+    // the bolts sit on the cover strips (housing), the folded legs on the beams' front (they stick out, Mark: fine)
+    expect(get('bed-lock-left').min[2]).toBeGreaterThanOrEqual(39 - 0.01);
+    expect(design.parts.find((x) => x.id === 'bed-lock-left')!.group).toBe('housing');
     expect(get('leg-foot-l').min[2]).toBeGreaterThanOrEqual(39 - 0.01);
     // the screen sits inside the desk box, behind the folded desk
     const m = get('monitor-1');

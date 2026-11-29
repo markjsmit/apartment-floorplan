@@ -56,7 +56,10 @@ export const wallBed: DesignGenerator = (params) => {
   const lp = beams ? Math.max(0, (beamL - ml) / 2) : num(params.lengthPlay, 0.25);
   const legLen = num(params.baseHeight, 30); // the standard bed legs: plate underside when down
   // the mattress plate sits this far up inside the frame (the recess on the bed front)
-  const r = beams ? beamH - slatDrop - (keepSlats ? slatT : 0) - t : num(params.plateRecess, 4.5);
+  // bed front with the old frame (Mark, 29 Nov): ONE 6 mm decorative panel flush with the beams' fronts and a cable space
+  // between it and the slats (no plate on the slats: they keep the mattress off the cables), 18 mm strips behind the panel
+  const panelFront = beams && keepSlats && params.frameFirst !== false && params.bedPanel !== false;
+  const r = beams ? (panelFront ? 0 : beamH - slatDrop - (keepSlats ? slatT : 0) - t) : num(params.plateRecess, 4.5);
   // the frame's front edges when down (they rest on the strip): with the beams the legs sit on the beams' front edges
   const B = beams ? legLen : legLen - r;
   const bays = Math.max(1, Math.round(num(params.baseBays, 3)));
@@ -520,7 +523,24 @@ export const wallBed: DesignGenerator = (params) => {
   // bed lock: a plain slide bolt in the recess near each rail; its bolt goes through a hole in the rail into the side panel
   const lockY = Math.min(num(params.lockHeight, 180), yb + BL - 8);
   const zr = D - r; // the bottom of the recess (the slats' or the plate's front face)
-  const zpb = zr - t - (keepSlats ? slatT : 0); // what the mattress lies on (the slats, or the plate)
+  const pT = panelFront ? beamH - slatDrop - slatT : t; // slats' front → the bed front (the panel + the cable space)
+  const zpb = zr - pT - (keepSlats ? slatT : 0); // what the mattress lies on (the slats, or the plate)
+  if (panelFront) {
+    for (const side of [-1, 1]) {
+      const s = side < 0 ? 'left' : 'right';
+      const x0 = HI / 2 + sk + 0.6; // the bolt body's inner end, on the cover strip
+      box(`bed-lock-${s}`, `Bed lock ${s} (slide bolt on the cover strip)`, 'housing', 'barrel-bolt', 14, [6, 2.4, 1], [side * (x0 + 3), lockY, D + 0.5], {
+        color: '#b08d57', material: undefined, with: [`bed-lock-${s}-pin`, `bed-lock-${s}-keeper`],
+        notes: `On the front cover strip at ${r1(lockY)} cm (Heli reaches it): 4 × 30 through the strip into the ${side < 0 ? 'front post' : 'front pillar'}. Its bolt slides in over the beam's front edge into the keeper there: the bed can't tip forward.`,
+      });
+      const pinLen = x0 - (BW / 2 - railT / 2) + 1;
+      const pin = knuckle(`bed-lock-${s}-pin`, `Bed lock ${s}, bolt`, 'housing', 'barrel-bolt', 14, pinLen, 0.45, [side * (x0 - pinLen / 2 + 0.5), lockY, D + 0.5], { color: '#b08d57', bom: false });
+      bedState[pin.id] = { position: [side * (x0 + pinLen / 2), lockY, D + 0.5], rotation: pin.rotation };
+      onBed(box(`bed-lock-${s}-keeper`, `Bed lock ${s}, keeper on the beam`, 'bed', 'barrel-bolt', 14, [2, 2.8, 1], [side * (BW / 2 - railT / 2), lockY, D + 0.5], {
+        color: '#b08d57', material: undefined, bom: false, notes: 'On the front edge of the beam (4 × 30 into the beam).',
+      }));
+    }
+  } else {
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
     const bodyX = side * (BW / 2 - railT - 4.5);
@@ -536,11 +556,12 @@ export const wallBed: DesignGenerator = (params) => {
     box(`bed-lock-${s}-keeper`, `Bed lock ${s}, strike plate in the side panel`, 'housing', 'barrel-bolt', 8, [0.2, 2.8, 2], [side * (HI / 2 + 0.1), lockY, zr + 0.5], { color: '#b08d57', material: undefined, bom: false });
   }
 
+  }
   // bed handle: a bar pull in the middle of the recess, just under the bolts (flush: it stays inside the recess)
   const handleY = lockY - 6;
   const handle = knuckle('bed-handle', 'Bed handle (bar pull)', 'bed', 'bar-handle', 8, 32, 0.6, [0, handleY, zr + 3], {
     color: '#d8c39a', with: ['bed-handle-post-l', 'bed-handle-post-r'],
-    notes: `Middle of the bed front at ${r1(handleY)} cm: unlock both bolts, pull here. Bolted through the plate${r < 3.6 ? ` (sticks out ${r1(3.6 - r)} past the beams)` : ' (inside the recess)'}.`,
+    notes: `Middle of the bed front at ${r1(handleY)} cm: unlock both bolts, pull here. ${panelFront ? 'Screwed through the panel into the handle strip behind it.' : `Bolted through the plate${r < 3.6 ? ` (sticks out ${r1(3.6 - r)} past the beams)` : ' (inside the recess)'}.`}`,
   });
   onBed(handle);
   for (const side of [-1, 1]) onBed(box(`bed-handle-post-${side < 0 ? 'l' : 'r'}`, 'Bed handle post', 'bed', 'bar-handle', 8, [1.2, 1.2, 3], [side * 14, handleY, zr + 1.5], { color: '#d8c39a', material: undefined, bom: false }));
@@ -549,7 +570,7 @@ export const wallBed: DesignGenerator = (params) => {
   // The recess on the front takes the legs, bolts and handle (flush) and gives the desk box r cm extra depth. ----------
   const bedY = yb + BL / 2;
   const hp = 10; // head panel: closes the recess at the head end, the hinges screw onto it
-  onBed(box('bed-plate', keepSlats ? 'Bed plate (the bed front: under the slats, on the desk side)' : 'Bed plate (the mattress lies on it), set inside the frame', 'bed', 'ply18', 4, [BW - 2 * railT, BL - 2 * t, t], [0, bedY, zr - t / 2], {
+  if (!panelFront) onBed(box('bed-plate', keepSlats ? 'Bed plate (the bed front: under the slats, on the desk side)' : 'Bed plate (the mattress lies on it), set inside the frame', 'bed', 'ply18', 4, [BW - 2 * railT, BL - 2 * t, t], [0, bedY, zr - t / 2], {
     notes: keepSlats
       ? `Against the old slats from the desk side, between the beams (${r1(r)} cm in from their front edges). Held by the beams only: 6 × 5 × 70 through each beam into its edge (pre-drill 3 mm, centred on the 18 mm edge). Not screwed to the slats: they stay as they are. The slats carry the mattress as in the old bed; the plate closes the bed front and carries the desk box, screen and handle. ~10 vent holes Ø 3 cm.`
       : beams
@@ -584,7 +605,7 @@ export const wallBed: DesignGenerator = (params) => {
   // head panel: fills the recess at the head end so the hinges' bed leaves sit flush with the frame front
   const hpLayers = r >= t ? 1 : Math.max(1, Math.round(r / thin));
   const hpT = r >= t ? t : r / hpLayers;
-  for (let k = 0; k < hpLayers; k++) {
+  for (let k = 0; k < (panelFront ? 0 : hpLayers); k++) {
     onBed(box(k ? `bed-head-panel-${k + 1}` : 'bed-head-panel', 'Head panel (fills the recess at the head; the hinges screw onto it)', 'bed', r >= t ? 'ply18' : 'ply6', 4, [BW - 2 * railT, hp, hpT], [0, yb + t + hp / 2, D - hpT / 2 - k * hpT], {
       notes: r >= t
         ? `Flush with the frame front, against the head end. Glue + screws into the head end and the ${beams ? 'beams' : 'rails'}${r > t ? `; a block behind it to the plate (${r1(r - t)} cm)` : ''}.`
@@ -596,13 +617,13 @@ export const wallBed: DesignGenerator = (params) => {
     const y1 = yb + BL - t - slatW / 2 - 2;
     for (let i = 0; i < slatN; i++) {
       const y = slatN > 1 ? y0 + slatW / 2 + ((y1 - y0 - slatW / 2) * i) / (slatN - 1) : (y0 + y1) / 2;
-      onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - t - slatT / 2], {
-        material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate lies against them (screwed to the beams, not to them).`,
+      onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - pT - slatT / 2], {
+        material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them${panelFront ? ', the cables lie behind them in the space in front (reach them between the slats with the mattress off)' : ', the plate lies against them (screwed to the beams, not to them)'}.`,
       }));
     }
   }
   // the plate hangs on the 2 beams only (the beams are the frame's only solid parts): screws through each beam into its edge
-  if (beams) {
+  if (beams && !panelFront) {
     for (const side of [-1, 1]) {
       for (let k = 0; k < 6; k++) {
         onBed(screw(`screw-plate-${side < 0 ? 'l' : 'r'}-${k + 1}`, 'screw-5x70', 12, [side * (BW / 2), yb + t + 15 + ((BL - 2 * t - 30) * k) / 5, zr - t / 2], 'x', (-side) as 1 | -1, 7, 'bed'));
@@ -618,7 +639,7 @@ export const wallBed: DesignGenerator = (params) => {
   // base top (in the strip's gap), bed leaf on the head panel; bed down = hinge closed, the leaves 2R apart.
   for (const [i, x] of hingeX.entries()) {
     knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, R, [x, P[0], P[1]], {
-      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: outer edge flush with the beam: its outer screws (5 × 50) straight into the beam, the others 4 × 25 into the head panel + plate (pre-drill).`,
+      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: outer edge flush with the beam: its outer screws (5 × 50) straight into the beam, the others 4 × 25 into the ${panelFront ? 'panel + the head strip behind it' : 'head panel + plate'} (pre-drill).`,
       with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 0.3, 4.6], [x, Bb + 0.15, P[1] + 2.6], { color: '#9a9ca0', material: undefined, bom: false });
@@ -669,15 +690,18 @@ export const wallBed: DesignGenerator = (params) => {
 
   // ---------- 5. desk box on the bed's underside ----------
   const boxH = boxTop + t - boxBot;
-  const bz0 = zr; // the desk box starts at the plate (in the recess)...
+  const bz0 = panelFront ? D - pT + 0.2 : zr; // the desk box sides start at the plate (in the recess) / reach back into the cable space...
   const bzD = zq - bz0; // ...and sticks out boxD past the frame front
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
     onBed(box(`box-side-${s}`, `Desk box side ${s}`, 'desk', 'ply18', 5, [t, boxH, bzD], [side * (BW / 2 - railT - t / 2), boxBot + boxH / 2, bz0 + bzD / 2], {
-      notes: `Inside the frame, against the rail (${r1(r)} cm overlap): glue + 4 screws through the rail, + screws through the plate from the mattress side.`,
+      notes: panelFront
+        ? `Reaches ${r1(pT - 0.2)} cm back into the cable space, against the beam: 4 × 4 × 50 from inside through it into the beam (goes in with the strips, frame upside down). The panel stops at it.`
+        : `Inside the frame, against the rail (${r1(r)} cm overlap): glue + 4 screws through the rail, + screws through the plate from the mattress side.`,
     }));
   }
-  onBed(box('tray-bottom', `Tray bottom (${thin * 10} mm: keyboard, mouse, laptop)`, 'desk', 'ply6', 5, [boxIn, thin, bzD - t], [0, boxBot + t - thin / 2, bz0 + (bzD - t) / 2], {
+  const tz0 = panelFront ? D : bz0; // the tray lies in front of the panel
+  onBed(box('tray-bottom', `Tray bottom (${thin * 10} mm: keyboard, mouse, laptop)`, 'desk', 'ply6', 5, [boxIn, thin, zq - t - tz0], [0, boxBot + t - thin / 2, (tz0 + zq - t) / 2], {
     notes: 'Thin plywood: only carries a keyboard, mouse, laptop. Glued + nailed into a groove or onto 2 small battens in the box sides. Ø 6 cm cable hole at one end.',
   }));
   onBed(box('tray-lip', 'Tray front (the desk hinges on its top edge)', 'desk', 'ply18', 5, [boxIn, yq - boxBot, t], [0, (boxBot + yq) / 2, D + boxD - t / 2], {
@@ -688,7 +712,7 @@ export const wallBed: DesignGenerator = (params) => {
     let dn = 0;
     for (const side of [-1, 1]) {
       // box side → beam (from inside the box), and from the box side's free front part into the tray front + box top
-      for (const k of [0, 1, 2, 3]) onBed(screw(`screw-box-${++dn}`, 'screw-4x50', 15, [side * (BW / 2 - railT - t), boxBot + 5 + ((boxH - 10) * k) / 3, zr + Math.min(0.6, r / 2)], 'x', side as 1 | -1, 5, 'desk'));
+      for (const k of [0, 1, 2, 3]) onBed(screw(`screw-boxside-${++dn}`, 'screw-4x50', 15, [side * (BW / 2 - railT - t), boxBot + 5 + ((boxH - 10) * k) / 3, panelFront ? D - pT / 2 : zr + Math.min(0.6, r / 2)], 'x', side as 1 | -1, 5, 'desk'));
       for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, D + 3], [boxTop + t / 2, zq - 3]] as const) {
         onBed(screw(`screw-box-${++dn}`, 'screw-4x40', 15, [side * (BW / 2 - railT), y, z], 'x', (-side) as 1 | -1, 4, 'desk'));
       }
@@ -759,8 +783,71 @@ export const wallBed: DesignGenerator = (params) => {
       notes: `Inside the desk box: the folded desk closes in front of it (packed away when the bed is down). Bottom at ${r1(mBot)} cm, just above an open laptop (~${r1(laptopTop)}).`,
     }));
     onBed(box(`vesa-mount-${i + 1}`, `VESA mount ${i + 1}`, 'desk', 'vesa-mount', 10, [12, 12, mount], [x, (mBot + mTop) / 2, zr + mount / 2], {
-      color: '#3a3b3e', material: undefined, notes: 'Bolted through the bed plate (M5 + large washers): when the bed is down the screen hangs from it.',
+      color: '#3a3b3e', material: undefined, notes: panelFront ? 'Screwed through the panel into the screen rail behind it (an 18 mm strip from beam to beam): the screen hangs on the beams.' : 'Bolted through the bed plate (M5 + large washers): when the bed is down the screen hangs from it.',
     }));
+  }
+  // ---------- the bed front (panel mode): 18 mm strips in the cable space, screwed through the beams; the 6 mm panel
+  // on them in 3 pieces (around the desk box sides). Built with the frame upside down on the floor. ----------
+  if (panelFront) {
+    const sT = Math.min(t, pT - sk); // strip thickness (leaves a gap to the slats)
+    const sz = D - sk - sT / 2;
+    const iw = BW - 2 * railT; // between the beams
+    const bx = BW / 2 - railT - t; // the desk box sides' inner face
+    const strips: [string, string, number, number, number][] = [
+      // id, name, y from, y to, half width
+      ['bed-strip-head', 'Head strip (the hinges screw into it)', yb + t, yb + t + hp, iw / 2],
+      ['bed-strip-screen', 'Screen rail (the VESA mount screws into it)', (mBot + mTop) / 2 - 6, (mBot + mTop) / 2 + 6, bx],
+      ['bed-strip-handle', 'Handle strip (the bar handle screws into it)', handleY - 4, handleY + 4, iw / 2],
+      ['bed-strip-foot', 'Foot strip', yb + BL - t - 6, yb + BL - t, iw / 2],
+    ];
+    let sn2 = 0;
+    for (const [id, name, y0, y1, hw] of strips) {
+      onBed(box(id, name, 'bed', 'ply18', 12, [2 * hw, y1 - y0, sT], [0, (y0 + y1) / 2, sz], {
+        notes: `${r1(y1 - y0)} cm wide strip of 18 mm plywood across the cable space, ${id === 'bed-strip-screen' ? 'between the desk box sides: 2 × 6 × 80 through each beam + box side into its ends' : 'beam to beam: 2 × 5 × 70 through each beam into its ends'}. The panel screws onto it.`,
+      }));
+      for (const side of [-1, 1]) {
+        for (const dy of [-(y1 - y0) / 4, (y1 - y0) / 4]) {
+          onBed(screw(`screw-bedstrip-${++sn2}`, id === 'bed-strip-screen' ? 'screw-6x80' : 'screw-5x70', 12, [side * (BW / 2), (y0 + y1) / 2 + dy, sz], 'x', (-side) as 1 | -1, 7, 'bed'));
+        }
+      }
+    }
+    // side strips along the beams, between the cross strips (the desk box sides take their place at the box)
+    const segs: [number, number][] = [[yb + t + hp, boxBot], [boxTop + t, handleY - 4], [handleY + 4, yb + BL - t - 6]];
+    for (const side of [-1, 1]) {
+      const s = side < 0 ? 'l' : 'r';
+      segs.forEach(([y0, y1], i) => {
+        onBed(box(`bed-strip-${s}-${i + 1}`, `Side strip ${side < 0 ? 'left' : 'right'} ${i + 1} (along the beam)`, 'bed', 'ply18', 12, [4, y1 - y0, sT], [side * (iw / 2 - 2), (y0 + y1) / 2, sz], {
+          notes: '4 cm strip of 18 mm plywood against the beam: 5 × 70 through the beam into it every ~40 cm. The panel edge screws onto it.',
+        }));
+        const n = Math.max(1, Math.round((y1 - y0) / 40));
+        for (let k = 0; k < n; k++) onBed(screw(`screw-bedstrip-${++sn2}`, 'screw-5x70', 12, [side * (BW / 2), y0 + ((y1 - y0) * (k + 0.5)) / n, sz], 'x', (-side) as 1 | -1, 7, 'bed'));
+      });
+    }
+    for (const side of [-1, 1]) {
+      onBed(box(`bed-strip-${side < 0 ? 'l' : 'r'}-box`, `Side strip ${side < 0 ? 'left' : 'right'} inside the desk box`, 'bed', 'ply18', 12, [4, boxTop - boxBot, sT], [side * (bx - 2), (boxBot + boxTop) / 2, sz], {
+        notes: 'Against the desk box side, in the cable space: 2 × 4 × 40 through it into the box side. The panel piece inside the box screws onto it.',
+      }));
+    }
+    // the panel: 3 pieces (head side of the box, inside the box, foot side), flush with the beams' fronts
+    const pieces: [string, string, number, number, number][] = [
+      ['bed-plate', 'Bed front panel, head piece (6 mm, decorative)', yb + t, boxBot, iw / 2],
+      ['bed-plate-box', 'Bed front panel, inside the desk box (6 mm)', boxBot, boxTop, bx],
+      ['bed-plate-foot', 'Bed front panel, foot piece (6 mm, decorative)', boxTop + t, yb + BL - t, iw / 2],
+    ];
+    let pn = 0;
+    for (const [id, name, y0, y1, hw] of pieces) {
+      onBed(box(id, name, 'bed', 'ply6', 12, [2 * hw, y1 - y0, sk], [0, (y0 + y1) / 2, D - sk / 2], {
+        notes: id === 'bed-plate'
+          ? `Flush with the beams' fronts, ${r1(pT - sk)} cm off the slats: the cables lie in between (the slats keep the mattress off them; reach them between the slats with the mattress off). 3.5 × 25 into the strips every ~25 cm. Ø 15 hole just above the head strip, right side: the desk lead comes in there.`
+          : id === 'bed-plate-box'
+          ? 'Between the desk box sides. 3.5 × 25 into the screen rail + the side strips. Ø 15 hole low on the right: the desk lead comes into the box there.'
+          : 'Flush with the beams\' fronts. 3.5 × 25 into the strips every ~25 cm.',
+      }));
+      for (const side of [-1, 1]) {
+        const n = Math.max(1, Math.round((y1 - y0) / 30));
+        for (let k = 0; k <= n; k++) onBed(screw(`screw-panel-${++pn}`, 'screw-3x25', 12, [side * (hw - 2), y0 + 2 + ((y1 - y0 - 4) * k) / n, D], 'z', -1, 2.5, 'bed'));
+      }
+    }
   }
   // desk: socket strip on the right box side (reach it over the desk), LED strip under the box top
   onBed(box('desk-sockets', 'Desk socket strip (3 + USB)', 'electric', 'power-strip', 10, [3.5, 24, 5], [boxIn / 2 - 1.75, yq + 3 + 12, zq - dt - 3.5], {
@@ -776,50 +863,84 @@ export const wallBed: DesignGenerator = (params) => {
       notes: `Inside of the side panel, behind the head when the bed is down (${r1(Bb + 50)} cm high). Flat (≤ 2.5 cm): passes the mattress when the bed is up.`,
     });
   }
-  // power (Mark, 29 Nov): his own 1-socket extension cable comes from behind the Kallax → a plain splitter in the right
-  // (Kallax-side) base bay → everything plugs in there. No wiring, no fancy sockets, nothing on the walls. No plug ever has
-  // to go through a hole (the plugs stay on): every route uses notches open at an edge, the cable is laid in from the side.
-  const splX = inner / 2 - 9;
-  box('splitter', 'Splitter, 4 sockets (front of the right base bay)', 'electric', 'splitter', 18, [14, 3, 5], [splX, sk + 1.5, BD - 4], {
-    color: '#f2f1ee', material: undefined, tags: ['electric', 'loose'],
-    notes: 'Lies on the bay floor at the front, sockets up (2 screws through its hanging holes). The extension from behind the Kallax plugs it in; the desk strip, 2 reading lights and a phone charger plug into it. Hidden in the bay, reachable from the front.',
+  // power (Mark, 29 Nov): his own 1-socket extension comes from behind the Kallax. Everything ends in a SERVICE CORNER at
+  // the back of the right base bay: a flap hinged at the top hides it, lift it to reach the splitter. No conduits: every
+  // cable is reachable (the service corner, removable cover strips, the cable space behind the slats with the mattress off).
+  // Plugs: Mark cuts them off and fits Home Center rewireable plugs, so the holes are small (Ø 15).
+  const rb0 = divX(bays - 1) + t / 2; // the right bay
+  const rbW = inner / 2 - rb0;
+  const rbX = rb0 + rbW / 2;
+  const svcD = 12; // service corner depth
+  const flapTop = Bb - sk - lw; // under the cleat
+  box('service-cleat', 'Service corner cleat (the flap hangs on it)', 'base', 'stick-thin', 7, [rbW, lw, lw], [rbX, Bb - sk - lw / 2, svcD - lw / 2], {
+    notes: `Across the right bay right under the base top, ${svcD} cm from the back: 1 × 4 × 50 through each bay wall into its ends (from inside the bay).`,
   });
-  box('extension', 'Extension cable, 1 socket (ours, from behind the Kallax)', 'electric', 'extension', 18, [6, 6, 9], [W / 2 - 4, 3, BD + 8], {
+  box('service-flap', 'Service corner flap (6 mm, lifts up)', 'base', 'ply6', 7, [rbW - 0.4, flapTop - sk - 0.4, sk], [rbX, (sk + flapTop) / 2, svcD + sk / 2], {
+    notes: 'A false back for the right bay: hangs on 2 small hinges on the cleat, lift it up to reach the splitter. A finger notch at the bottom edge, and a small notch where the cables pass under it. Not screwed shut.',
+  });
+  for (const [i, dx] of [-rbW / 3, rbW / 3].entries()) {
+    knuckle(`service-hinge-${i + 1}`, `Service flap hinge ${i + 1} (small butt hinge)`, 'base', 'small-hinge', 7, 5, 0.35, [rbX + dx, flapTop, svcD + sk + 0.35], { notes: 'Leaves on the cleat and the flap, knuckle at the joint: 2 × 3.5 × 16 per leaf.' });
+  }
+  box('splitter', 'Splitter, 4 sockets (in the service corner)', 'electric', 'splitter', 7, [14, 3, 5], [rbX - 5, sk + 1.5, 6], {
     color: '#f2f1ee', material: undefined, tags: ['electric', 'loose'],
-    notes: 'Comes from behind the Kallax along the floor; the splitter plugs into it and lies in the right bay.',
+    notes: 'Behind the service flap, on the bay floor (2 screws through its hanging holes). The extension plugs it in; the desk strip, 2 reading lights and a phone charger plug into it.',
+  });
+  box('extension', 'Extension cable, 1 socket (ours, from behind the Kallax)', 'electric', 'extension', 7, [9, 6, 6], [rbX + 8, sk + 3, 6], {
+    color: '#f2f1ee', material: undefined, tags: ['electric', 'loose'],
+    notes: 'Comes from behind the Kallax through the 1.5 cm gap behind the unit (above the skirting) into the service corner: the bay is open at the back under the back beam. Too tight at the skirting? Cut a square in the corner: the flap hides it.',
   });
   const CABLE = '#f4f4f0';
   let cn = 0;
-  const cable = (kind: 'ext' | 'desk' | 'light', stockId: string, a: Vec3, b: Vec3, bed = false, note?: string) => {
+  const cable = (kind: 'ext' | 'desk' | 'cav' | 'light', stockId: string, a: Vec3, b: Vec3, bed = false, note?: string) => {
     const c: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     const sz: Vec3 = [Math.abs(a[0] - b[0]) || 0.6, Math.abs(a[1] - b[1]) || 0.6, Math.abs(a[2] - b[2]) || 0.6];
-    const p = box(`cable-${kind}-${++cn}`, kind === 'desk' ? 'Desk strip lead' : kind === 'light' ? 'Reading light lead' : 'Extension cable', 'electric', stockId, 18, sz, c, { color: CABLE, material: undefined, bom: false, notes: note, tags: ['electric', 'loose'] });
+    const p = box(`cable-${kind}-${++cn}`, kind === 'desk' || kind === 'cav' ? 'Desk strip cable' : kind === 'light' ? 'Reading light cable' : 'Extension cable', 'electric', stockId, 18, sz, c, { color: CABLE, material: undefined, bom: false, notes: note, tags: ['electric', 'loose'] });
     if (bed) onBed(p);
     return p;
   };
-  // the extension → splitter
-  cable('ext', 'extension', [W / 2 - 4, 1, BD + 4], [W / 2 - 4, 1, BD + 0.3]);
-  cable('ext', 'extension', [splX + 7, 1, BD + 0.3], [W / 2 - 4, 1, BD + 0.3]);
-  // desk strip lead (strip on the right box side): out of the tray hole (Ø 6: a plug passes) → down the recess (bed) →
-  // 20 cm loop at the hinge → over the base top's front edge in the right hinge gap → down the front of the right bay
-  const dX = HI / 2 - 8.5;
-  const gapZ = (hingeBeamZ + fbT / 2 + BD - fbT) / 2; // in front of the hinge leaves
-  cable('desk', 'power-strip', [dX, yb + hp, zr + 0.4], [dX, boxBot, zr + 0.4], true, 'Desk strip lead: its plug out through the Ø 6 cm tray cable hole (right end), clipped down the recess to the head panel, then a 20 cm loop over the hinge line (it barely moves there).');
-  cable('desk', 'power-strip', [dX, Bb + 0.4, gapZ], [dX, Bb + 0.4, BD + 0.3], false, 'Over the base top in the right hinge gap (no strip there: the bed never pinches it) and over its front edge. No hole.');
-  cable('desk', 'power-strip', [dX, 2, BD + 0.3], [dX, Bb + 0.4, BD + 0.3], false, 'Down the front of the right bay (clips under the base top), into the splitter.');
-  // reading light leads: back along the skin, down the back inside corner (behind the bed), into the bay through a notch in
-  // the base top's back edge; the left one along the back of the bays (notches under the dividers) to the right bay
-  const cz = lathT + bt + 0.3; // right against the back panel
-  const notchX = inner / 2 - 2;
-  for (const side of [-1, 1]) {
-    const lx = side * (HI / 2 - 0.3);
-    cable('light', 'reading-light', [lx, Bb + 50, cz], [lx, Bb + 50, spotZ - 3], false, 'Reading light lead: back along the skin (clips)...');
-    cable('light', 'reading-light', [lx, Bb + 0.4, cz], [lx, Bb + 50, cz], false, '...and down the back inside corner, behind the bed.');
-    cable('light', 'reading-light', [lx, Bb + 0.4, cz], [side * notchX, Bb + 0.4, cz]);
-    cable('light', 'reading-light', [side * notchX, 1, cz], [side * notchX, Bb + 0.4, cz], false, "Notch 4 × 4 cm in the base top's back edge (against the back panel): lay the cable in, plug and all.");
+  // the extension: behind the Kallax → the gap behind the unit → into the service corner
+  cable('ext', 'extension', [W / 2 + 8, 12, -wallGap / 2], [rbX + 8, 12, -wallGap / 2], false, 'Behind the Kallax and the unit, in the 1.5 cm gap above the skirting.');
+  cable('ext', 'extension', [rbX + 8, 12, -wallGap / 2], [rbX + 8, 12, 4]);
+  cable('ext', 'extension', [rbX + 8, sk + 6, 4], [rbX + 8, 12, 4]);
+  // desk strip cable: in the cable space next to the right side strip (head hole → box hole), out at the head end, a loop
+  // over the hinge line, into the base through a Ø 15 hole in the right hinge gap, under the base top to the service corner
+  const cX = BW / 2 - railT - 7;
+  const cZ = D - sk - 1;
+  const headHoleY = yb + t + hp + 3;
+  const gapZ = (hingeBeamZ + fbT / 2 + BD - fbT) / 2;
+  if (panelFront) {
+    cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, yq + 5, cZ], true, 'In the cable space next to the right side strip, flat on the panel side: the slats keep the mattress off it. Reach it between the slats with the mattress off.');
+    cable('cav', 'power-strip', [cX, yq + 5, cZ], [cX, yq + 5, D + 1], true, 'Into the desk box through a Ø 15 hole in the panel.');
+    cable('cav', 'power-strip', [cX, yq + 5, D + 1], [boxIn / 2 - 4, yq + 5, D + 1], true);
+    cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, headHoleY, D + 0.5], true, 'Out through a Ø 15 hole in the panel just above the head strip.');
   }
-  cable('light', 'reading-light', [-notchX, 1, cz], [notchX, 1, cz], false, 'Left light: along the back of the bays, through a 3 × 3 cm notch in the bottom back corner of each middle divider (open, lay it in).');
-  cable('light', 'reading-light', [notchX, 1, cz], [notchX, 1, BD - 7], false, 'Along the right bay floor to the splitter.');
+  const loop = [
+    cable('desk', 'power-strip', [cX, Bb + 2 * R + 0.5, D + 0.5], [cX, headHoleY, D + 0.5], false, 'A short loop over the hinge line: it barely moves there (leave ~20 cm slack).'),
+    cable('desk', 'power-strip', [cX, Bb + 2 * R + 0.5, D + 0.5], [cX, Bb + 2 * R + 0.5, gapZ]),
+    cable('desk', 'power-strip', [cX, 20, gapZ], [cX, Bb + 2 * R + 0.5, gapZ], false, 'Ø 15 hole in the base top in the right hinge gap (between the hinge beam and the front beam).'),
+  ];
+  for (const p of loop) bedState[p.id] = { visible: false };
+  cable('desk', 'power-strip', [cX, 20, gapZ], [cX, 20, svcD + 2], false, 'Under the base top along the right bay (clips), to the service corner.');
+  cable('desk', 'power-strip', [cX, sk + 3, svcD + 2], [cX, 20, svcD + 2]);
+  cable('desk', 'power-strip', [cX, sk + 3, svcD + 2], [cX, sk + 3, 6], false, 'Under the flap (notch) to the splitter.');
+  // reading light cables: back along the skin to the back corner, down it and along the back edge under removable cover
+  // strips, through a Ø 15 hole in the base top's back right corner into the service corner
+  const lz = lathT + bt + 1.1;
+  const holeX = inner / 2 - 2;
+  for (const side of [-1, 1]) {
+    const lx = side * (HI / 2 - 0.4);
+    cable('light', 'reading-light', [lx, Bb + 50, lz], [lx, Bb + 50, spotZ - 3], false, 'Reading light cable: back along the skin (clips)...');
+    cable('light', 'reading-light', [lx, Bb + 1.1, lz], [lx, Bb + 50, lz], false, '...down the back corner under the corner cover strip...');
+    cable('light', 'reading-light', [lx, Bb + 1.1, lz], [holeX, Bb + 1.1, lz], false, '...along the back edge under the back cover strip.');
+    box(`cable-cover-${side < 0 ? 'l' : 'r'}`, `Cable cover strip, back ${side < 0 ? 'left' : 'right'} corner`, 'housing', 'stick-thin', 9, [2.2, 48, 2.2], [side * (HI / 2 - 1.1), Bb + 2.2 + 24, lz], {
+      notes: 'A small batten / quarter round over the cable in the back corner, behind the bed: 3 small screws (removable, no glue).',
+    });
+  }
+  box('cable-cover-back', 'Cable cover strip along the back', 'housing', 'stick-thin', 9, [HI, 2.2, 2.2], [0, Bb + 1.1, lz], {
+    notes: 'Along the base top against the back panel, over the light cables: small screws every 30 cm (removable, no glue).',
+  });
+  cable('light', 'reading-light', [holeX, sk + 3, lz], [holeX, Bb + 1.1, lz], false, 'Ø 15 hole in the base top, back right corner: into the service corner.');
+  cable('light', 'reading-light', [rbX + 2, sk + 3, lz], [holeX, sk + 3, lz], false, 'To the splitter.');
   // legs + brackets are drawn in the desk-down frame, then folded (−90 about the desk hinge) for the home pose
   const legOut = (x: number, zf: number): Pose => ({ position: [x, legH / 2, zq + dd - zf], rotation: [0, 0, 0] });
   for (const side of [-1, 1]) {
@@ -998,8 +1119,9 @@ export const wallBed: DesignGenerator = (params) => {
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
   const frameRules: [RegExp, number][] = [
     // cables go in while their spot is still reachable (Mark): splitter with the base, light leads with the skins, desk lead with the desk box
-    [/^(splitter$|extension$|cable-ext-)/, 7],
-    [/^(reading-light-|cable-light-)/, 9],
+    [/^(service-|splitter$|extension$|cable-ext-)/, 7],
+    [/^(reading-light-|cable-light-|cable-cover-)/, 9],
+    [/^(bed-strip-|screw-bedstrip-|screw-panel-|box-side-|screw-boxside-|cable-cav-)/, 12],
     [/^(desk-sockets|desk-light|cable-desk-)/, 16],
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
     [/^(spacer-|post-filler-|pillar-|screw-post-|screw-kallaxpost-|screw-pillar-)/, 2],
@@ -1010,7 +1132,7 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(base-top|bed-rest-|screw-strip-)/, 7],
     [/^(top-back-rail|back-panel|screw-lath-|screw-back-)/, 8],
     [/^(side-rail-.*-light|side-(left|right)$|side-cleat-|screw-(siderail|cleat|railtoe|skin)-)/, 9],
-    [/^(cover-|bed-lock-.*-keeper$)/, 10],
+    [/^cover-/, 10],
     [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 11],
     [/^(bed-plate|bed-head-panel|screw-plate-)/, 12],
     [/^(hinge-|screw-hinge-)/, 13],
@@ -1185,8 +1307,6 @@ export const wallBed: DesignGenerator = (params) => {
       '**Screw down** through each beam into them',
       'Their feet stand on the **bottom**',
       `**Bays** ${fT(bayW)} wide`,
-      'First: **3 × 3 notch**, bottom back corner',
-      '(the light lead lies in it later)',
     ] },
     { title: 'Base top + bed rest strips', text: [
       '**Thin top**: glue + **brad nails**',
@@ -1194,9 +1314,12 @@ export const wallBed: DesignGenerator = (params) => {
       '**Copy the pencil marks** onto the top',
       `Strips stop **2 cm** inside the lines`,
       '**2 screws** per strip, into the beams',
-      '**4 × 4 notch** in each back corner (cables)',
-      '**Splitter** on the right bay floor, front',
-      '**Extension** from behind the Kallax into it',
+      '**Ø 15 holes** in the top: back right corner',
+      '+ one in the **right hinge gap** (cables)',
+      '**Service corner**: back of the right bay',
+      '**Cleat** under the top, **flap** on 2 hinges',
+      '**Extension** in from behind the Kallax',
+      '**Splitter** behind the flap',
     ] },
     { title: 'Back panel', text: [
       '**Lath** under the top board, between the back posts',
@@ -1213,14 +1336,12 @@ export const wallBed: DesignGenerator = (params) => {
       '**Skin** screwed straight into post, cleat, rail',
       `Exactly ${fT(HI)} apart`,
       '**Reading lights** on the skins now',
-      'Lead back, down the **back corner**',
-      'Into the notch, along the **bay backs**',
-      'Plug into the **splitter**',
+      'Cable back to the corner, **down**, along the back',
+      '**Cover strips** over it (screwed: removable)',
+      'Through the hole into the **service corner**',
     ] },
     { title: 'Cover strips + bolt holes', text: [
       '**Cover strips** on the front: glue + brad nails',
-      `**Ø 12 holes** at ${fT(lockY)}, into the front posts`,
-      '**Strike plates** in the holes (4 × 16)',
     ] },
     { title: 'Bed frame upside down', state: 'flipped', text: [
       '**Old bed frame** in one piece',
@@ -1231,7 +1352,16 @@ export const wallBed: DesignGenerator = (params) => {
       '**Corner bracket** in each corner',
       '🔩 **16 × 4 × 16** for the brackets',
     ] },
-    { title: 'Plate + head panel', state: 'flipped', text: [
+    { title: panelFront ? 'Bed front + cable space' : 'Plate + head panel', state: 'flipped', text: panelFront ? [
+      '**18 mm strips** across: head, screen, handle, foot',
+      '**Side strips** along the beams',
+      '**Desk box sides** in, against the beams',
+      '**Screws through the beams** into all of them',
+      '**Desk strip cable** in, next to the right strip',
+      'Out at **Ø 15 holes**: head + inside the box',
+      '**6 mm panel** in 3 pieces, screws into the strips',
+      'The slats keep the mattress **off the cable**',
+    ] : [
       '**Plate** onto the slats: it just lies there',
       '**6 screws** through each **beam** into it',
       '**Not** into the slats',
@@ -1251,8 +1381,9 @@ export const wallBed: DesignGenerator = (params) => {
       'Rest of the screws: **all 6** per leaf',
     ] },
     { title: 'Bolts + handle', text: [
-      `**2 slide bolts** at ${fT(lockY)} (4 × 16)`,
-      'Bolts through the **beams** into the posts',
+      `**2 slide bolts** on the cover strips at ${fT(lockY)}`,
+      '4 × 30 through the strip into the post',
+      'Bolt slides over the beam into a **keeper**',
       '**Handle** in the middle, just below',
       '**Always bolted** when the bed is up',
     ] },
@@ -1266,15 +1397,15 @@ export const wallBed: DesignGenerator = (params) => {
     ] },
     { title: 'Desk box', text: [
       'Bed **up and bolted**',
-      '**2 box sides** inside the beams',
-      '**4 screws** each into the beams',
+      'Box sides are **in already** (step 12)',
       '**Tray bottom** (thin) + **tray front**',
       '**Box top**',
       '**Screws** through the sides into both',
       '**Desk strip** on the right side, **LED** under the top',
-      'Plug out through the **tray hole** (Ø 6)',
-      'Down the recess, **20 cm loop** at the hinge',
-      'Over the **right hinge gap** to the splitter',
+      'Its cable is in already: plug it in',
+      'Head end: **loop** over the hinge line',
+      'Into the hole in the **right hinge gap**',
+      'Under the base top to the **service corner**',
     ] },
     { title: 'Desk', text: [
       '**4 small hinges** on the tray front face',
@@ -1289,6 +1420,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**VESA mount** through the plate',
       `**Screen** on it, bottom at ${fT(mBot)}`,
       'Screen lead into the **desk strip**',
+      '**Fit the plugs**, plug in at the service corner',
       '**Swing test** with all cables in',
       'Nothing pinched? **Done**',
     ] },
@@ -1313,7 +1445,7 @@ export const wallBed: DesignGenerator = (params) => {
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
   const flipped: Record<string, PartOverride> = {};
   if (frameFirst) {
-    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-)/;
+    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-)/;
     const ps = parts.filter((p) => re.test(p.id));
     const turned = ps.map((p) => {
       const pose = rotX({ position: p.position, rotation: p.rotation }, P, 270);
@@ -1362,7 +1494,8 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Wood glue (D3)', qty: '500 ml' },
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
-      { name: 'Cable clips (nail-in, white)', qty: '~30', note: 'desk + light leads along their routes' },
+      { name: 'Cable clips (nail-in, white)', qty: '~30', note: 'desk + light cables along their routes' },
+      { name: 'Rewireable plugs (Home Center)', qty: '3', note: 'desk strip + 2 reading lights: cut the moulded plug off, thread the cable, fit these' },
       { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the base' },
     ] : [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
