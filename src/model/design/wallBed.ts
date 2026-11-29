@@ -1186,7 +1186,7 @@ export const wallBed: DesignGenerator = (params) => {
   // which build step each part belongs to (first match wins), by step key (frameSteps below are in this order).
   // One job per step (Mark): frame, then what goes behind a panel, then the panel, then what goes on it.
   const frameKeys = ['top', 'posts', 'rails', 'enddiv', 'beams', 'dividers', 'basetop', 'service', 'back', 'cleats', 'skins', 'lights', 'cover',
-    'frame', 'strips', 'deskboard', 'panel', 'hinges', 'bolts', 'legs', 'deskbox', 'deskpower', 'desk', 'desklegs', 'screen', 'power', 'mattress'];
+    'frame', 'strips', 'deskboard', 'panel', 'deskbox', 'deskpower', 'desk', 'desklegs', 'hinges', 'bolts', 'legs', 'deskloop', 'screen', 'power', 'mattress'];
   const frameRules: [RegExp, string][] = [
     [/^(service-|splitter$|extension$|cable-ext-)/, 'service'],
     [/^(reading-light-|bed-outlet$|cable-light-|cable-cover-)/, 'lights'],
@@ -1194,7 +1194,8 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(bed-strip-|screw-bedstrip-)/, 'strips'],
     [/^(box-side-|screw-boxside-|bed-desk-board|screw-deskboard-)/, 'deskboard'],
     [/^(cable-cav-|screw-panel-|bed-plate|bed-head-panel|screw-plate-)/, 'panel'],
-    [/^(desk-sockets|desk-light|cable-desk-)/, 'deskpower'],
+    [/^(desk-sockets|desk-light)/, 'deskpower'],
+    [/^cable-desk-/, 'deskloop'],
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 'top'],
     [/^(spacer-|post-filler-|pillar-|screw-post-|screw-kallaxpost-|screw-pillar-)/, 'posts'],
     [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 'rails'],
@@ -1450,7 +1451,7 @@ export const wallBed: DesignGenerator = (params) => {
       'The slats keep the mattress **off the cable**',
     ] : ['**Head panel** at the head end: glue'] }],
     ['hinges', { title: 'Stand it up, hinges', text: [
-      '**2 people**: turn it over, stand it on the base',
+      '**Desk locked**? **2 people**: stand it on the base',
       `**Prop** it, **${r1(bp)} cm shims** both sides`,
       '**Inner edge** on the pencil line, **outer** flush',
       'Knuckle **tight in the corner**, **straight edge**',
@@ -1468,31 +1469,36 @@ export const wallBed: DesignGenerator = (params) => {
       "Screws: per the **legs' instructions**",
       'First **swing down**: legs **unfold**',
     ] }],
-    ['deskbox', { title: 'Desk box', text: [
-      'Bed **up and bolted**',
+    ['deskbox', { title: 'Desk box', state: 'flipped', text: [
+      'Still **upside down** on the floor',
       '**Tray bottom** (18 mm) + **tray front** + **box top**',
       '**Screws** through the sides into all three',
       '**Tray back** (6 mm), cable through its hole',
       '**3 screws** into the strip, **3** into the top board',
     ] }],
-    ['deskpower', { title: 'Desk power', text: [
+    ['deskpower', { title: 'Desk power', state: 'flipped', text: [
       '**Desk strip** on the right box side',
       '**LED strip** under the box top',
-      'Strip cable: **loop** over the hinge line',
+      'Strip cable into the cable already in place',
+      'Its end hangs out at the **head hole**',
+    ] }],
+    ['deskloop', { title: 'Desk cable to the service corner', text: [
+      'From the **head hole**: a **loop** over the hinge line',
       'Into the hole in the **right hinge gap**',
       'Under the base top to the **service corner**',
     ] }],
-    ['desk', { title: 'Desk top', text: [
+    ['desk', { title: 'Desk top', state: 'flipped', text: [
       '**4 small hinges** on the tray front face',
       'Knuckles **in one line**: straight edge',
       '**Desk top** on them, folded up',
       '**2 screws** per leaf (3.5 × 16)',
     ] }],
-    ['desklegs', { title: 'Desk legs + locks', text: [
-      'Desk **folded up**: its underside faces you',
+    ['desklegs', { title: 'Desk legs + locks', state: 'flipped', text: [
+      'Desk **folded**: its underside faces up',
       '**Folding legs** near the front corners',
       '**Knob** below them',
-      '**2 turn buttons** on the box top (4 × 30)',
+      '**2 turn buttons** on the box top: **lock it**',
+      'Locked, or it swings open when you stand it up',
     ] }],
     ['screen', { title: 'Screen', state: 'desk', text: [
       'Desk **open**',
@@ -1532,7 +1538,7 @@ export const wallBed: DesignGenerator = (params) => {
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
   const flipped: Record<string, PartOverride> = {};
   if (frameFirst) {
-    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board|screw-deskboard-)/;
+    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board|screw-deskboard-|tray-|box-top|screw-box-|desk-|screw-deskhinge-)/;
     const ps = parts.filter((p) => re.test(p.id));
     const turned = ps.map((p) => {
       const pose = rotX({ position: p.position, rotation: p.rotation }, P, 270);
