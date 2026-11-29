@@ -858,8 +858,16 @@ export const wallBed: DesignGenerator = (params) => {
     // it leaves the bottom ~20 % open (Mark): cables come up from the cable space straight into the tray, no holes
     const dbY0 = boxBot + Math.round((boxTop - boxBot) * 0.2);
     onBed(box('bed-desk-board', 'Desk board (18 mm, the back of the desk box)', 'bed', 'ply18', 12, [2 * bx, boxTop - dbY0, t], [0, (dbY0 + boxTop) / 2, D - t / 2], {
-      notes: `The upper ${r1(boxTop - dbY0)} cm of the desk box back, flush with the beams' fronts (best face out): 4 × 6 × 80 through each beam + box side into its edges. The bottom ${r1(dbY0 - boxBot)} cm stays open: cables come up from the cable space straight into the tray. 4 M5 T-nuts hammered into its back (VESA 75 / 100, screen centre at ${r1((mBot + mTop) / 2)} cm) before it goes in: the screen mount bolts in from the front. Screw anything else into it later.`,
+      notes: `The upper ${r1(boxTop - dbY0)} cm of the desk box back, flush with the beams' fronts (best face out): 4 × 6 × 80 through each beam + box side into its edges. The bottom ${r1(dbY0 - boxBot)} cm is left for the cables; the 6 mm tray back closes it later (with a Ø 15 cable hole). 4 M5 T-nuts hammered into its back (VESA 75 / 100, screen centre at ${r1((mBot + mTop) / 2)} cm) before it goes in: the screen mount bolts in from the front. Screw anything else into it later.`,
     }));
+    // the tray back (Mark): closes the slot under the desk board so nothing falls into the cable space; a Ø 15 hole for
+    // the desk cable. Stands on the tray bottom, its top overlaps the desk board 2 cm and screws into it.
+    const tbY0 = boxBot + t;
+    const tbY1 = dbY0 + 2;
+    onBed(box('tray-back', 'Tray back (6 mm, closes the slot under the desk board)', 'desk', 'ply6', 20, [2 * bx, tbY1 - tbY0, sk], [0, (tbY0 + tbY1) / 2, D + sk / 2], {
+      notes: `Stands on the tray bottom, its top edge 2 cm over the desk board: 3 × 3.5 × 16 into the board. Keeps the tray's stuff out of the cable space. Ø 15 hole low on the right: thread the desk cable through it (plug cut off) before it goes in.`,
+    }));
+    for (const dx of [-bx / 2, 0, bx / 2]) onBed(screw(`screw-box-tb-${dx.toFixed(0)}`, 'screw-3x16', 20, [dx, dbY0 + 1, D + sk], 'z', -1, 1.6, 'desk'));
     for (const side of [-1, 1]) {
       for (let k = 0; k < 4; k++) onBed(screw(`screw-deskboard-${side < 0 ? 'l' : 'r'}-${k + 1}`, 'screw-6x80', 12, [side * (BW / 2), dbY0 + 5 + ((boxTop - dbY0 - 10) * k) / 3, D - t / 2], 'x', (-side) as 1 | -1, 8, 'bed'));
     }
@@ -955,7 +963,7 @@ export const wallBed: DesignGenerator = (params) => {
   if (panelFront) {
     const inY = boxBot + t + 3; // just above the tray bottom, in the open slot under the desk board
     cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, inY, cZ], true, 'In the cable space next to the right side strip, flat on the panel side: the slats keep the mattress off it. Reach it between the slats with the mattress off.');
-    cable('cav', 'power-strip', [cX, inY, cZ], [cX, inY, D + 2], true, 'Into the tray through the open slot under the desk board (no hole)...');
+    cable('cav', 'power-strip', [cX, inY, cZ], [cX, inY, D + 2], true, 'Into the tray through the Ø 15 hole in the tray back...');
     cable('cav', 'power-strip', [cX, inY, D + 2], [cX, yq + 5, D + 2], true, '...and up the back of the tray to the desk strip.');
     cable('cav', 'power-strip', [cX, yq + 5, D + 2], [boxIn / 2 - 4, yq + 5, D + 2], true);
     cable('cav', 'power-strip', [cX, headHoleY, cZ], [cX, headHoleY, D + 0.5], true, 'Out through a Ø 15 hole in the panel just above the head strip.');
@@ -1420,13 +1428,13 @@ export const wallBed: DesignGenerator = (params) => {
     ['deskboard', { title: panelFront ? 'Desk box sides + desk board' : 'Desk box sides', state: 'flipped', text: panelFront ? [
       '**2 box sides**, against the beams',
       '**T-nuts** in the desk board back first (screen)',
-      '**Desk board** between the sides: **bottom ~15 cm open**',
+      '**Desk board** between the sides: leave the **bottom ~15 cm**',
       '**4 × 6 × 80 from outside** each side:',
       'beam → box side → desk board',
     ] : ['**2 box sides** against the beams'] }],
     ['panel', { title: panelFront ? 'Bed front: cable + panel' : 'Head panel', state: 'flipped', text: panelFront ? [
       '**Desk strip cable** next to the right strip',
-      'Out at the **head hole**, into the **tray** through the open slot',
+      'Out at the **head hole** + the slot under the desk board',
       '**6 mm panel** above + below the box',
       '**Screws** into the strips every ~25 cm',
       'The slats keep the mattress **off the cable**',
@@ -1452,9 +1460,10 @@ export const wallBed: DesignGenerator = (params) => {
     ] }],
     ['deskbox', { title: 'Desk box', text: [
       'Bed **up and bolted**',
-      '**Tray bottom** (thin) + **tray front**',
-      '**Box top**',
+      '**Tray bottom** (thin) + **tray front** + **box top**',
       '**Screws** through the sides into all three',
+      '**Tray back** (6 mm) on the tray bottom, cable through its hole',
+      '**3 screws** into the desk board',
     ] }],
     ['deskpower', { title: 'Desk power', text: [
       '**Desk strip** on the right box side',
