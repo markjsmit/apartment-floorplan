@@ -33,6 +33,9 @@ function ghost(m: Material, opacity = 0.16): Material {
   }
   return g;
 }
+// the current build step's screws + brackets: bright green, so you see exactly what to put in
+const fastenerNow = new MeshStandardMaterial({ color: '#22e06b', emissive: new Color('#11b84f'), emissiveIntensity: 0.9, roughness: 0.4 });
+const isFastener = (p: DesignPart) => !!p.tags?.includes('screw') || p.stock === 'angle-bracket';
 const glowCache = new Map<string, Material>();
 function glow(m: Material): Material {
   let g = glowCache.get(m.uuid);
@@ -127,7 +130,8 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
           const base = getMaterial(bundle, p.material, p.color, p.glass);
           // build steps: the step's own parts glow, everything built before is see-through
           const earlier = !selected && ws.step !== null && p.step < ws.step;
-          const material = highlighted(p) && !alone ? glow(base) : ghosted(p) ? ghost(base) : earlier ? ghost(base, 0.3) : base;
+          const now = highlighted(p) && !alone;
+          const material = now && isFastener(p) && !selected ? fastenerNow : now ? glow(base) : ghosted(p) ? ghost(base) : earlier ? ghost(base, 0.3) : base;
           return (
             <PartMesh
               key={p.id}
@@ -136,6 +140,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
               rotationDeg={pose.rotationDeg}
               visible={pose.visible}
               material={material}
+              thick={now && !!p.tags?.includes('screw') ? 3 : 1}
               onPick={() => !alone && ws.set({ partId: ws.partId === p.id ? null : p.id })}
             />
           );
@@ -147,8 +152,8 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   );
 }
 
-function PartMesh({ part, position, rotationDeg, visible, material, onPick }: {
-  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void;
+function PartMesh({ part, position, rotationDeg, visible, material, onPick, thick = 1 }: {
+  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void; thick?: number;
 }) {
   const ref = useRef<Mesh | null>(null);
   const target = useRef({ pos: new Vector3(), quat: new Quaternion() });
@@ -175,6 +180,7 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick }: {
       geometry={partGeometry(part.geometry)}
       material={material}
       visible={visible}
+      scale={[thick, 1, thick]}
       castShadow
       receiveShadow
       userData={{ part: part.id }}
