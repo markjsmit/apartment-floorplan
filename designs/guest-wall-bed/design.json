@@ -51,7 +51,7 @@
       "default": 190
     },
     "mattressThickness": {
-      "default": 14,
+      "default": 8.5,
       "description": "cm; Mark: sinks in ~halfway, sticks out ~6"
     },
     "mattressPlay": {
@@ -292,12 +292,12 @@
       "note": "guess: count and measure the old slats"
     },
     {
-      "path": "params.mattressThickness",
-      "note": "guess: 14 cm (mattress is 190 × 90, Mark 26 Nov); measure the thickness"
-    },
-    {
       "path": "params.doorWidth",
       "note": "door 80 × 211 from the house model: measure it, and the route past the Kallax"
+    },
+    {
+      "path": "params.mattressThickness",
+      "note": "Mark vaguely remembers ~8.5 cm (\"10-ish\", 29 Nov): thin, bends a bit. Measure it"
     }
   ],
   "notes": [
