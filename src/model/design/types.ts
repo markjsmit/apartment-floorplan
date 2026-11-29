@@ -80,6 +80,8 @@ export type Design = {
   checks: DesignCheck[];
   extras: ExtraLine[];
   marks?: DesignMark[];
+  /** extra poses only the build steps use (e.g. the bed frame upside down on the floor); not states of the furniture */
+  buildStates?: AssetState[];
 };
 
 export type DesignGenerator = (params: Record<string, unknown>) => Design;

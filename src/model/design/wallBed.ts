@@ -1150,35 +1150,33 @@ export const wallBed: DesignGenerator = (params) => {
       `**Ø 12 holes** at ${fT(lockY)}, into the front posts`,
       '**Strike plates** in the holes (4 × 16)',
     ] },
-    { title: 'Bed frame, lying in front', state: 'bed', text: [
+    { title: 'Bed frame upside down', state: 'flipped', text: [
       '**Old bed frame** in one piece',
+      '**Upside down** on the floor in front',
       '**Beams + slats** stay together',
-      'Head end on the **bed rest strip**',
-      '**Prop** the foot end',
       '**End boards** over the beam ends',
-      '**2 screws** into each beam end + glue',
+      '**2 screws** into each beam end',
       '**Corner bracket** in each corner',
       '🔩 **16 × 4 × 16** for the brackets',
     ] },
-    { title: 'Plate + head panel', state: 'bed', text: [
-      '**Plate** in from **below**, under the slats',
-      '**Prop** it up against the slats',
+    { title: 'Plate + head panel', state: 'flipped', text: [
+      '**Plate** onto the slats: it just lies there',
       '**6 screws** through each **beam** into it',
       '**Not** into the slats',
       '**Head panel** at the head end: glue',
+      'Easy now: bed up, the beams are **1 cm** from the sides',
     ] },
-    { title: 'Tip it up, hinges', text: [
-      '**Prop** away, **2 people**: tip the bed up',
-      'Onto the **base**, flush at the front',
+    { title: 'Stand it up, hinges', text: [
+      '**2 people**: turn it over',
+      'Stand it on the **base**, head end down',
       '**Prop** it',
       `**${r1(bp)} cm shims** both sides: bed centred`,
       '**Inner edge** on the pencil line',
       '**Outer edge** flush with the bed side',
       'Knuckle **tight in the corner**',
       '**Straight edge** across both knuckles',
-      '**1 screw** per leaf, then **swing test**',
-      'Runs smooth? Then **all 6** per leaf',
-      '**Swing** down and up slowly',
+      '**1 screw** per leaf, then **bolt it up**',
+      'Rest of the screws: **all 6** per leaf',
     ] },
     { title: 'Bolts + handle', text: [
       `**2 slide bolts** at ${fT(lockY)} (4 × 16)`,
@@ -1191,7 +1189,8 @@ export const wallBed: DesignGenerator = (params) => {
       'Foot end is on top: **step ladder**',
       '**2 legs** on the beam front edges',
       "Screws: per the **legs' instructions**",
-      'Unbolt, swing down: legs **unfold**',
+      'First **swing down**: legs **unfold**',
+      'Runs smooth? **Swing up**, bolt it',
     ] },
     { title: 'Desk box', text: [
       'Bed **up and bolted**',
@@ -1233,9 +1232,32 @@ export const wallBed: DesignGenerator = (params) => {
     : [];
 
 
+  // build pose: the old bed frame UPSIDE DOWN on the floor in front of the base (desk side up): the end boards go on, the
+  // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
+  const flipped: Record<string, PartOverride> = {};
+  if (frameFirst) {
+    const re = /^(bed-rail|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-)/;
+    const ps = parts.filter((p) => re.test(p.id));
+    const turned = ps.map((p) => {
+      const pose = rotX({ position: p.position, rotation: p.rotation }, P, 270);
+      const g = p.geometry;
+      const sz: Vec3 = g?.type === 'box' ? g.size : g?.type === 'cylinder' ? [2 * g.radius, g.height, 2 * g.radius] : [0, 0, 0];
+      // a part standing along y / z swaps them when turned a quarter (screws: their own axis)
+      const yz = p.tags?.includes('screw') ? 0 : Math.abs(Math.round(Math.sin(((p.rotation[0] + 270) % 180) * DEG))) ? [sz[2], sz[1]] : [sz[1], sz[2]];
+      return { p, pose, h: yz ? yz[0] : 0, d: yz ? yz[1] : 0 };
+    });
+    const frame = turned.filter((x) => /^(bed-rail|bed-end)/.test(x.p.id));
+    const y0 = Math.min(...frame.map((x) => x.pose.position[1] - x.h / 2));
+    const z0 = Math.min(...frame.map((x) => x.pose.position[2] - x.d / 2));
+    const dy = -y0;
+    const dz = BD + 3 - z0;
+    for (const { p, pose } of turned) flipped[p.id] = { position: [pose.position[0], pose.position[1] + dy, pose.position[2] + dz], rotation: pose.rotation };
+  }
+
   return {
     parts,
     marks,
+    buildStates: frameFirst ? [{ id: 'flipped', name: 'Bed frame upside down on the floor (building)', parts: flipped }] : [],
     states: [
       { id: 'folded', name: 'Bed up, desk folded', parts: {} },
       { id: 'desk', name: 'Desk down', parts: deskState },

@@ -114,7 +114,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   const bundle = useStore((s) => s.bundle);
   // a build step can say how to show the design (the bed lying down while it is built)
   const stepState = ws.step !== null ? design.steps[ws.step - 1]?.state : undefined;
-  const state = design.states.find((s) => s.id === (stepState ?? ws.state)) ?? design.states[0];
+  const state = [...design.states, ...(design.buildStates ?? [])].find((s) => s.id === (stepState ?? ws.state)) ?? design.states[0];
   const selected = design.parts.find((p) => p.id === ws.partId) ?? null;
   const alone = ws.alone && !!selected;
   const groupRef = useRef<Group>(null);
