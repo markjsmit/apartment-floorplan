@@ -43,14 +43,18 @@ export function designAsset(file: DesignFile, design: Design): FurnitureAsset {
   };
 }
 
+/** Parts a room shows (no screws, no loose cables / splitter). */
+export const inHouse = (p: DesignPart) => !p.tags?.includes('screw') && !p.tags?.includes('loose');
+
 /** The generator entries (`design:<name>`) for the furniture generator registry. */
 export const designFurnitureGenerators = Object.fromEntries(
   Object.entries(designGenerators).map(([name, gen]) => [
     `design:${name}`,
     (params: Record<string, unknown>) => {
       const d = gen(params);
-      // in the house the screws stay out (they're inside the wood anyway, and cost draw calls)
-      const parts = d.parts.filter((p) => !p.tags?.includes('screw'));
+      // in the house the screws stay out (they're inside the wood anyway, and cost draw calls), and so do the loose bits
+      // only the build needs to show (cables, the splitter by the bed)
+      const parts = d.parts.filter(inHouse);
       const keep = new Set(parts.map((p) => p.id));
       const states = d.states.map((st) => ({ ...st, parts: Object.fromEntries(Object.entries(st.parts).filter(([id]) => keep.has(id))) }));
       return { parts: parts.map(toPart), states, interactions: d.interactions };

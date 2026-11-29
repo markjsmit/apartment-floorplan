@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadBundleFromDisk } from '../tools/load-files';
-import { computeDesign, toPart } from '../src/model/design/registry';
+import { computeDesign, inHouse, toPart } from '../src/model/design/registry';
 import { cutList, hardwareList, sheetLayouts, shoppingList, timberLengths } from '../src/model/design/bom';
 import { assetSize, findState, resolveAsset, resolveParams } from '../src/model/assets';
 import { PartSchema } from '../src/model/schema';
@@ -9,7 +9,7 @@ import { generators } from '../src/model/generators';
 const bundle = loadBundleFromDisk();
 const file = bundle.designs['guest-wall-bed'];
 const design = computeDesign(file);
-const parts = design.parts.map(toPart);
+const parts = design.parts.filter(inHouse).map(toPart);
 
 describe('guest wall bed design', () => {
   it('loads without errors and is furniture design/guest-wall-bed for rooms', () => {
@@ -18,7 +18,7 @@ describe('guest wall bed design', () => {
     expect(asset).toBeDefined();
     const resolved = resolveAsset(asset, resolveParams(asset, { params: {} }));
     // the screws stay out of the house
-    expect(resolved.parts.length).toBe(design.parts.filter((p) => !p.tags?.includes('screw')).length);
+    expect(resolved.parts.length).toBe(design.parts.filter(inHouse).length);
     expect(resolved.states.map((s) => s.id)).toEqual(['folded', 'desk', 'bed']);
     expect(generators['design:wall-bed']).toBeDefined();
   });
