@@ -207,6 +207,22 @@
     "lockHeight": {
       "default": 180,
       "description": "height of the 2 bed slide bolts (Mark 26 Nov: 180 so Heli, 1.62 m, can open the bed too); the bar handle sits 6 cm lower"
+    },
+    "doorWidth": {
+      "default": 80,
+      "description": "storage room door (from the house model): what the living-room units must fit through"
+    },
+    "doorHeight": {
+      "default": 211,
+      "description": "storage room door height (from the house model)"
+    },
+    "lathThickness": {
+      "default": 2.2,
+      "description": "laths of the back frame (the back panel screws onto them from the front)"
+    },
+    "lathWidth": {
+      "default": 4.4,
+      "description": "lath width"
     }
   },
   "assumptions": [
@@ -269,6 +285,10 @@
     {
       "path": "params.mattressThickness",
       "note": "guess: 14 cm (mattress is 190 × 90, Mark 26 Nov); measure the thickness"
+    },
+    {
+      "path": "params.doorWidth",
+      "note": "door 80 × 211 from the house model: measure it, and the route past the Kallax"
     }
   ],
   "notes": [
@@ -282,7 +302,8 @@
     "Bed legs (30 cm) and desk legs (75 cm) are standard bought parts (Mark, 26 Nov): their lengths set the bed underside (30) and the desk underside (75, top 76.8).",
     "Mark already has the bed legs (30), desk legs (75) and the heavy hinges (26 Nov): measure the hinge knuckle Ø (= bed rest strip thickness).",
     "Bed = frame + recessed plate (Mark, 26 Nov): legs, bolts and handle sit in the 4.5 cm recess (flush front), the desk box sides fix to the frame rails and the recess adds depth. Screen(s) on a flat VESA mount INSIDE the desk box, packed away behind the folded desk when the bed goes down (no clamp arm). Sockets + reading lights on the housing (static), desk socket strip + LED in the desk box, one flex cable across the hinge line.",
-    "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate sits under the slats on the desk side (Mark: plate on the desk side, not under the mattress) and closes the bed front; legs on the beams' front edges; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit)."
+    "Bed frame = our old bed (Mark, 26 Nov): its 2 solid beams (~190 × 10 × 4, guess) + the slats stay, the plywood plate sits under the slats on the desk side (Mark: plate on the desk side, not under the mattress) and closes the bed front; legs on the beams' front edges; plywood ends over the beam ends. Beams 4 cm instead of 1.8 → bed ~4.4 cm wider, side zones tighter (Mark: fine if they stick out a bit).",
+    "Built IN PLACE, NOTHING into the walls (Mark, 29 Nov): the storage room is already built, nothing big fits through its door. Living room: base box + desk unit (small). Storage room: spacers (right into the Kallax, left only wedged with felt), base, side panels screwed from inside, lath frame + back panel from the front, top board from above (6 screws into the Kallax); the bed built lying in its own spot and tipped up. Held by the Kallax + its own base."
   ],
   "usedIn": [
     {
