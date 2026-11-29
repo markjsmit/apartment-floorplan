@@ -20,14 +20,16 @@ const DEG = Math.PI / 180;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 const ghostCache = new Map<string, Material>();
-function ghost(m: Material): Material {
-  let g = ghostCache.get(m.uuid);
+/** see-through copy of a material: 0.16 = barely there (around a selected part), 0.3 = earlier build steps */
+function ghost(m: Material, opacity = 0.16): Material {
+  const key = `${m.uuid}|${opacity}`;
+  let g = ghostCache.get(key);
   if (!g) {
     g = (m as MeshStandardMaterial).clone();
     g.transparent = true;
-    g.opacity = 0.16;
+    g.opacity = opacity;
     g.depthWrite = false;
-    ghostCache.set(m.uuid, g);
+    ghostCache.set(key, g);
   }
   return g;
 }
@@ -71,7 +73,9 @@ export function DesignCanvas({ design, clean }: { design: Design; clean: boolean
 function Scene({ design, clean }: { design: Design; clean: boolean }) {
   const ws = useWorkshop();
   const bundle = useStore((s) => s.bundle);
-  const state = design.states.find((s) => s.id === ws.state) ?? design.states[0];
+  // a build step can say how to show the design (the bed lying down while it is built)
+  const stepState = ws.step !== null ? design.steps[ws.step - 1]?.state : undefined;
+  const state = design.states.find((s) => s.id === (stepState ?? ws.state)) ?? design.states[0];
   const selected = design.parts.find((p) => p.id === ws.partId) ?? null;
   const alone = ws.alone && !!selected;
   const groupRef = useRef<Group>(null);
@@ -99,7 +103,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   const highlighted = (p: DesignPart) => (selected ? p.id === selected.id : ws.step !== null && p.step === ws.step);
   const ghosted = (p: DesignPart) => !alone && !!selected && p.id !== selected.id;
 
-  const fitKey = `${alone ? selected!.id : 'all'}|${ws.designId}|${ws.state}|${ws.explode > 0.3 ? 'x' : ''}`;
+  const fitKey = `${alone ? selected!.id : 'all'}|${ws.designId}|${stepState ?? ws.state}|${ws.explode > 0.3 ? 'x' : ''}`;
 
   return (
     <>
@@ -121,7 +125,9 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
           const pose = alone ? { position: rel(p), rotationDeg: p.rotation, visible: true } : partTransform(p, state.parts[p.id]);
           const off = alone ? [0, 0, 0] : explodeOf(p, pose.position);
           const base = getMaterial(bundle, p.material, p.color, p.glass);
-          const material = highlighted(p) && !alone ? glow(base) : ghosted(p) ? ghost(base) : base;
+          // build steps: the step's own parts glow, everything built before is see-through
+          const earlier = !selected && ws.step !== null && p.step < ws.step;
+          const material = highlighted(p) && !alone ? glow(base) : ghosted(p) ? ghost(base) : earlier ? ghost(base, 0.3) : base;
           return (
             <PartMesh
               key={p.id}

@@ -323,6 +323,42 @@ function ShopTab({ design }: { design: Design }) {
   );
 }
 
+/** What a build step needs, one line per kind of piece: ✂️ timber you cut yourself (with its length), 🪵 plywood
+ *  from the shop, 🔩 hardware, 🏠 things we already have. */
+function StepNeeds({ design, parts }: { design: Design; parts: DesignPart[] }) {
+  const lines = new Map<string, { icon: string; qty: number; name: string; size: string; from?: string }>();
+  for (const p of parts) {
+    const stock = design.stock.find((x) => x.id === p.stock);
+    const kind = stock?.kind ?? 'hardware';
+    const icon = kind === 'timber' ? '✂️' : kind === 'sheet' ? '🪵' : kind === 'owned' ? '🏠' : '🔩';
+    // hardware / things we have: the stock's own name (it says the size); wood: the part's name without side / number
+    const name = kind === 'hardware' || kind === 'owned'
+      ? (stock?.name ?? p.name).replace(/ \(.*$/, '')
+      : p.name.replace(/ \(.*$/, '').replace(/,.*$/, '').replace(/ (left|right|front|back|l|r|\d+)$/i, '').replace(/ (left|right|front|back|l|r|\d+)$/i, '');
+    const size = p.cut ? p.cut.map((v) => Math.round(v * 10) / 10).join(' × ') : '';
+    const key = `${p.stock}|${name}|${size}`;
+    const line = lines.get(key) ?? { icon, qty: 0, name, size, from: kind === 'timber' ? stock?.name : undefined };
+    line.qty++;
+    lines.set(key, line);
+  }
+  return (
+    <ul className="steps-needs">
+      {[...lines.values()].map((l, i) => (
+        <li key={i}>
+          <span className="needs-icon">{l.icon}</span> <b>{l.qty} ×</b> {l.name}
+          {l.size && <span className="needs-size"> {l.from ? `cut ${l.size.split(' × ')[0]} cm` : `${l.size} cm`}</span>}
+          {l.from && <span className="needs-from"> from {l.from.replace(/^Planed /, '').toLowerCase()}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** `**word**` → bold (build step text). */
+function bold(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+}
+
 function StepsTab({ design }: { design: Design }) {
   const ws = useWorkshop();
   return (
@@ -335,8 +371,8 @@ function StepsTab({ design }: { design: Design }) {
           return (
             <li key={n} ref={(el) => { if (el && ws.step === n) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }} className={ws.step === n ? 'on' : ''} onClick={() => ws.set({ step: ws.step === n ? null : n, partId: null, alone: false })}>
               <h4>{n}. {s.title}</h4>
-              {s.text.map((t, k) => <p key={k}>{t}</p>)}
-              {parts.length > 0 && <p className="steps-parts">{parts.length} parts: {[...new Set(parts.map((p) => p.name.replace(/ (left|right|\d+)\b.*$/i, '')))].join(', ')}</p>}
+              {s.text.length > 1 ? <ul className="steps-lines">{s.text.map((t, k) => <li key={k}>{bold(t)}</li>)}</ul> : s.text.map((t, k) => <p key={k}>{bold(t)}</p>)}
+              {parts.length > 0 && <StepNeeds design={design} parts={parts} />}
             </li>
           );
         })}

@@ -1,5 +1,5 @@
 import type { PartOverride, Vec3 } from '../schema';
-import type { Design, DesignCheck, DesignGenerator, DesignPart, Stock } from './types';
+import type { Design, DesignCheck, DesignGenerator, DesignPart, DesignStep, Stock } from './types';
 import { partWeight } from './bom';
 
 const num = (v: unknown, d: number) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
@@ -626,7 +626,27 @@ export const wallBed: DesignGenerator = (params) => {
   }
 
   // ---------- checks ----------
-  const topGap = sideH - (P[0] + swing);
+  // swinging: every piece that turns with the bed (frame, mattress, duvet, desk box, legs...) about the hinge line; its
+  // farthest corner from the pins passes straight above them, under the top board
+  const half = (p: DesignPart): Vec3 => {
+    const g = p.geometry;
+    if (!g) return [0, 0, 0];
+    let sz: Vec3 = g.type === 'box' ? [...g.size] as Vec3 : g.type === 'cylinder' ? [g.radius * 2, g.height, g.radius * 2] : [0, 0, 0];
+    const [rx, , rz] = p.rotation.map((a) => Math.round(a / 90) % 2 !== 0);
+    if (rx) sz = [sz[0], sz[2], sz[1]];
+    if (rz) sz = [sz[1], sz[0], sz[2]];
+    return [sz[0] / 2, sz[1] / 2, sz[2] / 2];
+  };
+  let reach = 0;
+  let reachName = '';
+  for (const p of parts.filter((x) => bedState[x.id] && x.group !== 'housing' && !x.hidden)) {
+    const h = half(p);
+    for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const d = Math.hypot(p.position[1] + sy * h[1] - P[0], p.position[2] + sz * h[2] - P[1]);
+      if (d > reach) { reach = d; reachName = p.name; }
+    }
+  }
+  const topGap = sideH - (P[0] + reach);
   const floorGap = B - boxD - legFold;
   const midLegBottom = yb + midAt + 2.25 - legLen;
   const beddingGap = surf - 12 - (backZ + bt);
@@ -695,7 +715,7 @@ export const wallBed: DesignGenerator = (params) => {
   // 4. hinges while lifting: what the hinges carry, shared by 3
   const perHinge = (bedKg - liftKg) / 3;
   const checks: DesignCheck[] = [
-    { ok: topGap >= 0.8, text: `Bed swings up to ${r1(P[0] + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
+    { ok: topGap >= 0.8, text: `Swinging, the farthest corner (${reachName.replace(/ \(.*$/, '')}, with the mattress and bedding counted) passes ${r1(P[0] + reach)} cm high, under the top board at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, ${2 * nxTop} long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
     { ok: true, text: `${wallGap} cm off the window wall and the back wall everywhere (skirting boards stay); tight against the Kallax` },
     { ok: gap >= 7, text: `Side zones ${r1(gap + sk)} cm each (${frameFirst ? 'post' : 'spacer'} ${r1(gap)} + ${frameFirst ? 'skin' : 'panel'} ${sk}): room for the ~7 cm the window and Kallax stick out` },
@@ -733,21 +753,47 @@ export const wallBed: DesignGenerator = (params) => {
   // then the bed built lying in its own spot and tipped up.
   const doorW = num(params.doorWidth, 80);
   const doorH = num(params.doorHeight, 211);
+  // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
+  const frameRules: [RegExp, number][] = [
+    [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
+    [/^spacer-right-/, 2],
+    [/^spacer-left-/, 3],
+    [/^base-bottom$/, 4],
+    [/^base-end-/, 5],
+    [/^base-divider-/, 6],
+    [/^side-rail-(left|right)$/, 7],
+    [/^base-back-beam$/, 8],
+    [/^base-hinge-beam$/, 9],
+    [/^base-front-beam$/, 10],
+    [/^base-top$/, 11],
+    [/^bed-rest-/, 12],
+    [/^top-back-rail$/, 13],
+    [/^back-panel$/, 14],
+    [/^side-rail-.*-light$/, 15],
+    [/^side-(left|right)$/, 16],
+    [/^(cover-|bed-lock-.*-keeper$)/, 17],
+    [/^(bed-rail|bed-end|bed-corner)/, 18],
+    [/^leg-/, 19],
+    [/^slat-/, 20],
+    [/^(bed-plate|bed-head-panel)/, 21],
+    [/^hinge-/, 22],
+    [/^bed-(lock|handle)/, 23],
+    [/^box-side-/, 24],
+    [/^tray-/, 25],
+    [/^box-top$/, 26],
+    [/^(desk-top|desk-hinge)$/, 27],
+    [/^desk-leg/, 28],
+    [/^(desk-catch|desk-knob)/, 29],
+    [/^(monitor|vesa-mount)-/, 30],
+    [/^(desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 31],
+    [/^(mattress|duvet|pillow|strap)/, 32],
+  ];
+
   const stepOf = (p: DesignPart): number => {
     const id = p.id;
     if (frameFirst) {
-      // 2 top board + posts, 3 base frame, 4 back, 5 side skins + covers, 6 desk unit, 7 bed, 8 legs/hinges, 9 bolts, 10 electrics, 11 mattress
-      if (/^(top$|kallax-screw|kallax-bolt|spacer-)/.test(id)) return 2;
-      if (p.group === 'base') return 3;
-      if (/^(back-panel|top-back-rail)/.test(id)) return 4;
-      if (/^(side-|cover-)/.test(id) || /^bed-lock-.*-keeper$/.test(id)) return 5;
-      if (/^(monitor|vesa-mount)-/.test(id) || p.group === 'electric') return 10;
-      if (p.group === 'desk') return 6;
-      if (/^(bed-rail|bed-end|bed-plate|bed-head-panel|slat|bed-corner)/.test(id)) return 7;
-      if (p.group === 'legs' || /^hinge-/.test(id)) return 8;
-      if (/^bed-(lock|handle)/.test(id)) return 9;
-      if (/^(mattress|duvet|pillow|strap)/.test(id)) return 11;
-      return p.step;
+      const rule = frameRules.find(([re]) => re.test(id));
+      return rule ? rule[1] : p.step;
     }
     if (p.group === 'base') return 2;
     if (/^(monitor|vesa-mount)-/.test(id) || p.group === 'electric') return 10;
@@ -853,80 +899,72 @@ export const wallBed: DesignGenerator = (params) => {
       ],
     },
     { title: 'Mattress + bedding', text: ['Mattress in, duvet + pillow on, 2 straps around the bed. Spare bedding in the base bays.'] },
-  ];  const frameSteps = [
-    {
-      title: 'Buy, cut, sand',
-      text: [
-        'Plywood cut at the shop from the cut list; the timber (posts, rails, beams) you cut yourself in the room, piece by piece.',
-        'Sand, round visible edges ~2 mm, finish before assembly (2 coats matt lacquer or hardwax oil, not on glue faces).',
-        "Every screw: pre-drill (3 mm in plywood, 4 mm in the pine) and countersink. Everything gets screwed from the front or from inside: nothing into the walls.",
-      ],
-    },
-    {
-      title: 'Top board + 4 posts',
-      text: [
-        topOnShelf
-          ? `Top board (${r1(W + ext)} long) onto the desk top on the Kallax, against its lip, screws only (no glue: stays removable): 3 extra-long screws (6 × 140) above the Kallax end panel, through everything deep into its solid edge, + ${2 * (nxTop - 1)} long screws (5 × 80) through the desk top into the Kallax top, 3 cm in from the edges (the only solid strips of honeycomb boards). Prop the wall end.`
-          : 'Top board on top, flush with the Kallax top.',
-        `Kallax side: 2 posts (${r1(gap)} × ${spacerT}) under the top board, front and back, screwed into the Kallax side (5 × 70, 4 each, within 3 cm of its edges) and up into the top board.`,
-        `Wall side: 2 posts ${wallGap} cm off the window wall (clear of the skirting, nothing into the wall), screwed down through the top board (2 × 5 × 80 each). Plumb them with a level: the frame now stands.`,
-      ],
-    },
-    {
-      title: 'Base frame',
-      text: [
-        `Base bottom (${sk * 10} mm) on the floor. 2 side rails (45 × 70, front → back) on the inside of the posts, top ${r1(Bb - sk)} cm from the floor (2 × 5 × 70 into each post).`,
-        `Thick dividers (18 mm) under them: 2 at the ends, ${bays - 1} in between. 3 cross beams between the rails: back, hinge beam (right under the hinge line, ${r1(D)} cm from the wall), front. Screwed through the rails (5 × 90) and down onto the dividers.`,
-        `Base top (${sk * 10} mm) onto the rails and beams, bed rest strips (18 mm) along the front over the hinge and front beams, gaps for the hinges.`,
-      ],
-    },
-    {
-      title: 'Back panel',
-      text: [
-        'Top back beam between the back posts, screwed up into the top board.',
-        'Back panel from the front onto the back posts, the top back beam and the base back beam: diagonals equal, glue + 3.5 × 25 every 10 cm. This squares the whole frame, no reaching behind.',
-      ],
-    },
-    {
-      title: 'Side skins + covers',
-      text: [
-        'A frame rail between each pair of posts at the reading-light height.',
-        `Side skins (${sk * 10} mm) on the inside, glue + brad nails: exactly ${r1(HI)} cm apart. Cover strips on the front posts.`,
-        `Bolt holes Ø 12 at ${r1(lockY)} cm through the skins into the front posts + strike plates.`,
-      ],
-    },
-    {
-      title: 'Desk unit (on the spot or in the living room)',
-      text: [
-        'Desk box: 2 sides, tray front, box top (18 mm, glue + 4 × 40), tray bottom (thin, glue + brad nails).',
-        'Desk on the piano hinge (3.5 × 16 every 8 cm), folding legs, 2 turn buttons, knob.',
-      ],
-    },
-    {
-      title: 'The bed, lying in its spot',
-      text: [
-        "On the floor in front of the niche: the old bed's beams + slats, end boards over the beam ends (glue + 6 × 80 + an angle bracket in each corner).",
-        'Plate onto the slats from the desk side, head panel at the head end. Desk unit onto the beams (4 × 50 through the box sides), screen mount through the plate into a slat.',
-      ],
-    },
-    {
-      title: 'Legs, tip it up, hinges',
-      text: [
-        "Legs on the beams' front edges at the foot end (per their instructions).",
-        'Two people: tip the bed up onto the base, frame front flush with the side skins. Prop it.',
-        `3 heavy hinges in the strip gaps, from the front: fixed leaf through the base top into the hinge beam (5 × 50), bed leaf on the head panel. Swing it down and up slowly: top ${r1(topGap)} cm spare, sides ${r1(bp)} cm.`,
-      ],
-    },
-    { title: 'Bolts + handle', text: [`2 slide bolts on the plate at ${r1(lockY)} cm, their bolts through the beams into the front posts; bar handle just below. Always bolted when the bed is up.`] },
-    {
-      title: 'Screen, sockets, lights',
-      text: [
-        `Screen on its VESA mount inside the desk box (bottom at ${r1(mBot)} cm). Not a desk clamp arm.`,
-        'Bed sockets on the back panel, reading lights on the side skins (backed by the frame rails). Desk socket strip + LED strip in the desk box.',
-        'One rubber flex cable: wall socket → bed sockets → loop at the hinge line → desk strip.',
-      ],
-    },
-    { title: 'Mattress + bedding', text: ['Mattress in, duvet + pillow on, 2 straps around the bed. Spare bedding in the base bays.'] },
+  ];  const fT = (v: number) => `**${r1(v)} cm**`;
+  const frameSteps: DesignStep[] = [
+    { title: 'Top board on the Kallax', text: [
+      '**Pre-drill** every screw, countersink',
+      '**Nothing** goes into the walls',
+      '**Top board** onto the Kallax desk top',
+      'Push it against the **lip**',
+      `**3 × 6 × 140** above the Kallax end panel`,
+      `**${2 * (nxTop - 1)} × 5 × 80** along both edges, 3 cm in`,
+      '**Prop** the wall end for now',
+    ] },
+    { title: 'Posts: Kallax side', text: [
+      '**2 posts** under the top board',
+      'Front post flush with the **Kallax front**',
+      '**5 × 70** into the Kallax, near its edges',
+      'Screw **down** through the top board',
+    ] },
+    { title: 'Posts: wall side', text: [
+      `**2 posts**, ${fT(wallGap)} off the window wall`,
+      '**Plumb** them with a level',
+      'Screw **down** through the top board',
+      'Take the **prop** away: it stands',
+    ] },
+    { title: 'Base bottom', text: ['**Thin bottom** sheet on the floor', 'Between the posts, square'] },
+    { title: 'End dividers', text: ['**2 thick end dividers**, front to back', 'Against the **posts**, on the bottom'] },
+    { title: 'Middle dividers', text: [`**${bays - 1} thick dividers**, front to back`, `**Bays** ${fT(bayW)} wide`, 'Hold them with a **clamp** for now'] },
+    { title: 'Side rails', text: ['**Side rails** inside the posts', `Top at ${fT(Bb - sk)} from the floor`, '**2 × 5 × 70** into each post'] },
+    { title: 'Back beam', text: ['**Back beam** between the side rails', 'Flush with the **back posts**', 'Screw through the rails'] },
+    { title: 'Hinge beam', text: [`**Hinge beam**, ${fT(D)} from the back`, 'Level with the **side rails**', 'Screw through rails + onto **dividers**'] },
+    { title: 'Front beam', text: ['**Front beam** at the front', 'Screw through rails + onto **dividers**', 'Now the dividers are **fixed**'] },
+    { title: 'Base top', text: ['**Thin top** onto rails and beams', '**Glue** + brad nails'] },
+    { title: 'Bed rest strips', text: ['**4 strips** along the front', `**11 cm gaps** for the 3 hinges`, 'Glue + **4 × 30**'] },
+    { title: 'Top back lath', text: ['**Lath** under the top board, at the back', 'Between the **back posts**', 'Screw **up** into the top board'] },
+    { title: 'Back panel', text: ['**Back panel** in from the front', 'Onto back posts + **laths**', '**Diagonals** equal, then screw', '**3.5 × 25** every 10 cm'] },
+    { title: 'Side frame rails', text: ['**1 rail** between each pair of posts', `At ${fT(Bb + 50)} (reading lights)`] },
+    { title: 'Side skins', text: ['**Thin skins** on the inside', `Exactly ${fT(HI)} apart`, '**Glue** + brad nails'] },
+    { title: 'Cover strips + bolt holes', text: ['**Cover strips** on the front posts', `**Ø 12 holes** at ${fT(lockY)}`, '**Strike plates** in the holes'] },
+    { title: 'Bed frame, lying in front', state: 'bed', text: [
+      "**Old beams** where they'll lie",
+      'Head end on the **bed rest strip**',
+      '**Prop** the foot end for now',
+      '**End boards** over the beam ends',
+      'Glue + **6 × 80** + corner brackets',
+    ] },
+    { title: 'Bed legs', state: 'bed', text: ['**2 legs** on the beam front edges', 'At the **foot end**', 'Per the **legs\' instructions**', 'Take the **prop** away'] },
+    { title: 'Slats', state: 'bed', text: [`**${slatN} old slats** in their place`, 'Like in the **old bed**'] },
+    { title: 'Plate + head panel', state: 'bed', text: ['**Plate** under the slats (desk side)', 'Screw it into **every slat**', '**Head panel** at the head end'] },
+    { title: 'Tip it up, hinges', text: [
+      '**2 people**: tip the bed up',
+      'Onto the **base**, flush at the front',
+      '**Prop** it',
+      '**3 hinges** in the strip gaps',
+      'Fixed leaf into the **hinge beam**',
+      'Bed leaf on the **head panel**',
+      '**Swing** down and up slowly',
+    ] },
+    { title: 'Bolts + handle', text: [`**2 slide bolts** at ${fT(lockY)}`, 'Bolts through the **beams** into the posts', '**Handle** in the middle, just below', '**Always bolted** when the bed is up'] },
+    { title: 'Desk box sides', text: ['Bed **up and bolted**', '**2 box sides** inside the beams', '**4 × 50** through them into the beams'] },
+    { title: 'Tray', text: ['**Tray bottom** (thin) between the sides', '**Tray front** on top of it', 'Glue + **4 × 40**'] },
+    { title: 'Box top', text: ['**Box top** between the sides', 'Glue + **4 × 40**'] },
+    { title: 'Desk', text: ['**Piano hinge** on the tray front', '**Desk top** on the hinge', '**3.5 × 16** every 8 cm'] },
+    { title: 'Desk legs', text: ['**Folding legs** near the front corners', '**Staggered**: they fold side by side'] },
+    { title: 'Desk locks + knob', text: ['**2 turn buttons** on the box top', '**Knob** on the desk, below the legs'] },
+    { title: 'Screen', text: ['**VESA mount** through the plate', 'Into a **slat** behind it', `**Screen** on it, bottom at ${fT(mBot)}`] },
+    { title: 'Sockets + lights', text: ['**Bed sockets** on the back panel', '**Reading lights** on the side skins', '**Desk strip** + LED in the box', '**One cable**, loop at the hinge line'] },
+    { title: 'Mattress + bedding', state: 'bed', text: ['**Mattress** in, **duvet** + **pillow** on', '**2 straps** for when it goes up', 'Spare bedding in the **bays**'] },
   ];
   const steps = frameFirst ? frameSteps : panelSteps;
 

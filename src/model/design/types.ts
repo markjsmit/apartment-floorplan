@@ -62,7 +62,8 @@ export type DesignPart = Part & {
   with?: string[];
 };
 
-export type DesignStep = { title: string; text: string[] };
+/** A build step. `text`: short lines, `**bold**` for what to find. `state`: how the 3D view shows the design at this step (e.g. the bed lying down while it is built). */
+export type DesignStep = { title: string; text: string[]; state?: string };
 export type DesignCheck = { ok: boolean; text: string };
 /** Things that aren't drawn but have to be bought (screws, glue, finish). */
 export type ExtraLine = { name: string; qty: string; note?: string };

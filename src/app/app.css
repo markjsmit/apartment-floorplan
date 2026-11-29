@@ -219,11 +219,19 @@ button { font: inherit; color: inherit; }
 .shop-list em { font-style: normal; color: var(--muted); font-size: 12.5px; }
 .link-button { background: none; border: 0; color: #8fbaff; cursor: pointer; padding: 0; font-size: 13.5px; }
 .steps { margin: 0; padding: 0; list-style: none; }
-.steps li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
-.steps li.on { border-color: #4f9bff; background: rgba(79, 155, 255, 0.1); }
+.steps > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+.steps > li.on { border-color: #4f9bff; background: rgba(79, 155, 255, 0.1); }
+.steps-lines { margin: 2px 0 4px; padding-left: 18px; }
+.steps-lines li { font-size: 14px; line-height: 1.5; color: #d5dbe1; margin: 2px 0; }
+.steps-lines b, .steps p b { color: #fff; }
 .steps h4 { margin: 0 0 6px; font-size: 14px; }
 .steps p { margin: 4px 0; font-size: 13px; line-height: 1.45; color: #d5dbe1; }
 .steps .steps-parts { color: var(--muted); font-size: 12.5px; }
+.steps-needs { list-style: none; margin: 6px 0 2px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+.steps-needs li { font-size: 13px; line-height: 1.55; color: #c9d1d8; }
+.steps-needs b { color: #fff; }
+.needs-size { color: #e8eef3; font-variant-numeric: tabular-nums; }
+.needs-from { color: var(--muted); }
 .check-list { list-style: none; margin: 0; padding: 0; }
 .check-list li { padding: 5px 0; font-size: 13.5px; line-height: 1.4; }
 .check-list code, .cut-table code { font-size: 12px; color: var(--muted); }
