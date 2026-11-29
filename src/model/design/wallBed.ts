@@ -175,8 +175,8 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'power-strip', weight: 0.4, name: 'Power strip, 3 sockets + USB, 3 m lead (for the desk)', kind: 'hardware', spec: 'plain power strip with screw holes, 3 sockets (+ USB if you like), switch, 3 m lead' },
     { id: 'splitter', weight: 0.2, name: 'Simple splitter / short power strip, 4 sockets (hangs by the bed)', kind: 'hardware', spec: 'plain 4-socket splitter or short power strip with a hanging hole; plugs into the extension cable' },
     { id: 'extension', weight: 0.5, name: 'Extension cable, 1 socket (Mark made it, lies next to the bed)', kind: 'owned' },
-    { id: 'socket-unit', weight: 0.25, name: 'Furniture socket, 2 sockets + USB (screw-on)', kind: 'hardware', spec: 'surface furniture socket 2× + USB, ≤ 35 mm deep' },
-    { id: 'reading-light', weight: 0.15, name: 'LED reading spot, warm white, switch + plug on its lead', kind: 'hardware', spec: 'small surface LED spot / reading light ≤ 25 mm deep, warm white (2700 K), plug-in (lead ≥ 2.5 m with plug), switch on the light or the lead' },
+    { id: 'socket-unit', weight: 0.2, name: 'Flat furniture outlet, 1 socket + 2 USB, with lead (phone by the bed)', kind: 'hardware', spec: 'surface-mount furniture socket: 1 socket + 2 USB (A/C), ≤ 30 mm deep, screw-on, with a lead (fit a rewireable plug)' },
+    { id: 'reading-light', weight: 0.15, name: 'LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light)', kind: 'hardware', spec: 'same kind as the desk light: warm white (2700–3000 K) LED strip in a small surface aluminium profile with diffuser, plug-in driver with an inline switch' },
     { id: 'led-strip', weight: 0.2, name: `LED strip in an aluminium profile, ~${Math.round((boxIn - 6) / 10) * 10} cm, warm white + switch`, kind: 'hardware', spec: 'warm white (2700–3000 K) LED strip in a surface aluminium profile with diffuser, plug-in driver, inline switch' },
     { id: 'long-screw-140', weight: 0.03, name: 'Wood screw 6 × 140 mm (top board → Kallax end panel)', kind: 'hardware', spec: '6 × 140 mm construction / wood screws, countersunk (through the top board + desk top + Kallax top into the Kallax end panel)' },
     { id: 'mattress', weight: 8,  name: `Mattress ${mw} × ${ml} × ${mt} cm`, kind: 'owned' },
@@ -327,9 +327,17 @@ export const wallBed: DesignGenerator = (params) => {
       }
       const rz0 = cz0 + lw;
       const rz1 = D - (fillers ? sk : 0) - stickT;
-      box(`side-rail-${s}-light`, `Side frame rail ${s}`, 'housing', 'stick-thin', 9, [lt, lw, rz1 - rz0], [cx, Bb + 50, (rz0 + rz1) / 2], {
-        notes: 'Thin is fine. Between the back cleat and the front post, right behind the skin: 1 × 5 × 70 through the front post into its end (from the front), 2 toe screws (4 × 50) from the inside face into the cleat. Backs the reading light.',
-      });
+      if (side > 0 && beams) {
+        // Kallax side (your left in bed): an 18 mm FIXTURE BOARD behind the skin instead of the thin rail (Mark): the
+        // reading light, the phone outlet, anything later screws through the skin into it anywhere in this band
+        box('fixture-board', 'Fixture board (18 mm, behind the Kallax-side skin)', 'housing', 'ply18', 9, [t, 35, rz1 - rz0], [HI / 2 + sk + t / 2, Bb + 47, (rz0 + rz1) / 2], {
+          notes: `Between the back cleat and the front pillar, right behind the skin, ${r1(Bb + 29.5)}–${r1(Bb + 64.5)} cm high: 2 × 5 × 70 through the pillar into its end, 4 toe screws (4 × 50) into the cleat. Screw lights, outlets, hooks anywhere into this band of the skin.`,
+        });
+      } else {
+        box(`side-rail-${s}-light`, `Side frame rail ${s}`, 'housing', 'stick-thin', 9, [lt, lw, rz1 - rz0], [cx, Bb + 50, (rz0 + rz1) / 2], {
+          notes: 'Thin is fine. Between the back cleat and the front post, right behind the skin: 1 × 5 × 70 through the front post into its end (from the front), 2 toe screws (4 × 50) from the inside face into the cleat. Stiffens the skin.',
+        });
+      }
       for (const dy of [-0.8, 0.8]) screwAlong(`screw-railtoe-${s}-${dy}`, 'screw-4x50', 9, [side * (HI / 2 + sk), Bb + 50 + dy, rz0 + 2], [side * 0.5, 0, -0.866]);
       box(`side-${s}`, `Side skin ${s} (${sk * 10} mm, ${where} side)`, 'housing', 'ply6', 9, [sk, sideH - Bb, D - lathT - bt], [side * sideX, (Bb + sideH) / 2, lathT + bt + (D - lathT - bt) / 2], {
         notes: `Decorative. Screwed straight in from the inside (3.5 × 25, countersunk, every ~35 cm): front edge into the ${side < 0 ? 'front post' : 'front pillar'}, back edge into the back cleat, 2 into the rail. Exactly ${r1(bp)} cm play to the bed box.`,
@@ -873,13 +881,25 @@ export const wallBed: DesignGenerator = (params) => {
   onBed(box('desk-light', 'Desk light (LED strip under the box top)', 'electric', 'led-strip', 10, [boxIn - 6, 0.8, 1.6], [0, boxTop - 0.4, zq - dt - 2], {
     color: '#fff3d6', material: undefined, notes: 'Under the box top, at the front: lights the desk when it is open.',
   }));
+  // a 90 cm bed only needs one side (Mark): everything on the Kallax side (= your LEFT lying in bed). Reading light = an LED
+  // strip in a profile (easy to buy, like the desk light) along the side frame rail, which is what its screws go into
   const spotZ = Math.min(14, D - fh - 4);
-  for (const side of [-1, 1]) {
-    box(`reading-light-${side < 0 ? 'left' : 'right'}`, `Reading light ${side < 0 ? 'left' : 'right'}`, 'electric', 'reading-light', 10, [2.2, 6, 6], [side * (HI / 2 - 1.1), Bb + 50, spotZ], {
-      geometry: { type: 'cylinder', radius: 3, height: 2.2, segments: 16 }, rotation: [0, 0, 90], color: '#f2f1ee', material: undefined,
-      notes: `Inside of the side panel, behind the head when the bed is down (${r1(Bb + 50)} cm high). Flat (≤ 2.5 cm): passes the mattress when the bed is up.`,
-    });
-  }
+  const rlZ0 = lathT + bt + lw + 1;
+  const rlZ1 = D - fh - 1;
+  box('reading-light-right', 'Reading light (LED profile, Kallax side = your left in bed)', 'electric', 'reading-light', 10, [1.6, 1.6, rlZ1 - rlZ0], [HI / 2 - 0.8, Bb + 50 + 0.8, (rlZ0 + rlZ1) / 2], {
+    color: '#fff3d6', material: undefined,
+    notes: `On the inside of the Kallax-side panel at ${r1(Bb + 50)} cm (your left lying in bed), along the side frame rail behind the skin: its clips screw through the skin into the fixture board. Behind your head when the bed is down, clear of the bed when it's up.`,
+  });
+  // phone outlet by the bed (Mark): flat, on the right side panel just below the reading light. Stays clear of the bed
+  // when it's up (behind the beams' zone, beside the mattress). Its cable goes the same way as the light's.
+  // On the side frame rail behind the skin (like the reading light): something solid to screw into.
+  const outD = 3;
+  const outY = Bb + 36;
+  const outZ = D - fh - 1 - 5; // its front end 1 cm behind where the beams are when the bed is up
+  if (beams) box('bed-outlet', 'Phone outlet (socket + 2 USB) by the bed', 'electric', 'socket-unit', 9, [outD, 7, 10], [HI / 2 - outD / 2, outY, outZ], {
+    color: '#f2f1ee', material: undefined,
+    notes: `On the inside of the Kallax-side panel at ${r1(outY)} cm (your left lying in bed), below the reading light: reach it lying in bed. Screwed through the 6 mm skin into the fixture board behind it. Its cable: back along the skin to the corner, down under the cover strip, into the service corner.`,
+  });
   // power (Mark, 29 Nov): his own 1-socket extension comes from behind the Kallax. Everything ends in a SERVICE CORNER at
   // the back of the right base bay: a flap hinged at the top hides it, lift it to reach the splitter. No conduits: every
   // cable is reachable (the service corner, removable cover strips, the cable space behind the slats with the mattress off).
@@ -945,17 +965,18 @@ export const wallBed: DesignGenerator = (params) => {
   // strips, through a Ø 15 hole in the base top's back right corner into the service corner
   const lz = lathT + bt + 1.1;
   const holeX = inner / 2 - 2;
-  for (const side of [-1, 1]) {
-    const lx = side * (HI / 2 - 0.4);
-    cable('light', 'reading-light', [lx, Bb + 50, lz], [lx, Bb + 50, spotZ - 3], false, 'Reading light cable: back along the skin (clips)...');
+  {
+    const lx = HI / 2 - 0.4;
+    cable('light', 'reading-light', [lx, Bb + 50, lz], [lx, Bb + 50, rlZ0], false, 'Reading light cable: back along the skin (clips)...');
     cable('light', 'reading-light', [lx, Bb + 1.1, lz], [lx, Bb + 50, lz], false, '...down the back corner under the corner cover strip...');
-    cable('light', 'reading-light', [lx, Bb + 1.1, lz], [holeX, Bb + 1.1, lz], false, '...along the back edge under the back cover strip.');
-    box(`cable-cover-${side < 0 ? 'l' : 'r'}`, `Cable cover strip, back ${side < 0 ? 'left' : 'right'} corner`, 'housing', 'stick-thin', 9, [2.2, 48, 2.2], [side * (HI / 2 - 1.1), Bb + 2.2 + 24, lz], {
-      notes: 'A small batten / quarter round over the cable in the back corner, behind the bed: 3 small screws (removable, no glue).',
+    cable('light', 'reading-light', [lx, Bb + 1.1, lz], [holeX, Bb + 1.1, lz], false, '...a short way along the back edge to the hole.');
+    box('cable-cover-r', 'Cable cover strip, back corner (Kallax side)', 'housing', 'stick-thin', 9, [2.2, 50, 2.2], [HI / 2 - 1.1, Bb + 2.2 + 25, lz], {
+      notes: 'A small batten / quarter round over the cables in the back corner, behind the bed: 3 small screws through the skin into the back cleat behind it (removable, no glue).',
     });
   }
-  box('cable-cover-back', 'Cable cover strip along the back', 'housing', 'stick-thin', 9, [HI, 2.2, 2.2], [0, Bb + 1.1, lz], {
-    notes: 'Along the base top against the back panel, over the light cables: small screws every 30 cm (removable, no glue).',
+  if (beams) cable('light', 'socket-unit', [HI / 2 - 0.4, outY - 2, lz], [HI / 2 - 0.4, outY - 2, outZ - 5], false, 'Phone outlet cable: back along the skin to the corner (joins the light cable).');
+  box('cable-cover-back', 'Cable cover strip, back edge (short)', 'housing', 'stick-thin', 9, [HI / 2 - holeX + 2, 2.2, 2.2], [(HI / 2 + holeX - 2) / 2, Bb + 1.1, lz], {
+    notes: 'From the corner to the hole, against the back panel: 2 × 3 × 16 into the base top (it only holds itself; removable, no glue).',
   });
   cable('light', 'reading-light', [holeX, sk + 3, lz], [holeX, Bb + 1.1, lz], false, 'Ø 15 hole in the base top, back right corner: into the service corner.');
   cable('light', 'reading-light', [rbX + 2, sk + 3, lz], [holeX, sk + 3, lz], false, 'To the splitter.');
@@ -1106,7 +1127,8 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: liftKg <= 25 || liftAccepted, text: `The swinging part weighs ~${Math.round(bedKg)} kg (with mattress + bedding); the hinges carry ~${Math.round(bedKg - liftKg)}, you lift ~${Math.round(liftKg)} kg at the foot end at first, ~${Math.round(liftKg * Math.cos(60 * DEG))} at 60°, ~0 upright${liftKg <= 25 ? '' : liftAccepted ? ' (accepted: weight is no problem for Mark or Heli; the bed locks at the top are the reach limit)' : ' (heavy: gas struts, or lighter plywood / desk box)'}` },
     { ok: monitors <= 1 || monitors * mW + (monitors - 1) <= boxIn, text: monitors ? `Screen: ${monitors} × 24" (${mW} wide) inside the desk box (${r1(boxIn)} inside)${monitors > 1 && monitors * mW + (monitors - 1) > boxIn ? ': two do not fit side by side' : `; a second one would need ${r1(2 * mW + 1)} cm`}` : 'No screen' },
     { ok: !monitors || (mZ + mD / 2 <= zq - dt - 1 && mBot >= laptopTop), text: `Screen inside the box: ${r1(zq - dt - (mZ + mD / 2))} cm in front of it to the folded desk, bottom at ${r1(mBot)} above the open laptop (~${r1(laptopTop)}), top at ${r1(mTop)}` },
-    { ok: HI / 2 - 1.1 * 2 >= mw / 2 + mp, text: `Reading lights on the side panels pass the mattress when the bed is up (${r1(HI / 2 - mw / 2 - 2.2)} cm to spare)` },
+    { ok: HI / 2 - 1.6 >= mw / 2 + mp, text: `Reading light (LED profile) on the Kallax-side panel passes the mattress when the bed is up (${r1(HI / 2 - 1.6 - mw / 2 - mp)} cm to spare)` },
+    { ok: !beams || (HI / 2 - 3 >= mw / 2 + mp && D - fh - 1 <= D - fh), text: `Phone outlet (3 cm deep) on the right side panel passes the mattress when the bed is up (${r1(HI / 2 - 3 - mw / 2 - mp)} cm to spare), clear of the beams` },
     { ok: backPanel, text: backPanel ? `Strength: the housing is a rigid box by itself (${bt * 10} mm back panel on a lath frame all round): it can't rack sideways, without any screw in the walls` : 'Strength: no back panel, the housing stays square only through the Kallax screws' },
     { ok: true, text: `Strength: bed up, someone pulls its top edge forward with 20 kg: each bolt holds ~${Math.round((20 * (yb + BL - P[0])) / (lockY - P[0]) / 2)} kg, pushing on its side panel in the panel's own plane (very stiff); the side panels pass it to the base, the back panel and the top board, which is screwed onto the Kallax` },
     { ok: true, text: 'Nothing screwed into the walls: the niche stands on its base and is held by the Kallax (spacers into its side, top board onto its top shelf)' },
@@ -1138,7 +1160,7 @@ export const wallBed: DesignGenerator = (params) => {
   const frameRules: [RegExp, number][] = [
     // cables go in while their spot is still reachable (Mark): splitter with the base, light leads with the skins, desk lead with the desk box
     [/^(service-|splitter$|extension$|cable-ext-)/, 7],
-    [/^(reading-light-|cable-light-|cable-cover-)/, 9],
+    [/^(reading-light-|bed-outlet$|fixture-board$|cable-light-|cable-cover-)/, 9],
     [/^(bed-strip-|screw-bedstrip-|screw-panel-|box-side-|screw-boxside-|cable-cav-)/, 12],
     [/^(desk-sockets|desk-light|cable-desk-)/, 16],
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
@@ -1353,8 +1375,11 @@ export const wallBed: DesignGenerator = (params) => {
       '**Rail**: through the front post + **2 toe screws**',
       '**Skin** screwed straight into post, cleat, rail',
       `Exactly ${fT(HI)} apart`,
-      '**Reading lights** on the skins now',
-      'Cable back to the corner, **down**, along the back',
+      'Kallax side only (your **left** in bed):',
+      '**18 mm fixture board** instead of the rail',
+      '**Reading light** (LED profile) + **phone outlet**',
+      'Screw anywhere in that band: **board behind**',
+      'Cables back to the corner, **down**, along the back',
       '**Cover strips** over it (screwed: removable)',
       'Through the hole into the **service corner**',
     ] },
@@ -1518,7 +1543,7 @@ export const wallBed: DesignGenerator = (params) => {
       { name: 'Sandpaper 120 / 180', qty: '5 sheets each' },
       { name: 'Cable clips (nail-in, white)', qty: '~30', note: 'desk + light cables along their routes' },
       { name: 'M5 T-nuts + M5 × 25 bolts + washers', qty: '4 each', note: 'VESA mount into the desk board (T-nuts in its back before it goes in)' },
-      { name: 'Rewireable plugs (Home Center)', qty: '3', note: 'desk strip + 2 reading lights: cut the moulded plug off, thread the cable, fit these' },
+      { name: 'Rewireable plugs (Home Center)', qty: '3', note: 'desk strip, reading light, phone outlet: cut the moulded plug off, thread the cable, fit these' },
       { name: 'Felt pads Ø 4 cm', qty: '8', note: 'under the legs + where the bed rests on the base' },
     ] : [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
