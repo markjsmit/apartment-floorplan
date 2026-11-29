@@ -1162,31 +1162,36 @@ export const wallBed: DesignGenerator = (params) => {
   const doorW = num(params.doorWidth, 80);
   const doorH = num(params.doorHeight, 211);
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
-  const frameRules: [RegExp, number][] = [
-    // cables go in while their spot is still reachable (Mark): splitter with the base, light leads with the skins, desk lead with the desk box
-    [/^(service-|splitter$|extension$|cable-ext-)/, 7],
-    [/^(reading-light-|bed-outlet$|fixture-board$|cable-light-|cable-cover-)/, 9],
-    [/^(bed-strip-|screw-bedstrip-|screw-panel-|box-side-|screw-boxside-|cable-cav-)/, 12],
-    [/^(desk-sockets|desk-light|cable-desk-)/, 16],
-    [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
-    [/^(spacer-|post-filler-|pillar-|screw-post-|screw-kallaxpost-|screw-pillar-)/, 2],
-    [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 3],
-    [/^(base-end-|screw-enddiv-)/, 4],
-    [/^(base-.*-beam|beam-bracket-)/, 5],
-    [/^(base-divider-|base-guide-|screw-beam-|screw-guide-)/, 6],
-    [/^(base-top|bed-rest-|screw-strip-)/, 7],
-    [/^(top-back-rail|bottom-back-rail|back-panel|screw-lath-|screw-blath-|screw-back-)/, 8],
-    [/^(side-rail-.*-light|side-(left|right)$|side-cleat-|screw-(siderail|cleat|railtoe|skin)-)/, 9],
-    [/^cover-/, 10],
-    [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 11],
-    [/^(bed-plate|bed-head-panel|screw-plate-)/, 12],
-    [/^(hinge-|screw-hinge-)/, 13],
-    [/^bed-(lock|handle)/, 14],
-    [/^leg-/, 15],
-    [/^(box-side-|tray-|box-top$|screw-box-)/, 16],
-    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob|screw-deskhinge-)/, 17],
-    [/^(monitor|vesa-mount)/, 18],
-    [/^(mattress|duvet|pillow|strap)/, 19],
+  // which build step each part belongs to (first match wins), by step key (frameSteps below are in this order).
+  // One job per step (Mark): frame, then what goes behind a panel, then the panel, then what goes on it.
+  const frameKeys = ['top', 'posts', 'rails', 'enddiv', 'beams', 'dividers', 'basetop', 'service', 'back', 'cleats', 'skins', 'lights', 'cover',
+    'frame', 'strips', 'panel', 'hinges', 'bolts', 'legs', 'deskbox', 'deskpower', 'desk', 'desklegs', 'screen', 'power', 'mattress'];
+  const frameRules: [RegExp, string][] = [
+    [/^(service-|splitter$|extension$|cable-ext-)/, 'service'],
+    [/^(reading-light-|bed-outlet$|cable-light-|cable-cover-)/, 'lights'],
+    [/^(fixture-board$|side-rail-.*-light|side-cleat-|screw-(siderail|cleat|railtoe)-)/, 'cleats'],
+    [/^(bed-strip-|screw-bedstrip-|box-side-|screw-boxside-|bed-desk-board$)/, 'strips'],
+    [/^(cable-cav-|screw-panel-|bed-plate|bed-head-panel|screw-plate-)/, 'panel'],
+    [/^(desk-sockets|desk-light|cable-desk-)/, 'deskpower'],
+    [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 'top'],
+    [/^(spacer-|post-filler-|pillar-|screw-post-|screw-kallaxpost-|screw-pillar-)/, 'posts'],
+    [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 'rails'],
+    [/^(base-end-|screw-enddiv-)/, 'enddiv'],
+    [/^(base-.*-beam|beam-bracket-)/, 'beams'],
+    [/^(base-divider-|base-guide-|screw-beam-|screw-guide-)/, 'dividers'],
+    [/^(base-top|bed-rest-|screw-strip-)/, 'basetop'],
+    [/^(top-back-rail|bottom-back-rail|back-panel|screw-lath-|screw-blath-|screw-back-)/, 'back'],
+    [/^(side-(left|right)$|screw-skin-)/, 'skins'],
+    [/^cover-/, 'cover'],
+    [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 'frame'],
+    [/^(hinge-|screw-hinge-)/, 'hinges'],
+    [/^bed-(lock|handle)/, 'bolts'],
+    [/^leg-/, 'legs'],
+    [/^(tray-|box-top$|screw-box-)/, 'deskbox'],
+    [/^(desk-top|desk-hinge|screw-deskhinge-)/, 'desk'],
+    [/^(desk-leg|desk-catch|desk-knob)/, 'desklegs'],
+    [/^(monitor|vesa-mount)/, 'screen'],
+    [/^(mattress|duvet|pillow|strap)/, 'mattress'],
   ];
 
 
@@ -1196,7 +1201,7 @@ export const wallBed: DesignGenerator = (params) => {
     const id = p.tags?.includes('screw') ? p.id.replace(/-head$/, '') : p.id;
     if (frameFirst) {
       const rule = frameRules.find(([re]) => re.test(id));
-      return rule ? rule[1] : p.step;
+      return rule ? frameKeys.indexOf(rule[1]) + 1 : p.step;
     }
     if (p.group === 'base') return 2;
     if (/^(monitor|vesa-mount)-/.test(id) || p.group === 'electric') return 10;
@@ -1303,183 +1308,183 @@ export const wallBed: DesignGenerator = (params) => {
     },
     { title: 'Mattress + bedding', text: ['Mattress in, duvet + pillow on, 2 straps around the bed. Spare bedding in the base bays.'] },
   ];  const fT = (v: number) => `**${r1(v)} cm**`;
-  const frameSteps: DesignStep[] = [
-    { title: 'Top board on the Kallax', text: [
+  const frameStepsByKey: [string, DesignStep][] = [
+    ['top', { title: 'Top board on the Kallax', text: [
       '**Pre-drill** every screw, countersink',
       '**Nothing** goes into the walls',
-      '**Top board** onto the Kallax desk top',
-      'Push it against the **lip**',
+      '**Top board** onto the Kallax desk top, against the **lip**',
       '**3 long screws** above the Kallax end panel',
       `**${2 * (nxTop - 1)} screws** along both edges, 3 cm in`,
       '**Prop** the wall end for now',
-    ] },
-    { title: 'The 4 posts', text: [
+    ] }],
+    ['posts', { title: 'The 4 posts', text: [
       '**Front posts** ★ thick, **back posts** thin',
-      'Kallax side: against the **Kallax**',
-      `Wall side: **${r1(wallGap)} cm+** off the wall`,
-      '**2 screws** down through the top board',
-      'Kallax posts **against the Kallax**',
-      '**6 screws** each straight into the Kallax',
-      'Within **3 cm** of its front / back edge',
-      '**Front pillar** beside each front post',
-      '**Filler batten** on the back Kallax post',
-      '**Plumb** with a level, then the **prop** out',
-      '**No brackets**: no room for a hand outside',
-    ] },
-    { title: 'Base bottom + side rails', text: [
+      'Kallax side: **6 screws** each into the Kallax',
+      '(within **3 cm** of its front / back edge)',
+      `Wall side: **${r1(wallGap)} cm** off the wall`,
+      '**2 screws** down through the top board each',
+      '**Pillar** beside each front post, **filler** at the back',
+      '**Plumb** with a level, then the prop out',
+    ] }],
+    ['rails', { title: 'Base bottom + side rails', text: [
       '**Thin bottom** on the floor',
       '**Side rails** ★ inside the posts',
       `Top at ${fT(Bb - sk)} from the floor`,
       '**2 screws** through the rail into each post',
-    ] },
-    { title: 'End dividers', text: [
+    ] }],
+    ['enddiv', { title: 'End dividers', text: [
       '**2 thick end dividers**, full height',
       'Against the **inside** of the side rails',
       '**3 screws** straight through into the rail',
-    ] },
-    { title: 'Cross beams', text: [
-      '**Back beam** (thin), flush with the back posts',
-      `**Hinge beam** ★ centred ${fT(hingeBeamZ)} from the back`,
+    ] }],
+    ['beams', { title: 'Cross beams', text: [
+      '**Back beam** (thin), **hinge beam** ★, **front beam** ★',
+      `Hinge beam centred ${fT(hingeBeamZ)} from the back`,
+      'Between the end dividers, **bracket** under each end',
       `**Pencil line** ${fT(inner / 2 - (hingeX[1] - 5))} in from each end`,
       '= the **inner edge** of each hinge',
-      '**Front beam** ★ at the front',
-      'Between the **end dividers**',
-      '**Bracket** under each end (inside the bay)',
       '🔩 **24 × 4 × 16** for the 6 brackets',
-    ] },
-    { title: 'Middle dividers', text: [
+    ] }],
+    ['dividers', { title: 'Middle dividers', text: [
       `**${bays - 1} dividers**: slide in under the beams`,
       '**Screw down** through each beam into them',
-      'Their feet stand on the **bottom**',
       `**Bays** ${fT(bayW)} wide`,
-    ] },
-    { title: 'Base top + bed rest strips', text: [
+    ] }],
+    ['basetop', { title: 'Base top + bed rest strips', text: [
       '**Thin top**: glue + **brad nails**',
-      `**${hingeX.length + 1} strips** along the front`,
-      '**Copy the pencil marks** onto the top',
-      `Strips stop **2 cm** inside the lines`,
+      '**Copy the pencil lines** onto it',
+      `**${hingeX.length + 1} strips** along the front, stop **2 cm** inside the lines`,
       '**2 screws** per strip, into the beams',
-      '**Ø 15 holes** in the top: back right corner',
-      '+ one in the **right hinge gap** (cables)',
-      '**Service corner**: back of the right bay',
-      '**Cleat** under the top, **flap** on 2 hinges',
+      '**Ø 15 holes**: back right corner + right hinge gap',
+    ] }],
+    ['service', { title: 'Service corner', text: [
+      'At the **back of the right bay**',
+      '**Cleat** across, right under the top',
+      '**Flap** on 2 small hinges: it lifts up',
       '**Extension** in from behind the Kallax',
-      '**Splitter** behind the flap',
-    ] },
-    { title: 'Back panel', text: [
-      '**Lath** under the top board, between the back posts',
-      '**3 screws** up into the top board (4 × 40)',
-      '**Bottom lath** on the base top, between them',
-      '**3 screws** down into the back beam (4 × 50)',
+      '**Splitter** on the floor behind the flap',
+    ] }],
+    ['back', { title: 'Back panel', text: [
+      '**Top lath** under the top board (3 × 4 × 40 up)',
+      '**Bottom lath** on the base top (3 × 4 × 50 down)',
       '**Back panel** in from the front',
       '**Diagonals** equal, then screw',
       'Screws every **10 cm**: posts + both laths',
-    ] },
-    { title: 'Side rails + skins', text: [
-      'All from the **inside**, before the skin',
+    ] }],
+    ['cleats', { title: 'Behind the side panels', text: [
+      'All from the **inside**, before the skins',
       '**Back cleat** in front of the back panel',
       '**4 screws** straight through into the back post',
-      '**Rail**: through the front post + **2 toe screws**',
-      '**Skin** screwed straight into post, cleat, rail',
+      'Window side: **rail** between cleat and post',
+      'Kallax side: **18 mm fixture board** instead',
+    ] }],
+    ['skins', { title: 'Side panels', text: [
+      '**Thin skins** on the inside',
       `Exactly ${fT(HI)} apart`,
-      'Kallax side only (your **left** in bed):',
-      '**18 mm fixture board** instead of the rail',
-      '**Reading light** (LED profile) + **phone outlet**',
-      'Screw anywhere in that band: **board behind**',
-      'Cables back to the corner, **down**, along the back',
-      '**Cover strips** over it (screwed: removable)',
+      '**Screws** into post, cleat, rail / board',
+      'Every **~35 cm**, countersunk',
+    ] }],
+    ['lights', { title: 'Reading light + phone outlet', text: [
+      'Kallax side only (your **left** in bed)',
+      '**LED profile** + **outlet** on the fixture board',
+      'Cables back to the corner, **down**',
+      '**Cover strip** over them (screwed: removable)',
       'Through the hole into the **service corner**',
-    ] },
-    { title: panelFront ? 'Cover strips' : 'Cover strips + bolt holes', text: [
-      '**Cover strips** on the front: glue + brad nails',
-    ] },
-    { title: 'Bed frame upside down', state: 'flipped', text: [
+    ] }],
+    ['cover', { title: panelFront ? 'Front cover strips' : 'Cover strips + bolt holes', text: [
+      '**Cover strips** on the front',
+      'Over the posts + pillars: glue + brad nails',
+    ] }],
+    ['frame', { title: 'Bed frame upside down', state: 'flipped', text: [
       '**Old bed frame** in one piece',
       '**Upside down** on the floor in front',
-      '**Beams + slats** stay together',
       '**End boards** over the beam ends',
       '**2 screws** into each beam end',
       '**Corner bracket** in each corner',
       '🔩 **16 × 4 × 16** for the brackets',
-    ] },
-    { title: panelFront ? 'Bed front + cable space' : 'Plate + head panel', state: 'flipped', text: panelFront ? [
+    ] }],
+    ['strips', { title: panelFront ? 'Bed front: strips + desk board' : 'Plate + head panel', state: 'flipped', text: panelFront ? [
       '**18 mm strips** across: head + foot only',
-      'The middle stays **empty**',
       '**Side strips** along the beams',
-      '**Desk box sides** in, against the beams',
+      '**Desk box sides**, against the beams',
+      '**Desk board** between them, **T-nuts** in its back first',
       '**Screws through the beams** into all of them',
-      '**18 mm desk board** between the box sides',
-      '**4 M5 T-nuts** in its back first (screen)',
-      '**Desk strip cable** in, next to the right strip',
-      'Out at the head hole + under the desk board',
-      '**6 mm panel** above + below the box',
-      'The slats keep the mattress **off the cable**',
+      'The middle stays **empty**',
     ] : [
       '**Plate** onto the slats: it just lies there',
       '**6 screws** through each **beam** into it',
-      '**Not** into the slats',
       '**Head panel** at the head end: glue',
-      'Easy now: bed up, the beams are **1 cm** from the sides',
-    ] },
-    { title: 'Stand it up, hinges', text: [
-      '**2 people**: turn it over',
-      'Stand it on the **base**, head end down',
-      '**Prop** it',
-      `**${r1(bp)} cm shims** both sides: bed centred`,
-      '**Inner edge** on the pencil line',
-      '**Outer edge** flush with the bed side',
-      'Knuckle **tight in the corner**',
-      '**Straight edge** across both knuckles',
-      '**1 screw** per leaf, then **bolt it up**',
-      'Rest of the screws: **all 6** per leaf',
-    ] },
-    { title: 'Bolts + handle', text: [
+    ] }],
+    ['panel', { title: panelFront ? 'Bed front: cable + panel' : 'Head panel', state: 'flipped', text: panelFront ? [
+      '**Desk strip cable** next to the right strip',
+      'Out at the **head hole** + **under the desk board**',
+      '**6 mm panel** above + below the box',
+      '**Screws** into the strips every ~25 cm',
+      'The slats keep the mattress **off the cable**',
+    ] : ['**Head panel** at the head end: glue'] }],
+    ['hinges', { title: 'Stand it up, hinges', text: [
+      '**2 people**: turn it over, stand it on the base',
+      `**Prop** it, **${r1(bp)} cm shims** both sides`,
+      '**Inner edge** on the pencil line, **outer** flush',
+      'Knuckle **tight in the corner**, **straight edge**',
+      '**1 screw** per leaf, then **all 6**',
+    ] }],
+    ['bolts', { title: 'Bolts + handles', text: [
       `**2 slide bolts** on the cover strips at ${fT(lockY)}`,
-      '4 × 30 through the strip into the post',
       'Bolt slides over the beam into a **keeper**',
       '**2 handles** on the beam fronts, below',
       '**Always bolted** when the bed is up',
-    ] },
-    { title: 'Bed legs', text: [
-      'Bed **up and bolted**',
-      'Foot end is on top: **step ladder**',
-      '**2 legs** on the beam front edges',
+    ] }],
+    ['legs', { title: 'Bed legs', text: [
+      'Bed **up and bolted**: **step ladder**',
+      '**2 legs** on the beam front edges, foot end',
       "Screws: per the **legs' instructions**",
       'First **swing down**: legs **unfold**',
-      'Runs smooth? **Swing up**, bolt it',
-    ] },
-    { title: 'Desk box', text: [
+    ] }],
+    ['deskbox', { title: 'Desk box', text: [
       'Bed **up and bolted**',
-      'Box sides are **in already** (step 12)',
       '**Tray bottom** (thin) + **tray front**',
       '**Box top**',
-      '**Screws** through the sides into both',
-      '**Desk strip** on the right side, **LED** under the top',
-      'Its cable is in already: plug it in',
-      'Head end: **loop** over the hinge line',
+      '**Screws** through the sides into all three',
+    ] }],
+    ['deskpower', { title: 'Desk power', text: [
+      '**Desk strip** on the right box side',
+      '**LED strip** under the box top',
+      'Strip cable: **loop** over the hinge line',
       'Into the hole in the **right hinge gap**',
       'Under the base top to the **service corner**',
-    ] },
-    { title: 'Desk', text: [
+    ] }],
+    ['desk', { title: 'Desk top', text: [
       '**4 small hinges** on the tray front face',
       'Knuckles **in one line**: straight edge',
       '**Desk top** on them, folded up',
       '**2 screws** per leaf (3.5 × 16)',
+    ] }],
+    ['desklegs', { title: 'Desk legs + locks', text: [
+      'Desk **folded up**: its underside faces you',
       '**Folding legs** near the front corners',
+      '**Knob** below them',
       '**2 turn buttons** on the box top (4 × 30)',
-      '**Knob** on the desk',
-    ] },
-    { title: 'Screen + swing test', state: 'desk', text: [
+    ] }],
+    ['screen', { title: 'Screen', state: 'desk', text: [
+      'Desk **open**',
       '**VESA mount**: M5 bolts into the T-nuts',
       `**Screen** on it, bottom at ${fT(mBot)}`,
       'Screen lead into the **desk strip**',
+    ] }],
+    ['power', { title: 'Power on + swing test', text: [
       '**Fit the plugs**, plug in at the service corner',
-      'Desk **folded + locked** again',
-      '**Swing test** with all cables in',
+      'Desk **folded + locked**',
+      '**Swing** the bed down and up slowly',
       'Nothing pinched? **Done**',
-    ] },
-    { title: 'Mattress + bedding', state: 'bed', text: ['**Mattress** in, **duvet** + **pillow** on', '**2 straps** for when it goes up', 'Spare bedding in the **bays**'] },
+    ] }],
+    ['mattress', { title: 'Mattress + bedding', state: 'bed', text: ['**Mattress** in, **duvet** + **pillow** on', '**2 straps** for when it goes up', 'Spare bedding in the **bays**'] }],
   ];
+  const frameSteps: DesignStep[] = frameKeys.map((k) => {
+    const st = frameStepsByKey.find(([key]) => key === k);
+    if (!st) throw new Error(`build step "${k}" has no text`);
+    return st[1];
+  });
 
   const steps = frameFirst ? frameSteps : panelSteps;
   // pencil lines: the hinges' inner edge, on the hinge beam (step 5) then copied onto the base top (step 7)
