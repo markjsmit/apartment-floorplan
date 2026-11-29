@@ -1,5 +1,5 @@
 import type { PartOverride, Vec3 } from '../schema';
-import type { Design, DesignCheck, DesignGenerator, DesignPart, DesignStep, Stock } from './types';
+import type { Design, DesignCheck, DesignGenerator, DesignMark, DesignPart, DesignStep, Stock } from './types';
 import { partWeight } from './bom';
 
 const num = (v: unknown, d: number) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
@@ -597,7 +597,7 @@ export const wallBed: DesignGenerator = (params) => {
       const y = slatN > 1 ? y0 + slatW / 2 + ((y1 - y0 - slatW / 2) * i) / (slatN - 1) : (y0 + y1) / 2;
       for (const sx of [-1, 1]) onBed(screw(`screw-plate-${i + 1}-${sx < 0 ? 'l' : 'r'}`, 'screw-3x25', 12, [sx * (BW / 2 - railT - 15), y, zr], 'z', -1, 2.5, 'bed'));
       onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - t - slatT / 2], {
-        material: pine, notes: `From the old bed, in their place ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate is screwed to them from the desk side.`,
+        material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them, the plate is screwed to them from the desk side.`,
       }));
     }
   }
@@ -940,9 +940,9 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(top-back-rail|back-panel|screw-lath-|screw-back-)/, 8],
     [/^(side-rail-.*-light|side-(left|right)$|side-cleat-|screw-(siderail|cleat|railtoe|skin)-)/, 9],
     [/^(cover-|bed-lock-.*-keeper$)/, 10],
-    [/^(bed-rail|bed-end|bed-corner|screw-end-)/, 11],
+    [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 11],
     [/^leg-/, 12],
-    [/^(slat-|bed-plate|bed-head-panel|screw-plate-)/, 13],
+    [/^(bed-plate|bed-head-panel|screw-plate-)/, 13],
     [/^(hinge-|screw-hinge-)/, 14],
     [/^bed-(lock|handle)/, 15],
     [/^(box-side-|tray-|box-top$|screw-box-)/, 16],
@@ -1143,7 +1143,8 @@ export const wallBed: DesignGenerator = (params) => {
       '**Strike plates** in the holes (4 × 16)',
     ] },
     { title: 'Bed frame, lying in front', state: 'bed', text: [
-      "**Old beams** where they'll lie",
+      '**Old bed frame** in one piece',
+      '**Beams + slats** stay together',
       'Head end on the **bed rest strip**',
       '**Prop** the foot end',
       '**End boards** over the beam ends',
@@ -1152,10 +1153,10 @@ export const wallBed: DesignGenerator = (params) => {
       '🔩 **16 × 4 × 16** for the brackets',
     ] },
     { title: 'Bed legs', state: 'bed', text: ['**2 legs** on the beam front edges', 'At the **foot end**', "Screws: per the **legs' instructions**", 'Take the **prop** away'] },
-    { title: 'Slats, plate, head panel', state: 'bed', text: [
-      `**${slatN} old slats** in their place`,
-      '**Plate** under the slats (desk side)',
-      '**2 screws** into every slat',
+    { title: 'Plate + head panel', state: 'bed', text: [
+      '**Plate** in from **below**, under the slats',
+      '**Prop** it up against the slats',
+      '**2 screws** down through every slat',
       '**Head panel** at the head end: glue',
     ] },
     { title: 'Tip it up, hinges', text: [
@@ -1204,10 +1205,22 @@ export const wallBed: DesignGenerator = (params) => {
   ];
 
   const steps = frameFirst ? frameSteps : panelSteps;
+  // pencil lines: the hinges' inner edge, on the hinge beam (step 5) then copied onto the base top (step 7)
+  const marks: DesignMark[] = frameFirst
+    ? hingeX.flatMap((hx) => {
+        const x = hx - Math.sign(hx) * 5;
+        const s = hx < 0 ? 'left' : 'right';
+        return [
+          { id: `mark-hinge-beam-${s}`, name: `Pencil line on the hinge beam (${s} hinge, inner edge)`, from: [x, Bb - sk + 0.02, hingeBeamZ - fbT / 2] as Vec3, to: [x, Bb - sk + 0.02, hingeBeamZ + fbT / 2] as Vec3, step: 5, steps: [6, 7] },
+          { id: `mark-hinge-top-${s}`, name: `Pencil line on the base top (${s} hinge, inner edge)`, from: [x, Bb + 0.02, hingeBeamZ - fbT / 2 - 1] as Vec3, to: [x, Bb + 0.02, BD] as Vec3, step: 7, steps: [14] },
+        ];
+      })
+    : [];
 
 
   return {
     parts,
+    marks,
     states: [
       { id: 'folded', name: 'Bed up, desk folded', parts: {} },
       { id: 'desk', name: 'Desk down', parts: deskState },

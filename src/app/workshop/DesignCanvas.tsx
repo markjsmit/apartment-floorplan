@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, Line, OrbitControls, Text } from '@react-three/drei';
-import { Box3, Color, Euler, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
+import { Billboard, Edges, Line, OrbitControls, Text } from '@react-three/drei';
+import { Box3, Color, Euler, Matrix4, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Design, DesignPart } from '../../model/design/types';
 import type { Vec3 } from '../../model/schema';
@@ -47,6 +47,41 @@ function glow(m: Material): Material {
     glowCache.set(m.uuid, g);
   }
   return g;
+}
+
+// ---- what the current step's screws + brackets go into: those older parts get a thin dark outline ----
+type Pose = { position: Vec3; rotationDeg: Vec3 };
+function partBox(p: DesignPart, pose: Pose, grow = 0): Box3 | null {
+  if (!p.geometry || p.geometry.type === 'model') return null;
+  const g = partGeometry(p.geometry);
+  if (!g.boundingBox) g.computeBoundingBox();
+  const m = new Matrix4().makeRotationFromEuler(new Euler(...(pose.rotationDeg.map((d) => d * DEG) as Vec3))).setPosition(...pose.position);
+  return g.boundingBox!.clone().applyMatrix4(m).expandByScalar(grow);
+}
+/** does the screw (a cylinder standing along its local y) pass through the box? (slab test on its centre line) */
+function screwHits(p: DesignPart, pose: Pose, box: Box3): boolean {
+  if (p.geometry?.type !== 'cylinder') return false;
+  const axis = new Vector3(0, 1, 0).applyEuler(new Euler(...(pose.rotationDeg.map((d) => d * DEG) as Vec3)));
+  const c = new Vector3(...pose.position);
+  const a = c.clone().addScaledVector(axis, -p.geometry.height / 2);
+  const d = axis.clone().multiplyScalar(p.geometry.height);
+  let t0 = 0;
+  let t1 = 1;
+  for (const k of ['x', 'y', 'z'] as const) {
+    const lo = box.min[k] + 0.05;
+    const hi = box.max[k] - 0.05;
+    if (Math.abs(d[k]) < 1e-9) {
+      if (a[k] < lo || a[k] > hi) return false;
+      continue;
+    }
+    let u = (lo - a[k]) / d[k];
+    let v = (hi - a[k]) / d[k];
+    if (u > v) [u, v] = [v, u];
+    t0 = Math.max(t0, u);
+    t1 = Math.min(t1, v);
+    if (t0 > t1) return false;
+  }
+  return true;
 }
 
 /** 3D view of a design: all parts in the chosen state (exploded, up to a build step), or one part alone with its sizes. */
@@ -107,6 +142,27 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   const highlighted = (p: DesignPart) => (selected ? p.id === selected.id : ws.step !== null && p.step === ws.step);
   const ghosted = (p: DesignPart) => !alone && !!selected && p.id !== selected.id;
 
+  // the step's fasteners → the older parts they go into (outlined), the step's pencil lines (green) + older ones it uses (dark)
+  const touched = useMemo(() => {
+    const out = new Set<string>();
+    if (ws.step === null || selected) return out;
+    const poseOf = (p: DesignPart) => partTransform(p, state.parts[p.id]);
+    const now = design.parts.filter((p) => p.step === ws.step && isFastener(p) && !p.id.endsWith('-head'));
+    if (!now.length) return out;
+    const older = design.parts.filter((p) => p.step < ws.step! && !isFastener(p) && !p.hidden);
+    for (const o of older) {
+      const ob = partBox(o, poseOf(o));
+      if (!ob) continue;
+      for (const f of now) {
+        const fp = poseOf(f);
+        const hit = f.tags?.includes('screw') ? screwHits(f, fp, ob) : !!partBox(f, fp, 0.2)?.intersectsBox(ob);
+        if (hit) { out.add(o.id); break; }
+      }
+    }
+    return out;
+  }, [design, ws.step, state, selected]);
+  const marks = !alone && ws.step !== null && !selected ? (design.marks ?? []).filter((m) => m.step === ws.step || m.steps.includes(ws.step!)) : [];
+
   const fitKey = `${alone ? selected!.id : 'all'}|${ws.designId}|${stepState ?? ws.state}|${ws.explode > 0.3 ? 'x' : ''}`;
 
   return (
@@ -137,10 +193,14 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
               rotationDeg={pose.rotationDeg}
               visible={pose.visible}
               material={material}
+              outline={touched.has(p.id)}
               onPick={() => !alone && ws.set({ partId: ws.partId === p.id ? null : p.id })}
             />
           );
         })}
+        {marks.map((m) => (
+          <Line key={m.id} points={[m.from, m.to]} color={m.step === ws.step ? '#22e06b' : '#111316'} lineWidth={m.step === ws.step ? 4 : 2.5} />
+        ))}
       </group>
       {alone && selected && <Dimensions parts={aloneSet.map((p) => ({ part: p, at: rel(p) }))} />}
       <Fit target={groupRef} fitKey={fitKey} clean={clean} alone={alone} />
@@ -148,8 +208,8 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   );
 }
 
-function PartMesh({ part, position, rotationDeg, visible, material, onPick, thick = 1 }: {
-  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void; thick?: number;
+function PartMesh({ part, position, rotationDeg, visible, material, onPick, outline = false }: {
+  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void; outline?: boolean;
 }) {
   const ref = useRef<Mesh | null>(null);
   const target = useRef({ pos: new Vector3(), quat: new Quaternion() });
@@ -176,7 +236,6 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, thic
       geometry={partGeometry(part.geometry)}
       material={material}
       visible={visible}
-      scale={[thick, 1, thick]}
       castShadow
       receiveShadow
       userData={{ part: part.id }}
@@ -187,7 +246,10 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, thic
       }}
       onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
-    />
+    >
+      {/* an older part this step's screws go into: thin dark outline */}
+      {outline && <Edges color="#0e1013" threshold={20} lineWidth={1.5} />}
+    </mesh>
   );
 }
 

@@ -65,6 +65,8 @@ export type DesignPart = Part & {
 /** A build step. `text`: short lines, `**bold**` for what to find. `state`: how the 3D view shows the design at this step (e.g. the bed lying down while it is built). */
 export type DesignStep = { title: string; text: string[]; state?: string };
 export type DesignCheck = { ok: boolean; text: string };
+/** A pencil line on the wood (cm, design space): drawn green in its `step`, dark in the later `steps` that use it. */
+export type DesignMark = { id: string; name: string; from: Vec3; to: Vec3; step: number; steps: number[] };
 /** Things that aren't drawn but have to be bought (screws, glue, finish). */
 export type ExtraLine = { name: string; qty: string; note?: string };
 
@@ -77,6 +79,7 @@ export type Design = {
   steps: DesignStep[];
   checks: DesignCheck[];
   extras: ExtraLine[];
+  marks?: DesignMark[];
 };
 
 export type DesignGenerator = (params: Record<string, unknown>) => Design;
