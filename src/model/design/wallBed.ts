@@ -320,10 +320,10 @@ export const wallBed: DesignGenerator = (params) => {
       const cx = side * (HI / 2 + sk + lt / 2);
       const cz0 = lathT + bt; // in front of the back panel
       box(`side-cleat-${s}`, `Back cleat ${s} (behind the skin)`, 'housing', 'stick-thin', 9, [lt, topY - Bb, lw], [cx, (Bb + topY) / 2, cz0 + lw / 2], {
-        notes: `Thin is fine. Stands on the base top in front of the back panel. 4 toe screws (4 × 50, ~30° from the inside face) through the back panel into the ${side < 0 ? 'back post' : 'filler + back post'}. The skin's back edge screws into it.`,
+        notes: `Thin is fine. Stands on the base top in front of the back panel. 4 × 4 × 50 straight through it and the back panel into the ${side < 0 ? 'back post' : 'filler'} right behind (drill from the front, before the skin). The skin's back edge screws into it.`,
       });
       for (let k = 0; k < 4; k++) {
-        screwAlong(`screw-cleat-${s}-${k}`, 'screw-4x50', 9, [side * (HI / 2 + sk), Bb + 15 + ((topY - Bb - 30) * k) / 3, cz0 + lw - 0.8], [side * 0.5, 0, -0.866]);
+        screw(`screw-cleat-${s}-${k}`, 'screw-4x50', 9, [cx, Bb + 15 + ((topY - Bb - 30) * k) / 3, cz0 + lw], 'z', -1, 5);
       }
       const rz0 = cz0 + lw;
       const rz1 = D - (fillers ? sk : 0) - stickT;
@@ -409,6 +409,7 @@ export const wallBed: DesignGenerator = (params) => {
       }
       const nh = Math.round((HI + 2 * sk) / 10);
       for (let k = 1; k < nh; k++) screw(`screw-back-${++sn}`, 'screw-3x25', 7, [-(HI / 2 + sk) + ((HI + 2 * sk) * k) / nh, topY - lw / 2, bz], 'z', -1, 2.5);
+      for (let k = 1; k < nh; k++) screw(`screw-back-${++sn}`, 'screw-3x25', 7, [-(HI / 2 + sk) + ((HI + 2 * sk) * k) / nh, Bb + lw / 2, bz], 'z', -1, 2.5);
     }
     for (const side of [-1, 1]) {
       // the frame rail behind each skin: screwed through the front post into its end (from the front)
@@ -432,9 +433,13 @@ export const wallBed: DesignGenerator = (params) => {
       box('top-back-rail', 'Top back lath (under the top board)', 'housing', 'stick-thin', 6, [HI + 2 * sk, lw, backPD], [0, topY - lw / 2, backPD / 2], {
         notes: 'Thin is fine. Between the back posts, 3 × 4 × 50 up into the top board: holds the back panel at the top.',
       });
-      box('back-panel', `Back panel (${bt * 10} mm, onto the frame from the front)`, 'housing', 'ply6', 6, [HI + 2 * sk + 2 * lw, sideH - Bb, bt], [0, (Bb + sideH) / 2, lathT + bt / 2], {
-        notes: 'Screwed from the front onto the back posts, the top lath and the base back beam (3.5 × 25 every 10 cm): no reaching behind. Diagonals equal first: it squares the frame.',
+      box('bottom-back-rail', 'Bottom back lath (on the base top)', 'housing', 'stick-thin', 6, [HI + 2 * sk, lw, backPD], [0, Bb + lw / 2, backPD / 2], {
+        notes: 'Thin is fine. Lies on the base top between the back posts, right over the base back beam: 3 × 4 × 50 down through it and the base top into the beam. Holds the back panel at the bottom.',
       });
+      box('back-panel', `Back panel (${bt * 10} mm, onto the frame from the front)`, 'housing', 'ply6', 6, [HI + 2 * sk + 2 * lw, sideH - Bb, bt], [0, (Bb + sideH) / 2, lathT + bt / 2], {
+        notes: 'Screwed from the front onto the back posts, the top lath and the bottom lath (3.5 × 25 every 10 cm): held on all 4 edges, no reaching behind. Diagonals equal first: it squares the frame.',
+      });
+      for (const x of [-HI / 3, 0, HI / 3]) screw(`screw-blath-${x.toFixed(0)}`, 'screw-4x50', 6, [x, Bb + lw, backPD / 2], 'y', -1, 5);
     }
   } else {
   box('base-bottom', 'Base bottom', 'base', 'ply18', 2, [HI, t, BD], [0, t / 2, BD / 2], { notes: 'Stands on the floor; scribe the back edge if the wall has a skirting board.' });
@@ -1170,7 +1175,7 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(base-.*-beam|beam-bracket-)/, 5],
     [/^(base-divider-|base-guide-|screw-beam-|screw-guide-)/, 6],
     [/^(base-top|bed-rest-|screw-strip-)/, 7],
-    [/^(top-back-rail|back-panel|screw-lath-|screw-back-)/, 8],
+    [/^(top-back-rail|bottom-back-rail|back-panel|screw-lath-|screw-blath-|screw-back-)/, 8],
     [/^(side-rail-.*-light|side-(left|right)$|side-cleat-|screw-(siderail|cleat|railtoe|skin)-)/, 9],
     [/^cover-/, 10],
     [/^(bed-rail|bed-end|bed-corner|screw-end-|slat-)/, 11],
@@ -1364,14 +1369,16 @@ export const wallBed: DesignGenerator = (params) => {
     { title: 'Back panel', text: [
       '**Lath** under the top board, between the back posts',
       '**3 screws** up into the top board (4 × 40)',
+      '**Bottom lath** on the base top, between them',
+      '**3 screws** down into the back beam (4 × 50)',
       '**Back panel** in from the front',
       '**Diagonals** equal, then screw',
-      'Screws every **10 cm** into posts + lath',
+      'Screws every **10 cm**: posts + both laths',
     ] },
     { title: 'Side rails + skins', text: [
       'All from the **inside**, before the skin',
       '**Back cleat** in front of the back panel',
-      '**4 toe screws** into the back post',
+      '**4 screws** straight through into the back post',
       '**Rail**: through the front post + **2 toe screws**',
       '**Skin** screwed straight into post, cleat, rail',
       `Exactly ${fT(HI)} apart`,
