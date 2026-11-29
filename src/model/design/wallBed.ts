@@ -29,7 +29,10 @@ function rotX(pose: Pose, [py, pz]: [number, number], deg: number): Pose {
  * Across the space (wall → Kallax): cover strip + spacer | side panel | play | bed box | play | side panel | spacer + cover strip.
  */
 export const wallBed: DesignGenerator = (params) => {
-  const W = num(params.spaceWidth, 118);
+  // the skirting boards (rental, can't come off): stay this far off the walls. The room item sits this far from the
+  // window wall and the back wall (against.offset / gap); the design's x/z start at the build's own back-left.
+  const wallGap = num(params.wallGap, 1.5);
+  const W = num(params.spaceWidth, 118) - wallGap; // built width: wallGap off the window wall → the Kallax
   const D = num(params.spaceDepth, 39);
   const H = num(params.spaceHeight, 227.2);
   const t = num(params.board, 1.8);
@@ -212,7 +215,7 @@ export const wallBed: DesignGenerator = (params) => {
       for (const [k, z, pd] of [['back', backPD / 2, backPD], ['front', D - (fillers ? sk : 0) - spacerT / 2, spacerT]] as const) {
         box(`spacer-${s}-${k}`, `Post ${s} ${k} (${where} side, floor → top board)`, 'housing', k === 'back' ? 'board22' : 'pine-spacer', 2, [gap, topY, pd], [side * (W / 2 - gap / 2), topY / 2, z], {
           notes: side < 0
-            ? 'Right against the window wall, NOT screwed into it (felt tape between): it stands on the floor and hangs on the top board (2 × 5 × 80 down through the top board). Notch it where the window frame / sill sticks out.'
+            ? `${wallGap} cm off the window wall (clear of the skirting), not touching it: it stands on the floor and hangs on the top board (2 × 5 × 80 down through the top board). Notch it where the window frame / sill sticks out.`
             : 'Screwed into the Kallax side (5 × 70, 4 per post, within ~3 cm of the Kallax edges: its boards are hollow) and up into the top board.',
         });
       }
@@ -694,6 +697,7 @@ export const wallBed: DesignGenerator = (params) => {
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Bed swings up to ${r1(P[0] + swing)} cm, the top board is at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, ${2 * nxTop} long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
+    { ok: true, text: `${wallGap} cm off the window wall and the back wall everywhere (skirting boards stay); tight against the Kallax` },
     { ok: gap >= 7, text: `Side zones ${r1(gap + sk)} cm each (${frameFirst ? 'post' : 'spacer'} ${r1(gap)} + ${frameFirst ? 'skin' : 'panel'} ${sk}): room for the ~7 cm the window and Kallax stick out` },
     { ok: bp >= 0.8, text: `${r1(bp)} cm play each side between the bed box and the side panels` },
     { ok: floorGap >= 5, text: `Bed down: the desk box (folded desk + legs) is ${r1(floorGap)} cm above the floor` },
@@ -865,7 +869,7 @@ export const wallBed: DesignGenerator = (params) => {
           ? `Top board (${r1(W + ext)} long) onto the desk top on the Kallax, against its lip, screws only (no glue: stays removable): 3 extra-long screws (6 × 140) above the Kallax end panel, through everything deep into its solid edge, + ${2 * (nxTop - 1)} long screws (5 × 80) through the desk top into the Kallax top, 3 cm in from the edges (the only solid strips of honeycomb boards). Prop the wall end.`
           : 'Top board on top, flush with the Kallax top.',
         `Kallax side: 2 posts (${r1(gap)} × ${spacerT}) under the top board, front and back, screwed into the Kallax side (5 × 70, 4 each, within 3 cm of its edges) and up into the top board.`,
-        'Wall side: 2 posts right against the window wall (felt tape, NO screws into the wall), screwed down through the top board (2 × 5 × 80 each). Plumb them with a level: the frame now stands.',
+        `Wall side: 2 posts ${wallGap} cm off the window wall (clear of the skirting, nothing into the wall), screwed down through the top board (2 × 5 × 80 each). Plumb them with a level: the frame now stands.`,
       ],
     },
     {

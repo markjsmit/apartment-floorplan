@@ -3326,7 +3326,8 @@
           "description": "Mark's build: 18 mm birch plywood, 90x190 mattress; every part, cut list and shopping list in the 🪚 Workshop",
           "against": {
             "wall": "storage.wall-1",
-            "offset": 0
+            "offset": 1.5,
+            "gap": 1.5
           },
           "state": "folded",
           "allowOverlap": [
@@ -3360,7 +3361,7 @@
             "guest chair"
           ],
           "position": [
-            821,
+            819,
             0,
             16
           ],
@@ -3381,7 +3382,7 @@
             "guest chair"
           ],
           "position": [
-            821,
+            819,
             0,
             21.5
           ],
