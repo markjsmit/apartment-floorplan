@@ -150,7 +150,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'stick-thin', density: 0.5, name: `Planed batten ${lt * 10} × ${lw * 10} mm (anything 15 × 30 – 40 × 40)`, kind: 'timber', length: timberLength, thickness: lt, spec: 'planed pine / spruce batten or lath, anything from 15 × 30 to 40 × 40: back posts, laths, small rails' },
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
     { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'owned', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
-    { id: 'piano-hinge', weight: 0.5,  name: `Piano hinge ${Math.round(dw)} cm (cut to length)`, kind: 'hardware', spec: 'continuous (piano) hinge, 32 mm open width, 1–1.5 mm steel; buy 100 cm and cut' },
+    { id: 'small-hinge', weight: 0.04, name: 'Small butt hinge ~50 mm, steel (2 screws per leaf)', kind: 'hardware', spec: 'plain steel butt hinge 40–60 mm long, ~1.5 mm leaves, 2 holes per leaf (any hardware store)' },
     { id: 'bed-leg', weight: 0.65, name: `Wall bed folding leg, ${legLen} cm (standard part, leg + its own swing hinge)`, kind: 'owned', spec: `ready-made wall bed / Murphy bed folding leg with mounting plate: swings down by itself when the bed comes down, ${legLen} cm to the bed underside (adjustable is handy), rated for a bed (≥ 60 kg per leg), black (already bought)` },
     { id: 'desk-legs', weight: 2.4,  name: `Folding table legs ${r1(legH)} cm (pair, standard part)`, kind: 'owned', spec: `ready-made pair of folding table legs with self-locking brackets, ${r1(legH)} cm incl. bracket, black (already bought)` },
     { id: 'barrel-bolt', weight: 0.12, name: 'Barrel bolt 10 cm with keeper (bed lock, plain slide bolt)', kind: 'hardware', spec: 'plain surface barrel / slide bolt ~100 mm (no spring), straight keeper, steel or brass' },
@@ -159,7 +159,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'knob', weight: 0.03, name: 'Cabinet knob Ø ~3 cm (to pull the desk down)', kind: 'hardware', spec: 'flat cabinet knob Ø 25–35 mm, ≤ 25 mm deep, light wood or brushed steel' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
     { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
-    ...([['screw-6x80', 6, 80], ['screw-5x70', 5, 70], ['screw-5x50', 5, 50], ['screw-4x50', 4, 50], ['screw-4x40', 4, 40], ['screw-4x30', 4, 30], ['screw-4x25', 4, 25], ['screw-3x25', 3.5, 25]] as const).map(([id, d, l]): Stock => ({
+    ...([['screw-6x80', 6, 80], ['screw-5x70', 5, 70], ['screw-5x50', 5, 50], ['screw-4x50', 4, 50], ['screw-4x40', 4, 40], ['screw-4x30', 4, 30], ['screw-4x25', 4, 25], ['screw-3x25', 3.5, 25], ['screw-3x16', 3.5, 16]] as const).map(([id, d, l]): Stock => ({
       id, weight: (d * d * l) / 25000, name: `Wood screw ${d} × ${l} mm`, kind: 'hardware', spec: `${d} × ${l} mm wood screws, countersunk head, Torx`,
     })),
     { id: 'long-screw', weight: 0.012, name: 'Wood screw 5 × 80 mm (top board → Kallax)', kind: 'hardware', spec: `5 × 80 mm wood screws, countersunk (through ${t} board + ${shelfT} shelf, ~3 cm into the Kallax top)` },
@@ -693,7 +693,27 @@ export const wallBed: DesignGenerator = (params) => {
       }
     }
   }
-  onBed(knuckle('desk-hinge', 'Desk piano hinge', 'desk', 'piano-hinge', 6, dw, 0.4, [0, yq, zq + 0.4], { notes: 'Screws 3.5 × 16 mm every ~8 cm on both leaves.' }));
+  // desk hinges: 4 small butt hinges on the FACES (tray front's front face + the desk's underside), knuckle at the joint:
+  // face screws hold fine in 18 mm plywood, so no extra batten. ~4 kg each with the desk down and loaded.
+  const deskHingeX = [-(dw / 2 - 8), -(dw / 2 - 8) / 3, (dw / 2 - 8) / 3, dw / 2 - 8];
+  deskHingeX.forEach((hx, i) => {
+    onBed(knuckle(`desk-hinge-${i + 1}`, `Desk hinge ${i + 1} (small butt hinge)`, 'desk', 'small-hinge', 6, 5, 0.35, [hx, yq, zq + 0.35], {
+      notes: 'Surface-mounted on the faces, knuckle right at the joint between the tray front and the desk. 2 × 3.5 × 16 per leaf (pre-drill 2 mm). All 4 knuckles in one line: a straight edge along them.',
+      with: [`desk-hinge-${i + 1}-lip-leaf`, `desk-hinge-${i + 1}-desk-leaf`],
+    }));
+    onBed(box(`desk-hinge-${i + 1}-lip-leaf`, `Desk hinge ${i + 1}, tray-front leaf`, 'desk', 'small-hinge', 6, [5, 2, 0.15], [hx, yq - 1, zq + 0.075], { color: '#9a9ca0', material: undefined, bom: false }));
+    const dl = box(`desk-hinge-${i + 1}-desk-leaf`, `Desk hinge ${i + 1}, desk leaf`, 'desk', 'small-hinge', 6, [5, 2, 0.15], [hx, yq + 1, zq + 0.075], { color: '#9a9ca0', material: undefined, bom: false });
+    deskState[dl.id] = rotX(dl, Q, 90);
+    bedState[dl.id] = rotX(dl, P, 90);
+    for (const dx of [-1.3, 1.3]) {
+      onBed(screw(`screw-deskhinge-${i + 1}-l${dx}`, 'screw-3x16', 17, [hx + dx, yq - 1, zq + 0.15], 'z', -1, 1.6, 'desk'));
+      const ds = screw(`screw-deskhinge-${i + 1}-d${dx}`, 'screw-3x16', 17, [hx + dx, yq + 1, zq + 0.15], 'z', -1, 1.6, 'desk');
+      for (const p of [ds, parts.find((x) => x.id === `${ds.id}-head`)!]) {
+        deskState[p.id] = rotX(p, Q, 90);
+        bedState[p.id] = rotX(p, P, 90);
+      }
+    }
+  });
   // desk locks: 2 turn buttons on the box top's front edge, turned down over the folded desk (a positive lock)
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
@@ -886,8 +906,10 @@ export const wallBed: DesignGenerator = (params) => {
   const topSag = (5 * 30 * g * HI ** 3) / (384 * E * topI);
   // 5. bed down: the folded desk is the bottom of the box's upper part. The tray's stuff swings towards the fixed tray
   // front (gravity never points up into the desk part during the swing), so the desk locks only carry the desk itself:
-  // the piano hinge one side, the 2 turn buttons the other; a landing bed jolts it ~3×
+  // the 4 small hinges one side, the 2 turn buttons the other; a landing bed jolts it ~3×
   const deskLockKg = (deskKg / 2 / 2) * 3;
+  // desk down: half the desk + someone leaning ~30 kg on it (half of that at the hinge side), shared by the 4 small hinges
+  const deskHingeKg = (deskKg / 2 + 15) / 4;
   // 4. hinges while lifting: what the hinges carry, shared by all of them
   const perHinge = (bedKg - liftKg) / hingeX.length;
   const checks: DesignCheck[] = [
@@ -918,6 +940,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: footLegKg <= 65, text: `Strength: each foot leg carries ~${Math.round(footLegKg)} kg with 2 adults on the bed: the standard wall bed legs are made for this (check: rated ≥ ${Math.ceil(footLegKg / 10) * 10} kg per leg)` },
     keepSlats ? { ok: true, text: `Strength: the ${slatN} old slats carry the mattress as in the old bed; the plate under them only closes the front and carries the desk box + screen` } : { ok: lyingSag < 0.4 && kneelSF >= 2.5, text: `Strength: bed plate across (${r1(plateSpan)} cm between the rails): ~${r1(lyingSag * 10)} mm sag lying, ~${r1(kneelSag * 10)} mm with someone kneeling in the middle (${r1(kneelSF)}× safety). Fine for a bed, no jumping` },
     { ok: topSag * 2 < topGap, text: `Strength: top board with 30 kg of boxes: ~${r1(topSag * 10)} mm sag (×2 over the years), the bed has ${r1(topGap)} cm` },
+    { ok: deskHingeKg <= 10, text: `Strength: desk down, each of the 4 small hinges holds ~${r1(deskHingeKg)} kg (desk + 30 kg leaning on it; a 50 mm butt hinge with 2 screws per leaf takes ~10+ in shear). Face screws in 18 mm plywood: no extra batten needed` },
     { ok: deskLockKg <= 25, text: `Strength: bed down, the folded desk hangs on its 2 turn buttons: ~${Math.round(deskLockKg)} kg each when the bed lands. The tray's stuff ends up on the fixed tray front, not on the desk. A positive lock, so nothing drops even if something is stored behind the desk` },
     ...(frameFirst ? [(() => {
       // a cross beam between two dividers, someone's weight (60 kg) in the middle of the span
@@ -954,7 +977,7 @@ export const wallBed: DesignGenerator = (params) => {
     [/^bed-(lock|handle)/, 14],
     [/^leg-/, 15],
     [/^(box-side-|tray-|box-top$|screw-box-)/, 16],
-    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob)/, 17],
+    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob|screw-deskhinge-)/, 17],
     [/^(monitor|vesa-mount|desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 18],
     [/^(mattress|duvet|pillow|strap)/, 19],
   ];
@@ -1013,7 +1036,7 @@ export const wallBed: DesignGenerator = (params) => {
       title: 'Living room: the desk unit',
       text: [
         `Desk box: 2 sides, tray front, box top (18 mm, glue + 4 × 40), tray bottom (${thin * 10} mm, glue + brad nails).`,
-        'Desk on the piano hinge (3.5 × 16 every 8 cm), folding legs on the desk, 2 turn buttons (4 × 30) on the box top front edge, knob on the desk.',
+        'Desk on 4 small butt hinges (2 × 3.5 × 16 per leaf), folding legs on the desk, 2 turn buttons (4 × 30) on the box top front edge, knob on the desk.',
         `It's ${deskUnit.map(r1).join(' × ')} cm: it goes onto the bed later.`,
       ],
     },
@@ -1201,8 +1224,10 @@ export const wallBed: DesignGenerator = (params) => {
       '**Screws** through the sides into both',
     ] },
     { title: 'Desk', text: [
-      '**Piano hinge** on the tray front',
-      '**Desk top** on it (3.5 × 16 every 8 cm)',
+      '**4 small hinges** on the tray front face',
+      'Knuckles **in one line**: straight edge',
+      '**Desk top** on them, folded up',
+      '**2 screws** per leaf (3.5 × 16)',
       '**Folding legs** near the front corners',
       '**2 turn buttons** on the box top (4 × 30)',
       '**Knob** on the desk',
@@ -1280,7 +1305,7 @@ export const wallBed: DesignGenerator = (params) => {
     checks,
     extras: frameFirst ? [
       { name: 'Wood screws 4 × 16 mm', qty: `${parts.filter((p) => p.stock === 'angle-bracket').length * 4 + 16}`, note: 'angle brackets (4 each), bolts, strike plates' },
-      { name: 'Wood screws 3.5 × 16 mm', qty: '~25', note: 'piano hinge, sockets, lights' },
+      { name: 'Wood screws 3.5 × 16 mm', qty: '~10', note: 'sockets, lights' },
       { name: 'Brad nails 25 mm', qty: '1 box', note: 'thin skins, base top, cover strips' },
       { name: 'Wood glue (D3)', qty: '500 ml' },
       { name: 'Matt water-based lacquer or hardwax oil', qty: '1 L', note: '2 coats' },
