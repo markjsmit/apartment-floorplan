@@ -458,7 +458,7 @@ export const wallBed: DesignGenerator = (params) => {
   // base top (in the strip's gap), bed leaf on the head panel; bed down = hinge closed, the leaves 2R apart.
   for (const [i, x] of hingeX.entries()) {
     knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, R, [x, P[0], P[1]], {
-      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. 6 screws 4 × 16 mm per leaf (pre-drill).`,
+      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: on the head panel, 4 × 25 into the head panel + plate behind it (pre-drill).`,
       with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 0.3, 4.6], [x, Bb + 0.15, P[1] + 2.6], { color: '#9a9ca0', material: undefined, bom: false });
@@ -993,7 +993,9 @@ export const wallBed: DesignGenerator = (params) => {
     checks,
     extras: [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
-      { name: 'Wood screws 4 × 16 mm', qty: '~90', note: 'hinges, angle brackets, handle, knob' },
+      { name: 'Wood screws 4 × 16 mm', qty: '~60', note: 'angle brackets, handle, knob' },
+      { name: 'Wood screws 4 × 25 mm', qty: '18', note: 'bed leaves of the 3 hinges (head panel + plate)' },
+      { name: 'Wood screws 5 × 50 mm', qty: '18', note: 'fixed leaves of the 3 hinges (through the base top into the hinge beam)' },
       ...(backPanel ? [{ name: 'Screws 3.5 × 25 mm', qty: '~60', note: 'back panel onto the lath frame' }, { name: 'Wood screws 4 × 30 mm', qty: '~30', note: 'laths onto the side panels, head panel' }] : []),
       { name: 'Felt tape', qty: '1 roll', note: 'left spacers against the wall (nothing screwed into it)' },
       { name: 'Screws 5 × 50 mm', qty: '6', note: 'right spacers into the Kallax side (near its shelves)' },
