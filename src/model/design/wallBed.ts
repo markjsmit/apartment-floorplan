@@ -267,7 +267,7 @@ export const wallBed: DesignGenerator = (params) => {
           notes: (k === 'front' ? '★ Thick is better here (it carries the bolts). ' : 'Thin is fine: it only holds the back panel. ')
             + (side < 0
               ? `Stands on the floor, ${r1(gap - w + wallGap)} cm from the window wall (nothing into the wall). Hangs on the top board: angle bracket on top + 2 × 5 × 80 down through the top board.`
-              : 'Against the Kallax: 6 × 5 × 70 straight through it into the Kallax side, within 3 cm of the Kallax front / back edge (the only solid strip: honeycomb inside). Plus a bracket + 2 × 5 × 80 to the top board. A filler batten between it and the skin.'),
+              : 'Against the Kallax: 6 × 5 × 70 straight through it into the Kallax side, within 3 cm of the Kallax front / back edge (the only solid strip: honeycomb inside). Plus a bracket + 2 × 5 × 80 to the top board. A filler batten (back) / a front pillar (front) between it and the skin.'),
         });
         // on top: an angle bracket under the top board, on the face that looks at the other post (reachable before the skins)
         const zf = k === 'back' ? z + d / 2 + 0.15 : z - d / 2 - 0.15;
@@ -275,12 +275,27 @@ export const wallBed: DesignGenerator = (params) => {
         if (side > 0) {
           // straight into the Kallax side, spread over the height (before the filler goes on)
           for (let k2 = 0; k2 < 6; k2++) screw(`screw-kallaxpost-${k}-${k2}`, 'screw-5x70', 2, [W / 2 - w, 15 + ((topY - 30) * k2) / 5, z], 'x', 1, 7);
-          // the gap between the post and the skin: a filler batten (the skin is nailed onto it)
+          // back: the gap between the post and the skin gets a filler batten (the skin is nailed onto it; hidden)
           const fw = W / 2 - w - (HI / 2 + sk);
-          if (fw > 0.3) {
+          if (k === 'back' && fw > 0.3) {
             box(`post-filler-${k}`, `Filler, Kallax post ${k} (floor → top board)`, 'housing', 'stick-thin', 2, [fw, topY, Math.min(d, lw)], [HI / 2 + sk + fw / 2, topY / 2, z], {
-              notes: `${r1(fw)} cm: whatever thin batten fits (shim it). Glued + 4 × 50 into the post every 40 cm. The base side rail screws into it, the side skin is nailed onto it.`,
+              notes: `${r1(fw)} cm: whatever thin batten fits (shim it). Hidden behind the skin. 4 × 50 into the post every 40 cm. The base side rail screws into it, the side skin is nailed onto it.`,
             });
+          }
+        }
+        if (k === 'front') {
+          // front: a second pillar beside the post (both 0.6 back from the front), so the front board over the side zone
+          // is held on both edges. Kallax side: on the inside (the skin + base rail fix to it); window side: on the outside.
+          const pw = lw;
+          const room = W / 2 - (HI / 2 + sk) - w; // the side zone beside the post
+          if (room >= pw - 0.01) {
+            const pxIn = side > 0 ? HI / 2 + sk + pw / 2 : -(W / 2 - pw / 2);
+            box(`pillar-${s}-front`, `Front pillar ${s}, beside the post (floor → top board)`, 'housing', 'stick-thin', 2, [pw, topY, pw], [pxIn, topY / 2, z], {
+              notes: `A standard ${pw} × ${pw} batten, ${sk} cm back from the front like the post (the front board covers both). ${r1(room - pw)} cm to the post: 5 × 4 × 50 through it into the post.`
+                + (side > 0 ? ' The side skin is nailed onto it.' : ` ${r1(wallGap)} cm off the window wall (skirting).`),
+            });
+            const sx = side > 0 ? HI / 2 + sk : -(W / 2);
+            for (let k2 = 0; k2 < 5; k2++) screw(`screw-pillar-${s}-${k2}`, 'screw-4x50', 2, [sx, 20 + ((topY - 40) * k2) / 4, z], 'x', 1, 5);
           }
         }
       }
@@ -302,7 +317,7 @@ export const wallBed: DesignGenerator = (params) => {
       });
       if (fillers) {
         box(`cover-${s}`, `Front cover strip ${s} (${sk * 10} mm, decorative)`, 'housing', 'ply6', 8, [gap, sideH, sk], [side * (W / 2 - gap / 2), sideH / 2, D - sk / 2], {
-          notes: 'Covers the post and the gap beside it: glue + brad nails. Flush with the Kallax front.',
+          notes: 'Covers the front post + the pillar beside it: brad nails into both. Flush with the Kallax front.',
         });
       }
     }
@@ -895,7 +910,7 @@ export const wallBed: DesignGenerator = (params) => {
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
   const frameRules: [RegExp, number][] = [
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
-    [/^(spacer-|post-bracket-|post-filler-|screw-post-|screw-kallaxpost-)/, 2],
+    [/^(spacer-|post-bracket-|post-filler-|pillar-|screw-post-|screw-kallaxpost-|screw-pillar-)/, 2],
     [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 3],
     [/^(base-end-|screw-enddiv-)/, 4],
     [/^(base-.*-beam|beam-bracket-)/, 5],
@@ -1048,7 +1063,8 @@ export const wallBed: DesignGenerator = (params) => {
       'Kallax posts **against the Kallax**',
       '**6 screws** each straight into the Kallax',
       'Within **3 cm** of its front / back edge',
-      '**Filler batten** on each Kallax post, inner side',
+      '**Front pillar** beside each front post',
+      '**Filler batten** on the back Kallax post',
       '**Plumb** with a level, then the **prop** out',
       '🔩 **16 × 4 × 16** for the 4 brackets',
     ] },
