@@ -226,7 +226,7 @@ export const wallBed: DesignGenerator = (params) => {
 
   const hingeX = [-BW / 2 + 12, 0, BW / 2 - 12];
   const frameY = Bb - sk - fbH / 2; // rails + cross beams: right under the thin base top
-  const inner = HI + 2 * sk - 2 * fbT; // between the side rails
+  const inner = frameFirst ? HI + 2 * sk - 2 * fbT - 2 * t : HI + 2 * sk - 2 * fbT; // between the end dividers (inside the side rails)
   const bayW = frameFirst ? (inner - (bays - 1) * t) / bays : (HI - (bays - 1) * t) / bays;
   const bayClear = frameFirst ? Bb - sk - fbH - sk : Bb - 2 * t;
   const divX = (i: number) => (frameFirst ? -inner / 2 + i * (bayW + t) - t / 2 : -HI / 2 + i * (bayW + t) - t / 2);
@@ -266,9 +266,10 @@ export const wallBed: DesignGenerator = (params) => {
       box(`side-rail-${s}`, `Base side rail ${s} ★`, 'base', 'stick-thick', 4, [fbT, fbH, BD], [side * (HI / 2 + sk - fbT / 2), frameY, BD / 2], {
         notes: '★ Thick is better: the bed stands on it when up. On the inside of the 2 posts: 2 × 5 × 70 through the rail into each post. Its front end rests on the end divider.',
       });
-      box(`base-end-${s}`, `Base end divider ${s} (18 mm)`, 'base', 'ply18', 3, [t, Bb - fbH - 2 * sk, BD], [side * (inner / 2 + t / 2), sk + (Bb - fbH - 2 * sk) / 2, BD / 2], {
-        notes: 'Thick plywood: carries the side rail and the cross beams. Stands on the base bottom.',
+      box(`base-end-${s}`, `Base end divider ${s} (18 mm)`, 'base', 'ply18', 4, [t, Bb - 2 * sk, BD], [side * (inner / 2 + t / 2), sk + (Bb - 2 * sk) / 2, BD / 2], {
+        notes: 'Thick plywood, full height, against the inside of the side rail: 3 × 4 × 40 straight through it into the rail. The beams fit between the 2 end dividers.',
       });
+      for (const z of [8, BD / 2, BD - 8]) screw(`screw-enddiv-${s}-${z}`, 'screw-4x40', 4, [side * (inner / 2), frameY, z], 'x', side as 1 | -1, 4, 'base');
       // a rail between the posts behind the skin: backs the skin + the reading light
       box(`side-rail-${s}-light`, `Side frame rail ${s}`, 'housing', 'stick-thin', 7, [lt, lw, D - (fillers ? sk : 0) - stickT - backPD], [side * (HI / 2 + sk + lt / 2), Bb + 50, (backPD + D - (fillers ? sk : 0) - stickT) / 2], {
         notes: 'Thin is fine. Between the front and back post, right behind the skin: 1 × 5 × 70 through each post into its end. Backs the skin and the reading light.',
@@ -289,10 +290,11 @@ export const wallBed: DesignGenerator = (params) => {
     ] as const) {
       const thin = id === 'base-back-beam';
       box(id, name, 'base', thin ? 'stick-thin' : 'stick-thick', 5, thin ? [inner, lw, backPD] : [inner, fbH, fbT], [0, thin ? Bb - sk - lw / 2 : frameY, z], {
-        notes: `${note} Between the side rails: an angle bracket each end (on top, in the corner), screwed down onto every divider (4 × 50).`,
+        notes: `${note} Between the 2 end dividers: an angle bracket under each end. Later screwed down into the middle dividers (4 × 50).`,
       });
       for (const side of [-1, 1]) {
-        bracket(`beam-bracket-${id.replace('base-', '').replace('-beam', '')}-${side < 0 ? 'l' : 'r'}`, 'Angle bracket, beam → side rail', 5, [side * (inner / 2 - 2), Bb - sk - 0.15, thin ? backPD + 2 : z], 'x', '4 × 16: into the beam top and the side rail. Lies flat under the base top.');
+        const by = (thin ? Bb - sk - lw : frameY - fbH / 2) - 2;
+        bracket(`beam-bracket-${id.replace('base-', '').replace('-beam', '')}-${side < 0 ? 'l' : 'r'}`, 'Angle bracket, beam → end divider', 5, [side * (inner / 2 - 0.15), by, thin ? backPD + 2 : z], 'x', '4 × 16: under the beam end, onto the end divider (inside the bay).');
       }
     }
     for (let i = 1; i < bays; i++) {
@@ -316,9 +318,8 @@ export const wallBed: DesignGenerator = (params) => {
     for (const side of [-1, 1]) {
       const rx = side * (HI / 2 + sk - fbT); // the rail's inner face
       for (const [, z] of postsAt.filter(([x]) => Math.sign(x) === side)) {
-        for (const dy of [-fbH / 4, fbH / 4]) screw(`screw-rail-${++sn}`, 'screw-5x70', 4, [rx, frameY + dy, z], 'x', side as 1 | -1, 7, 'base');
+        for (const dy of [-fbH / 4, fbH / 4]) screw(`screw-rail-${++sn}`, 'screw-5x70', 3, [rx, frameY + dy, z], 'x', side as 1 | -1, 7, 'base');
       }
-      for (const z of [10, BD - 10]) screw(`screw-rail-${++sn}`, 'screw-4x50', 4, [side * (HI / 2 + sk - fbT / 2), Bb - sk, z], 'y', -1, 5, 'base');
     }
     for (const z of [backPD / 2, D + fbT / 2, BD - fbT / 2]) {
       for (let i = 1; i < bays; i++) screw(`screw-beam-${++sn}`, 'screw-4x50', 5, [divX(i), Bb - sk, z], 'y', -1, 5, 'base');
@@ -874,30 +875,31 @@ export const wallBed: DesignGenerator = (params) => {
   // frame-first: which build step each part belongs to (first match wins), in the order of frameSteps
   const frameRules: [RegExp, number][] = [
     [/^(top|kallax-screw-\d+|kallax-bolt-\d+)$/, 1],
-    [/^(spacer-|post-bracket-|kallax-bracket-)/, 2],
-    [/^(base-bottom|base-end-|base-divider-)/, 3],
-    [/^side-rail-(left|right)$/, 4],
+    [/^(spacer-|post-bracket-|kallax-bracket-|screw-post-)/, 2],
+    [/^(base-bottom|side-rail-(left|right)$|screw-rail-)/, 3],
+    [/^(base-end-|screw-enddiv-)/, 4],
     [/^(base-.*-beam|beam-bracket-)/, 5],
-    [/^(base-top|bed-rest-)/, 6],
-    [/^(top-back-rail|back-panel)$/, 7],
-    [/^(side-rail-.*-light|side-(left|right)$|rail-bracket-)/, 8],
-    [/^(cover-|bed-lock-.*-keeper$)/, 9],
-    [/^(bed-rail|bed-end|bed-corner)/, 10],
-    [/^leg-/, 11],
-    [/^(slat-|bed-plate|bed-head-panel)/, 12],
-    [/^hinge-/, 13],
-    [/^bed-(lock|handle)/, 14],
-    [/^(box-side-|tray-|box-top$)/, 15],
-    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob)/, 16],
-    [/^(monitor|vesa-mount|desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 17],
-    [/^(mattress|duvet|pillow|strap)/, 18],
+    [/^(base-divider-|base-guide-|screw-beam-|screw-guide-)/, 6],
+    [/^(base-top|bed-rest-|screw-strip-)/, 7],
+    [/^(top-back-rail|back-panel|screw-lath-|screw-back-)/, 8],
+    [/^(side-rail-.*-light|side-(left|right)$|rail-bracket-|screw-siderail-)/, 9],
+    [/^(cover-|bed-lock-.*-keeper$)/, 10],
+    [/^(bed-rail|bed-end|bed-corner|screw-end-)/, 11],
+    [/^leg-/, 12],
+    [/^(slat-|bed-plate|bed-head-panel|screw-plate-)/, 13],
+    [/^(hinge-|screw-hinge-)/, 14],
+    [/^bed-(lock|handle)/, 15],
+    [/^(box-side-|tray-|box-top$|screw-box-)/, 16],
+    [/^(desk-top|desk-hinge|desk-leg|desk-catch|desk-knob)/, 17],
+    [/^(monitor|vesa-mount|desk-sockets|desk-light|bed-sockets|reading-light|flex-cable)/, 18],
+    [/^(mattress|duvet|pillow|strap)/, 19],
   ];
+
 
 
   const stepOf = (p: DesignPart): number => {
     const id = p.id;
     if (frameFirst) {
-      if (id.startsWith('screw-')) return p.step; // screws carry their own step
       const rule = frameRules.find(([re]) => re.test(id));
       return rule ? rule[1] : p.step;
     }
@@ -1026,25 +1028,30 @@ export const wallBed: DesignGenerator = (params) => {
       '**Plumb** with a level, then the **prop** out',
       '🔩 **32 × 4 × 16** for the 8 brackets',
     ] },
-    { title: 'Base bottom + dividers', text: [
+    { title: 'Base bottom + side rails', text: [
       '**Thin bottom** on the floor',
-      '**2 end dividers** against the posts',
-      `**${bays - 1} middle dividers**, bays ${fT(bayW)}`,
-      '**Clamp** them, the beams fix them later',
-    ] },
-    { title: 'Side rails', text: [
       '**Side rails** ★ inside the posts',
       `Top at ${fT(Bb - sk)} from the floor`,
       '**2 screws** through the rail into each post',
-      '**2 screws** down into the end divider',
+    ] },
+    { title: 'End dividers', text: [
+      '**2 thick end dividers**, full height',
+      'Against the **inside** of the side rails',
+      '**3 screws** straight through into the rail',
     ] },
     { title: 'Cross beams', text: [
       '**Back beam** (thin), flush with the back posts',
       `**Hinge beam** ★ at ${fT(D)} from the back`,
       '**Front beam** ★ at the front',
-      '**Bracket** at each end, on top',
-      '**Screw down** into every divider',
-      '🔩 **24 × 4 × 16** for the brackets',
+      'Between the **end dividers**',
+      '**Bracket** under each end (inside the bay)',
+      '🔩 **24 × 4 × 16** for the 6 brackets',
+    ] },
+    { title: 'Middle dividers', text: [
+      `**${bays - 1} dividers**: slide in under the beams`,
+      '**Screw down** through each beam into them',
+      'Their feet stand on the **bottom**',
+      `**Bays** ${fT(bayW)} wide`,
     ] },
     { title: 'Base top + bed rest strips', text: [
       '**Thin top**: glue + **brad nails**',
