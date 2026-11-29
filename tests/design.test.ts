@@ -169,7 +169,7 @@ describe('cut list and shopping', () => {
     // already bought (Mark): listed under 'We have'
     const hinges = hardwareList(design, 'owned').find((h) => h.stock.id === 'hinge-heavy')!;
     // the second leaves are only drawn
-    expect(hinges.qty).toBe(3);
+    expect(hinges.qty).toBe(2);
     const list = shoppingList(design);
     expect(list.some((l) => l.section === 'Wood' && /sheet/.test(l.qty))).toBe(true);
     expect(list.some((l) => l.section === 'We have' && /Mattress/.test(l.name))).toBe(true);

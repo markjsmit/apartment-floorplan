@@ -123,6 +123,7 @@ export const wallBed: DesignGenerator = (params) => {
   const Bb = B - 2 * R; // base height (top board's top)
   const yb = Bb; // bed bottom when up
   const P: [number, number] = [Bb + R, D + R]; // bed hinge line (y, z): the pin, knuckle resting on the top board
+  const hingeBeamZ = P[1] + 2.6; // the hinge beam sits right under the middle of the hinges' fixed leaves (both screw rows in it)
   const fz0 = D + 2 * R; // bed rest strip: from just in front of the knuckles...
   const fz1 = BD; // ...to the base front
   const fd = fz1 - fz0;
@@ -240,7 +241,7 @@ export const wallBed: DesignGenerator = (params) => {
     return p;
   };
 
-  const hingeX = [-BW / 2 + 12, 0, BW / 2 - 12];
+  const hingeX = [-BW / 2 + 12, BW / 2 - 12]; // 2 heavy hinges, one near each bed beam (Mark 29 Nov: 2 is enough)
   const frameY = Bb - sk - fbH / 2; // rails + cross beams: right under the thin base top
   const inner = frameFirst ? HI + 2 * sk - 2 * fbT - 2 * t : HI + 2 * sk - 2 * fbT; // between the end dividers (inside the side rails)
   const bayW = frameFirst ? (inner - (bays - 1) * t) / bays : (HI - (bays - 1) * t) / bays;
@@ -323,7 +324,7 @@ export const wallBed: DesignGenerator = (params) => {
     }
     for (const [id, name, z, note] of [
       ['base-back-beam', 'Base back beam', backPD / 2, 'Thin is fine. Between the side rails at the back: the back panel screws onto its front face.'],
-      ['base-hinge-beam', 'Hinge beam ★', D + fbT / 2, '★ Thick is better: the 3 hinges screw into it (5 × 50 through the base top).'],
+      ['base-hinge-beam', 'Hinge beam ★', hingeBeamZ, `★ Thick is better: the 2 hinges screw into it (5 × 50 through the base top). Centred ${r1(hingeBeamZ)} cm from the back, under the hinge leaves: both screw rows land in it. Pencil a mark ${r1(inner / 2 - hingeX[1])} cm in from each end divider = the hinge centres.`],
       ['base-front-beam', 'Base front beam ★', BD - fbT / 2, '★ Thick is better: the bed rests on it (via the strip) when down.'],
     ] as const) {
       const thin = id === 'base-back-beam';
@@ -361,7 +362,7 @@ export const wallBed: DesignGenerator = (params) => {
         for (const dy of [-fbH / 4, fbH / 4]) screw(`screw-rail-${++sn}`, 'screw-5x70', 3, [rx, frameY + dy, z], 'x', side as 1 | -1, 7, 'base');
       }
     }
-    for (const z of [backPD / 2, D + fbT / 2, BD - fbT / 2]) {
+    for (const z of [backPD / 2, hingeBeamZ, BD - fbT / 2]) {
       for (let i = 1; i < bays; i++) screw(`screw-beam-${++sn}`, 'screw-4x50', 5, [divX(i), Bb - sk, z], 'y', -1, 5, 'base');
     }
     if (backPanel) {
@@ -381,12 +382,12 @@ export const wallBed: DesignGenerator = (params) => {
       bracket(`rail-bracket-${side < 0 ? 'left' : 'right'}`, 'Angle bracket, frame rail → back post', 8, [side * (HI / 2 + sk + lt + 0.15), Bb + 50, backPD + 2], 'x', '4 × 16 into the rail and the back post.');
     }
   // bed rest strip on the top, in front of the hinges, in pieces so the hinge leaves lie on the top board in between
-  const cuts = [-HI / 2, ...hingeX.flatMap((x) => [x - 5.5, x + 5.5]), HI / 2];
+  const cuts = [-HI / 2, ...hingeX.flatMap((x) => [x - 7, x + 7]), HI / 2]; // 14 cm gaps: room to slide a 10 cm hinge ±2 cm
   for (let i = 0; i < cuts.length; i += 2) {
     const [x0, x1] = [cuts[i], cuts[i + 1]];
-    for (const [dx, z] of [[-(x1 - x0) / 4, D + fbT / 2], [(x1 - x0) / 4, BD - fbT / 2]] as const) screw(`screw-strip-${++sn}`, 'screw-4x30', 6, [(x0 + x1) / 2 + dx, Bb + 2 * R, z], 'y', -1, 3, 'base');
+    for (const [dx, z] of [[-(x1 - x0) / 4, hingeBeamZ], [(x1 - x0) / 4, BD - fbT / 2]] as const) screw(`screw-strip-${++sn}`, 'screw-4x30', 6, [(x0 + x1) / 2 + dx, Bb + 2 * R, z], 'y', -1, 3, 'base');
     box(`bed-rest-${i / 2 + 1}`, 'Bed rest strip (the bed lies on it when down)', 'base', 'ply18', 6, [x1 - x0, 2 * R, fd], [(x0 + x1) / 2, Bb + R, (fz0 + fz1) / 2], {
-      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + 4 × 30 down into the front + hinge beam; gaps at the 3 hinges.`,
+      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + 4 × 30 down into the front + hinge beam; gaps at the 2 hinges.`,
     });
   }
 
@@ -420,7 +421,7 @@ export const wallBed: DesignGenerator = (params) => {
   for (let i = 0; i < cuts.length; i += 2) {
     const [x0, x1] = [cuts[i], cuts[i + 1]];
     box(`bed-rest-${i / 2 + 1}`, 'Bed rest strip (the bed lies on it when down)', 'base', 'ply18', 2, [x1 - x0, 2 * R, fd], [(x0 + x1) / 2, Bb + R, (fz0 + fz1) / 2], {
-      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + screw onto the base top; gaps at the 3 hinges.`,
+      notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + screw onto the base top; gaps at the 2 hinges.`,
     });
   }
 
@@ -859,8 +860,8 @@ export const wallBed: DesignGenerator = (params) => {
   // front (gravity never points up into the desk part during the swing), so the desk locks only carry the desk itself:
   // the piano hinge one side, the 2 turn buttons the other; a landing bed jolts it ~3×
   const deskLockKg = (deskKg / 2 / 2) * 3;
-  // 4. hinges while lifting: what the hinges carry, shared by 3
-  const perHinge = (bedKg - liftKg) / 3;
+  // 4. hinges while lifting: what the hinges carry, shared by all of them
+  const perHinge = (bedKg - liftKg) / hingeX.length;
   const checks: DesignCheck[] = [
     { ok: topGap >= 0.8, text: `Swinging, the farthest corner (${reachName.replace(/ \(.*$/, '')}, with the mattress and bedding counted) passes ${r1(P[0] + reach)} cm high, under the top board at ${r1(sideH)}: ${r1(topGap)} cm to spare${topGap < 0.8 ? ' (too tight!)' : ''}` },
     { ok: true, text: topOnShelf ? `Tied to the Kallax at the side (spacers into its end panel) and on top (top board ${r1(ext)} cm over the Kallax top shelf, ${2 * nxTop} long screws into the Kallax)` : 'Tied to the Kallax at the side only (spacers into its end panel)' },
@@ -976,7 +977,7 @@ export const wallBed: DesignGenerator = (params) => {
       title: 'Living room: the base box',
       text: [
         `Bottom, 2 sides, ${bays - 1} dividers, back rail, top: glue + 4 × 40 screws through the faces into the edges, every ~15 cm. ${bays} open bays ${r1(bayW)} × ${r1(bayClear)}.`,
-        `Bed rest strips (${r1(2 * R)} thick) glued + screwed (4 × 30) onto the top along the front, with 11 cm gaps for the 3 hinges.`,
+        `Bed rest strips (${r1(2 * R)} thick) glued + screwed (4 × 30) onto the top along the front, with 14 cm gaps for the 2 hinges (room to line them up).`,
         `It's ${baseUnit.map(r1).join(' × ')} cm: carry it into the storage room.`,
       ],
     },
@@ -1027,7 +1028,7 @@ export const wallBed: DesignGenerator = (params) => {
       text: [
         `Legs on the beams' front edges at the foot end (per their instructions).`,
         'Two people: tip the bed up onto the base, frame front flush with the side panels. Prop it.',
-        `3 heavy hinges in the strip gaps, from the front: fixed leaf on the base top, bed leaf on the head panel (6 × 4 × 16 each leaf). Swing it down and up slowly: top ${r1(topGap)} cm spare, sides ${r1(bp)} cm.`,
+        `2 heavy hinges in the strip gaps, from the front: fixed leaf on the base top, bed leaf on the head panel (6 × 4 × 16 each leaf). Swing it down and up slowly: top ${r1(topGap)} cm spare, sides ${r1(bp)} cm.`,
       ],
     },
     {
@@ -1081,7 +1082,8 @@ export const wallBed: DesignGenerator = (params) => {
     ] },
     { title: 'Cross beams', text: [
       '**Back beam** (thin), flush with the back posts',
-      `**Hinge beam** ★ at ${fT(D)} from the back`,
+      `**Hinge beam** ★ centred ${fT(hingeBeamZ)} from the back`,
+      `**Pencil mark** ${fT(inner / 2 - hingeX[1])} in from each end = hinge centre`,
       '**Front beam** ★ at the front',
       'Between the **end dividers**',
       '**Bracket** under each end (inside the bay)',
@@ -1095,8 +1097,9 @@ export const wallBed: DesignGenerator = (params) => {
     ] },
     { title: 'Base top + bed rest strips', text: [
       '**Thin top**: glue + **brad nails**',
-      '**4 strips** along the front',
-      '**11 cm gaps** for the 3 hinges',
+      `**${hingeX.length + 1} strips** along the front`,
+      '**Copy the pencil marks** onto the top',
+      '**14 cm gaps** centred on the marks',
       '**2 screws** per strip, into the beams',
     ] },
     { title: 'Back panel', text: [
@@ -1139,9 +1142,12 @@ export const wallBed: DesignGenerator = (params) => {
       '**2 people**: tip the bed up',
       'Onto the **base**, flush at the front',
       '**Prop** it',
-      '**3 hinges** in the strip gaps',
-      'Fixed leaf: **6 screws** into the hinge beam',
-      'Bed leaf: **6 screws** into the head panel',
+      `**${r1(bp)} cm shims** both sides: bed centred`,
+      '**2 hinges** on the marks, in the gaps',
+      'Knuckle **tight in the corner**',
+      '**Straight edge** across both knuckles',
+      '**1 screw** per leaf, then **swing test**',
+      'Runs smooth? Then **all 6** per leaf',
       '**Swing** down and up slowly',
     ] },
     { title: 'Bolts + handle', text: [
@@ -1212,8 +1218,8 @@ export const wallBed: DesignGenerator = (params) => {
     ] : [
       { name: 'Wood screws 4 × 40 mm', qty: '~200 (1 box)', note: 'all plywood joints' },
       { name: 'Wood screws 4 × 16 mm', qty: '~60', note: 'angle brackets, handle, knob' },
-      { name: 'Wood screws 4 × 25 mm', qty: '18', note: 'bed leaves of the 3 hinges (head panel + plate)' },
-      { name: 'Wood screws 5 × 50 mm', qty: '18', note: 'fixed leaves of the 3 hinges (through the base top into the hinge beam)' },
+      { name: 'Wood screws 4 × 25 mm', qty: '12', note: 'bed leaves of the 2 hinges (head panel + plate)' },
+      { name: 'Wood screws 5 × 50 mm', qty: '12', note: 'fixed leaves of the 2 hinges (through the base top into the hinge beam)' },
       ...(backPanel ? [{ name: 'Screws 3.5 × 25 mm', qty: '~60', note: 'back panel onto the lath frame' }, { name: 'Wood screws 4 × 30 mm', qty: '~30', note: 'laths onto the side panels, head panel' }] : []),
       { name: 'Felt tape', qty: '1 roll', note: 'left spacers against the wall (nothing screwed into it)' },
       { name: 'Screws 5 × 50 mm', qty: '6', note: 'right spacers into the Kallax side (near its shelves)' },
