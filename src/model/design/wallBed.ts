@@ -1360,7 +1360,7 @@ export const wallBed: DesignGenerator = (params) => {
       `Wall side: **${r1(wallGap)} cm** off the wall`,
       '**2 screws** down through the top board each',
       '**Pillar** beside each front post, **filler** at the back',
-      '**Plumb** with a level, then the prop out',
+      '**1 cm shim** under each, **plumb**, prop out',
     ] }],
     ['rails', { title: 'Base bottom + side rails', text: [
       '**Thin bottom** on the floor',
@@ -1549,8 +1549,8 @@ export const wallBed: DesignGenerator = (params) => {
 
   // build pose: the old bed frame UPSIDE DOWN on the floor in front of the base (desk side up): the end boards go on, the
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
-  // ---------- fit margins (Mark, 22 Dec): shop-cut boards that must fit the old bed frame are 0.5 cm smaller, so they
-  // always fit (the gap shows as a neat edge, not a jagged line). The housing is adjusted on the spot. ----------
+  // ---------- fit margins (Mark, 22 Dec): nothing may depend on an exact cut (the gap shows as a neat edge, not a jagged
+  // line). ----------
   const fit = num(params.fitPlay, 0.5);
   if (frameFirst) {
     const AX = { x: 0, y: 1, z: 2 } as const;
@@ -1570,15 +1570,41 @@ export const wallBed: DesignGenerator = (params) => {
       if (p.cut) p.cut = [...size].sort((a, b) => b - a).map(r1) as [number, number, number];
       p.notes = `${p.notes ? p.notes + ' ' : ''}(${r1(by)} cm margin built in: it fits even if the cuts / the frame are a bit off.)`;
     };
+    // Mark orders EVERYTHING pre-cut (sheets and battens) and only has a jigsaw: no piece may need trimming on the spot.
+    // So every piece that fits between parts already built gets play: 0.5 cm in total across, 1 cm in height where the
+    // floor comes in (posts hang from the top board with a shim at the floor, panels have the gap at the top).
+    const fitH = num(params.fitPlayHeight, 1);
+    const along = (p: DesignPart): 'x' | 'y' | 'z' => {
+      const g = (p.geometry as { size: Vec3 }).size;
+      return (['x', 'y', 'z'] as const)[g.indexOf(Math.max(...g))];
+    };
+    const face = (p: DesignPart): ('x' | 'y' | 'z')[] => {
+      const g = (p.geometry as { size: Vec3 }).size;
+      return (['x', 'y', 'z'] as const).filter((_, i) => i !== g.indexOf(Math.min(...g)));
+    };
     for (const p of parts) {
-      if (p.tags?.includes('screw') || p.bom === false) continue;
+      if (p.tags?.includes('screw') || p.bom === false || p.geometry?.type !== 'box') continue;
       const id = p.id;
-      // only the shop-cut boards that must fit the OLD bed frame (its size is fixed); the housing is built and adjusted
-      // on the spot (Mark, 22 Dec). Between the old sides' ledgers / the desk box sides: 0.5 cm narrower, centred.
+      const st = stock.find((x) => x.id === p.stock);
+      // the old bed frame is fixed: boards that fit it, 0.5 narrower (and the panels / desk boards 0.5 shorter)
       if (/^(bed-plate|bed-strip-|bed-desk-board|tray-|box-top$|desk-top$)/.test(id)) {
         const g = (p.geometry as { size: Vec3 }).size;
         trim(p, ['x'], 'mid', id === 'desk-top' ? Math.max(0, fit - (boxIn - g[0])) : fit);
         if (/^(bed-plate|bed-desk-board)/.test(id)) trim(p, ['y'], 'mid', fit);
+        continue;
+      }
+      // posts / pillars / fillers: hang from the top board, 1 cm short, a shim (wedge / felt) under each at the floor
+      if (/^(spacer-|pillar-|post-filler-)/.test(id)) { trim(p, ['y'], 'high', fitH); p.notes += ' Shim under it at the floor.'; continue; }
+      // side skins + front cover strips stand on the base / floor: the gap is at the top, under the top board
+      if (/^side-(left|right)$/.test(id)) { trim(p, ['y'], 'low', fit); trim(p, ['z'], 'mid', fit); continue; }
+      if (/^cover-(left|right)$/.test(id)) { trim(p, ['y'], 'low', fitH); trim(p, ['x'], 'mid', fit); continue; }
+      // dividers slide in under the beams: lower, standing on the bottom
+      if (/^base-(divider|end)-/.test(id)) { trim(p, ['y'], 'low', fit); continue; }
+      // boards into the built frame: smaller across their face
+      if (/^(back-panel|base-bottom|service-flap)$/.test(id)) { trim(p, face(p)); continue; }
+      // battens and boards between two built parts: shorter along their length
+      if ((st?.kind === 'timber' && /^(side-rail|top-back-rail|bottom-back-rail|side-cleat|service-cleat|base-.*-beam)/.test(id)) || /^(fixture-board|bed-rest-)/.test(id)) {
+        trim(p, [along(p)]);
       }
     }
   }
