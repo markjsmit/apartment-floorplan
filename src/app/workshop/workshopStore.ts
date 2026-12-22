@@ -1,4 +1,10 @@
 import { create } from 'zustand';
+import type { MoveKey } from '../../scene/input';
+
+/** Movement keys held in the Workshop (the same keys as walking in the house, Mark), and pending look deltas (degrees).
+ *  Separate from the house's, so the house camera behind the Workshop doesn't walk along. */
+export const wsHeld = new Set<MoveKey>();
+export const wsLook = { yaw: 0, pitch: 0 };
 
 // 🪚 Workshop: a screen over the 3D house for furniture designs (designs/<id>/design.json), like the gallery.
 // The address bar carries `workshop=<id>` (or `workshop=1` = the first design) + `part`, `wstate`, `step`, `explode`,

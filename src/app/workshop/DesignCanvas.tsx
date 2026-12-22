@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Billboard, Edges, Html, Line, OrbitControls, Text } from '@react-three/drei';
-import { Box3, Color, Euler, Matrix4, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
+import { MOUSE, Box3, Color, Euler, Matrix4, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Design, DesignPart } from '../../model/design/types';
 import { drawnGeometry } from '../../model/design/drawn';
@@ -10,6 +10,8 @@ import { partTransform } from '../../model/assets';
 import { partGeometry } from '../../scene/cmGeometry';
 import { getMaterial } from '../../scene/materials';
 import { useStore } from '../store';
+import { wsHeld, wsLook } from './workshopStore';
+import { mouseLook } from '../../scene/input';
 import { useWorkshop } from './workshopStore';
 import labelFont from '../../../assets/fonts/inter-latin-600-normal.woff?url';
 
@@ -115,7 +117,11 @@ export function DesignCanvas({ design, clean }: { design: Design; clean: boolean
       <directionalLight position={[200, 400, 300]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-300} shadow-camera-right={300} shadow-camera-top={300} shadow-camera-bottom={-300} shadow-camera-far={1500} shadow-bias={-0.0005} />
       <Scene design={design} clean={clean} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} maxPolarAngle={Math.PI * 0.95} />
+      {/* like the house (Mark): keys walk + turn, two-finger swipe looks, pinch zooms, middle click = mouse look;
+          dragging with the mouse still orbits (left) / pans (right) around what you look at */}
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} maxPolarAngle={Math.PI * 0.95} enableZoom={false}
+        mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: -1 as MOUSE, RIGHT: MOUSE.PAN }} />
+      <HouseKeys />
     </Canvas>
   );
 }
@@ -337,6 +343,88 @@ function Dimensions({ parts, box: given }: { parts: { part: DesignPart; at: Vec3
       ))}
     </>
   );
+}
+
+const WALK = 120; // cm/s
+const TURN = 100; // deg/s
+const PITCH = 70; // deg/s
+
+/** The house's controls in the Workshop: arrows walk + turn, W/S walk, A/D step sideways, E/C look up / down, a two-finger
+ *  swipe looks around, a pinch moves forward / back, a middle click toggles mouse-look. The orbit centre stays in front of
+ *  you, so dragging with the mouse still turns the design around what you look at. */
+function HouseKeys() {
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const zoom = useRef(0);
+  useEffect(() => {
+    const el = gl.domElement;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.ctrlKey) zoom.current -= e.deltaY * 2; // pinch: forward / back
+      else {
+        wsLook.yaw -= e.deltaX * 0.15;
+        wsLook.pitch -= e.deltaY * 0.15;
+      }
+    };
+    const locked = () => document.pointerLockElement === el;
+    const mdown = (e: MouseEvent) => {
+      if (e.button !== 1) return;
+      e.preventDefault();
+      if (locked()) document.exitPointerLock();
+      else el.requestPointerLock();
+    };
+    const mmove = (e: MouseEvent) => {
+      if (!locked()) return;
+      const l = mouseLook(e.movementX, e.movementY);
+      wsLook.yaw += l.yaw;
+      wsLook.pitch += l.pitch;
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('mousedown', mdown);
+    window.addEventListener('mousemove', mmove);
+    return () => {
+      el.removeEventListener('wheel', wheel);
+      el.removeEventListener('mousedown', mdown);
+      window.removeEventListener('mousemove', mmove);
+      if (locked()) document.exitPointerLock();
+    };
+  }, [gl]);
+  useFrame((_, raw) => {
+    if (!controls) return;
+    const dt = Math.min(raw, 0.1);
+    let dyaw = wsLook.yaw;
+    let dpitch = wsLook.pitch;
+    wsLook.yaw = 0;
+    wsLook.pitch = 0;
+    if (wsHeld.has('left')) dyaw += TURN * dt;
+    if (wsHeld.has('right')) dyaw -= TURN * dt;
+    if (wsHeld.has('up')) dpitch += PITCH * dt;
+    if (wsHeld.has('down')) dpitch -= PITCH * dt;
+    const forward = (wsHeld.has('forward') ? 1 : 0) - (wsHeld.has('back') ? 1 : 0);
+    const side = (wsHeld.has('strafeRight') ? 1 : 0) - (wsHeld.has('strafeLeft') ? 1 : 0);
+    const push = zoom.current;
+    zoom.current = 0;
+    if (!dyaw && !dpitch && !forward && !side && !push) return;
+    const off = controls.target.clone().sub(camera.position);
+    const dist = Math.max(30, off.length());
+    let yaw = Math.atan2(-off.x, -off.z) / DEG + dyaw;
+    const pitch = Math.max(-80, Math.min(80, Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))) / DEG + dpitch));
+    const s = Math.sin(yaw * DEG);
+    const c = Math.cos(yaw * DEG);
+    const dir = new Vector3(-s * Math.cos(pitch * DEG), Math.sin(pitch * DEG), -c * Math.cos(pitch * DEG));
+    if (forward || side) {
+      const len = Math.hypot(forward, side);
+      camera.position.x += ((-s * forward + c * side) / len) * WALK * dt;
+      camera.position.z += ((-c * forward - s * side) / len) * WALK * dt;
+    }
+    if (push) camera.position.addScaledVector(dir, push * 0.1);
+    yaw %= 360;
+    controls.target.copy(camera.position).addScaledVector(dir, dist);
+    camera.lookAt(controls.target);
+    controls.update();
+  });
+  return null;
 }
 
 /** Frame what's shown when the view changes (keeps the viewing direction). Sets window.__designReady for snapshots. */

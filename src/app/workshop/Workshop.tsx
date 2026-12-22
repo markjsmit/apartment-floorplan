@@ -5,7 +5,8 @@ import type { Design, DesignFile, DesignPart } from '../../model/design/types';
 import { useStore } from '../store';
 import { DesignCanvas, posedBox, shownState } from './DesignCanvas';
 import { partThumb, subscribeThumbs, thumbsVersion } from './partThumbs';
-import { useWorkshop, type WorkshopTab } from './workshopStore';
+import { useWorkshop, wsHeld, type WorkshopTab } from './workshopStore';
+import { moveKeyFor } from '../../scene/input';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const dims = (c: number[]) => c.map(r1).join(' × ');
@@ -89,6 +90,13 @@ export function Workshop() {
       if (e.metaKey || e.ctrlKey) return;
       if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
       e.stopImmediatePropagation();
+      // the house's keys move the Workshop camera (arrows walk + turn, W A S D, E / C look up / down)
+      const mk = moveKeyFor(e);
+      if (mk) {
+        if (e.type === 'keydown') wsHeld.add(mk);
+        else wsHeld.delete(mk);
+        e.preventDefault();
+      }
       if (e.type !== 'keydown') return;
       const s = useWorkshop.getState();
       if (e.key === 'Escape') {
@@ -97,16 +105,23 @@ export function Workshop() {
         else if (s.partId) s.set({ partId: null });
         else s.close();
       }
-      if (design && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && s.step !== null) {
+      // build steps: [ ] or Page Up / Down (the arrows walk, like in the house)
+      const stepKey = e.key === ']' || e.key === 'PageDown' ? 1 : e.key === '[' || e.key === 'PageUp' ? -1 : 0;
+      if (design && stepKey && s.step !== null) {
         const n = design.steps.length;
-        s.set({ step: Math.min(n, Math.max(1, s.step + (e.key === 'ArrowRight' ? 1 : -1))) });
+        s.set({ step: Math.min(n, Math.max(1, s.step + stepKey)) });
+        e.preventDefault();
       }
     };
+    const blur = () => wsHeld.clear();
     window.addEventListener('keydown', key, true);
     window.addEventListener('keyup', key, true);
+    window.addEventListener('blur', blur);
     return () => {
       window.removeEventListener('keydown', key, true);
       window.removeEventListener('keyup', key, true);
+      window.removeEventListener('blur', blur);
+      wsHeld.clear();
     };
   });
 
@@ -416,7 +431,7 @@ function StepsTab({ design }: { design: Design }) {
   const ws = useWorkshop();
   return (
     <>
-      <p className="workshop-intro">Click a step: the 3D view shows the build up to it, its new parts in blue. ← → to step.</p>
+      <p className="workshop-intro">Click a step: the 3D view shows the build up to it, its new parts in blue. [ ] (or Page Up / Down) to step.</p>
       <ol className="steps">
         {design.steps.map((s, i) => {
           const n = i + 1;
