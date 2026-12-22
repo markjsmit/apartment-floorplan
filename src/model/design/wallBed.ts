@@ -1154,7 +1154,7 @@ export const wallBed: DesignGenerator = (params) => {
     { ok: bp >= 0.8, text: `${r1(bp)} cm play each side between the bed box and the side panels` },
     { ok: floorGap >= 5, text: `Bed down: the desk box (folded desk + legs) is ${r1(floorGap)} cm above the floor` },
     { ok: !midLegs || midLegBottom >= boxTop + t + 2, text: midLegs ? `Bed up: the middle legs hang down to ${r1(midLegBottom)} cm, just above the desk box (${r1(boxTop + t)} cm)` : 'No middle legs' },
-    { ok: beddingGap >= 3, text: `Bed up: ${r1(beddingGap)} cm between the ${backPanel ? 'back panel' : 'wall'} and the strapped bedding (pillow ~12 cm)` },
+    { ok: beddingGap >= 3 || beams, text: `Bed up: ${r1(beddingGap)} cm between the ${backPanel ? 'back panel' : 'wall'} and the strapped bedding (pillow ~12 cm)${beddingGap < 3 && beams ? ': tight, accepted (Mark, 22 Dec: pillow + bedding stay strapped on; if it rubs, the pillow goes into a base bay)' : ''}` },
     { ok: bzD - t - dt >= 9, text: `Tray inside: ${r1(bzD - t)} cm deep (${r1(r)} of it from the recess), ${r1(tray)} cm high, ${r1(boxIn)} cm wide: laptop on its side + keyboard + mouse` },
     { ok: legH < dw, text: `Desk legs (standard ${r1(legH)} cm, desk top at ${r1(deskH)}) fold flat side by side under the ${r1(dw)} cm desk` },
     { ok: fd >= 8, text: `Bed down: it lies on the bed rest strip over ${r1(fd)} cm (not only on the hinges); the strip is ${r1(2 * R)} thick = the knuckle Ø` },
@@ -1549,6 +1549,53 @@ export const wallBed: DesignGenerator = (params) => {
 
   // build pose: the old bed frame UPSIDE DOWN on the floor in front of the base (desk side up): the end boards go on, the
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
+  // ---------- fit margins (Mark, 22 Dec): nothing may depend on an exact cut. Battens he cuts himself with a jigsaw get
+  // 0.5 cm play in length; shop-cut boards that go INTO the built frame are 0.5 cm smaller, so they always fit (the gap
+  // shows as a neat edge, not a jagged line). Bearing ends keep their contact: they're anchored on that side. ----------
+  const fit = num(params.fitPlay, 0.5);
+  if (frameFirst) {
+    const AX = { x: 0, y: 1, z: 2 } as const;
+    const trim = (p: DesignPart, axes: ('x' | 'y' | 'z')[], anchor: 'mid' | 'low' | 'high' = 'mid', by = fit) => {
+      if (p.geometry?.type !== 'box') return;
+      const size = [...p.geometry.size] as Vec3;
+      const pos = [...p.position] as Vec3;
+      for (const a of axes) {
+        const i = AX[a];
+        if (size[i] <= by * 2) continue;
+        size[i] -= by;
+        if (anchor === 'low') pos[i] -= by / 2; // keeps its low end (it stands there), the gap is at the top / far end
+        if (anchor === 'high') pos[i] += by / 2; // keeps its high end (it hangs there), the gap is at the bottom
+      }
+      p.geometry = { ...p.geometry, size };
+      p.position = pos;
+      if (p.cut) p.cut = [...size].sort((a, b) => b - a).map(r1) as [number, number, number];
+      p.notes = `${p.notes ? p.notes + ' ' : ''}(${r1(by)} cm margin built in: it fits even if the cuts / the frame are a bit off.)`;
+    };
+    const longest = (p: DesignPart): 'x' | 'y' | 'z' => {
+      const g = p.geometry as { size: Vec3 };
+      const m = Math.max(...g.size);
+      return (['x', 'y', 'z'] as const)[g.size.indexOf(m)];
+    };
+    for (const p of parts) {
+      if (p.tags?.includes('screw') || p.bom === false) continue;
+      const id = p.id;
+      const st = stock.find((x) => x.id === p.stock);
+      // posts / pillars: hang from the top board, a shim (wedge / felt) under them at the floor
+      if (/^(spacer-|pillar-|post-filler-)/.test(id)) { trim(p, ['y'], 'high'); p.notes += ' Cut it 0.5 short; shim under it at the floor.'; continue; }
+      // your own batten cuts between other parts: 0.5 shorter, centred
+      if (st?.kind === 'timber' && /^(side-rail|top-back-rail|bottom-back-rail|side-cleat|service-cleat|base-.*-beam)/.test(id)) { trim(p, [longest(p)]); continue; }
+      // boards into the frame: smaller in both directions of their face
+      if (/^(back-panel|base-bottom|bed-plate|bed-desk-board)/.test(id)) { trim(p, (['x', 'y', 'z'] as const).filter((a) => a !== (['x', 'y', 'z'] as const)[(p.geometry as { size: Vec3 }).size.indexOf(Math.min(...(p.geometry as { size: Vec3 }).size))])); continue; }
+      // side skins + front cover strips stand on the base top / floor: the gap is at the top (under the top board)
+      if (/^side-(left|right)$/.test(id)) { trim(p, ['y'], 'low'); trim(p, ['z'], 'mid', fit / 2); continue; }
+      if (/^cover-(left|right)$/.test(id)) { trim(p, ['y'], 'low'); trim(p, ['x'], 'mid', fit / 2); continue; }
+      // dividers slide in under the beams: 0.5 lower, standing on the bottom
+      if (/^base-(divider|end)-/.test(id)) { trim(p, ['y'], 'low'); continue; }
+      // between two things across: the fixture board, the bed strips, the desk box parts, the tray back
+      if (/^(fixture-board|bed-strip-|tray-|box-top$)/.test(id)) { trim(p, [longest(p)], 'mid', id.startsWith('tray-') || id === 'box-top' ? 0.3 : fit); continue; }
+    }
+  }
+
   const flipped: Record<string, PartOverride> = {};
   if (frameFirst) {
     const re = /^(bed-rail|bed-ledger|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board|screw-deskboard-|tray-|box-top|screw-box-|desk-|screw-deskhinge-)/;
