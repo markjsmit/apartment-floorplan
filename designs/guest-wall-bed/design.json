@@ -9,8 +9,8 @@
       "description": "free width, window wall → Kallax side (measured by Mark)"
     },
     "wallGap": {
-      "default": 1.5,
-      "description": "stay this far off the walls (the rental's skirting boards can't come off): the build is spaceWidth − this wide, off the window wall and the back wall"
+      "default": 2,
+      "description": "off the window wall and the back wall at floor level: the decorative floor strip around the room is 2 cm (Mark, 22 Dec); the top board still reaches the wall (no strip up there)"
     },
     "spaceDepth": {
       "default": 39,
