@@ -145,7 +145,6 @@ export const wallBed: DesignGenerator = (params) => {
   const nicheY0 = num(params.nicheBottom, 52);
   const nicheY1 = nicheY0 + num(params.nicheHeight, 55); // the middle shelf (the reading light under it)
   const nicheY2 = nicheY1 + num(params.nicheUpperHeight, 40); // a second section above it (Mark): a guest's things, decoration
-  const nicheBackT = 0.6; // 6 mm back: the outlet screws onto it (the Kallax side behind is honeycomb)
   const yb = Bb; // bed bottom when up
   const P: [number, number] = [Bb + R, D + R]; // bed hinge line (y, z): the pin, knuckle resting on the top board
   const hingeBeamZ = P[1] + 2.6; // the hinge beam sits right under the middle of the hinges' fixed leaves (both screw rows in it)
@@ -373,17 +372,10 @@ export const wallBed: DesignGenerator = (params) => {
         // bottom, room for a phone / book / a flat pillow. Its top + bottom boards also back the skin around the opening.
         const nx0 = HI / 2 + sk;
         const nx1 = W / 2 - 0.2;
-        const nxs = nx1 - nicheBackT; // the shelves stop at the 6 mm back
-        // made on a table first (Mark: no awkward angles): 3 shelves + the 6 mm back (screwed into their back edges) + the
-        // outlet on the back; then it slides into the side zone and is screwed like a shelf: through the pillar + into the cleat
-        box('niche-back', 'Niche back (6 mm, against the Kallax side)', 'housing', 'ply6', 9, [nicheBackT, nicheY2 - nicheY0, rz1 - rz0], [nx1 - nicheBackT / 2, (nicheY0 + nicheY2) / 2, (rz0 + rz1) / 2], {
-          notes: `The back of the niche, against the Kallax (the Kallax's side is honeycomb: nothing screws into it). On a table: 3 × 3 × 20 into each shelf's back edge. The phone outlet screws onto it.`,
-        });
         for (const [k, y] of [['bottom', nicheY0 + t / 2], ['middle', nicheY1 - t / 2], ['top', nicheY2 - t / 2]] as const) {
-          box(`niche-${k}`, `Niche ${k} shelf (18 mm, Kallax side)`, 'housing', 'ply18', 9, [nxs - nx0, t, rz1 - rz0], [(nx0 + nxs) / 2, y, (rz0 + rz1) / 2], {
-            notes: `Between the back cleat and the front pillar (niche ${r1(nicheY0)}–${r1(nicheY2)} cm, 2 sections): 1 × 5 × 70 through the pillar into the middle of its front edge (from the front), 2 angled screws from inside the niche into the cleat. ${k === 'bottom' ? 'A Ø 15 hole at its back corner for the cables.' : k === 'middle' ? 'The reading light (LED profile) goes under it.' : 'Top of the upper section (a guest\'s things, decoration).'}${k === 'middle' ? '' : ' The skin screws onto its edge.'}`,
+          box(`niche-${k}`, `Niche ${k} shelf (18 mm, Kallax side)`, 'housing', 'ply18', 9, [nx1 - nx0, t, rz1 - rz0], [(nx0 + nx1) / 2, y, (rz0 + rz1) / 2], {
+            notes: `Between the back cleat and the front pillar (niche ${r1(nicheY0)}–${r1(nicheY2)} cm, 2 sections): 1 × 5 × 70 through the pillar into the middle of its front edge (from the front), 2 angled screws from inside the niche into the cleat. ${k === 'bottom' ? 'Two Ø 15 holes against the Kallax: at its back corner (the light\'s cable) and its front corner (the outlet\'s).' : k === 'middle' ? 'The reading light (LED profile) goes under it.' : 'Top of the upper section (a guest\'s things, decoration).'}${k === 'middle' ? '' : ' The skin screws onto its edge.'}`,
           });
-          for (const dz of [-6, 6]) screw(`screw-nicheback-${k}${dz}`, 'screw-3x20', 9, [nx1, y, (rz0 + rz1) / 2 + dz], 'x', -1, 2);
           screw(`screw-niche-${k}-f`, 'screw-5x70', 9, [nx0 + 1.75, y, rz1 + stickT], 'z', -1, 7); // into the middle of its 18 mm edge
           for (const dx of [0.9, 2.1]) screwAlong(`screw-niche-${k}-b${dx}`, 'screw-4x50', 9, [nx0 + dx, k === 'top' ? y - t / 2 : y + t / 2, rz0 + 2.2], [0, k === 'top' ? 0.5 : -0.5, -0.866]);
         }
@@ -1051,12 +1043,12 @@ export const wallBed: DesignGenerator = (params) => {
   // On the side frame rail behind the skin (like the reading light): something solid to screw into.
   const outD = 3;
   // the outlet lies on the niche bottom, sockets up (plug in from above)
-  // (Mark) against the back of the niche, not on its bottom: the shelf stays free for a phone / book / glasses
+  // (Mark) on the front pillar inside the niche, low: the shelf stays free for a phone / book / glasses
   const outY = nicheY0 + t + 1 + 5;
-  const outZ = lathT + bt + lw + 8;
-  if (beams) box('bed-outlet', 'Phone outlet (socket + 2 USB) by the bed', 'electric', 'socket-unit', 9, [outD, 10, 6], [W / 2 - 0.2 - nicheBackT - outD / 2, outY, outZ], {
+  const outZ = D - (fillers ? sk : 0) - stickT - outD / 2; // against the pillar's back face
+  if (beams) box('bed-outlet', 'Phone outlet (socket + 2 USB) by the bed', 'electric', 'socket-unit', 9, [6, 10, outD], [HI / 2 + sk + 3.5, outY, outZ], {
     color: '#f2f1ee', material: undefined,
-    notes: `On the niche back, low in the lower section (sockets facing the bed): reach it lying in bed, the shelf stays free. Screwed onto the 6 mm back on the table, before the niche goes in. Its cable: down the back corner through the hole in the niche bottom, behind the skin, under the cover strip, into the service corner.`,
+    notes: `On the front pillar inside the niche, low in the lower section (sockets facing the back of the niche): the shelf stays free. 2 screws into the 40 × 40 pillar. Its cable: down through the hole in the niche bottom's front corner, behind the skin back to the corner, under the cover strip, into the service corner.`,
   });
   // power (Mark, 29 Nov): his own 1-socket extension comes from behind the Kallax. Everything ends in a SERVICE CORNER at
   // the back of the right base bay: a flap hinged at the top hides it, lift it to reach the splitter. No conduits: every
@@ -1130,7 +1122,13 @@ export const wallBed: DesignGenerator = (params) => {
     // notch at the skin's bottom back corner, then along the back edge (under the cover strip) to the hole
     const cxn = W / 2 - 1.5;
     const czn = lathT + bt + lw + 1.5;
-    cable('light', 'reading-light', [cxn, Bb + 1.1, czn], [cxn, nicheY0, czn], false, 'Light + outlet cables: through a Ø 15 hole in the niche bottom, down behind the skin (hidden).');
+    cable('light', 'reading-light', [cxn, Bb + 1.1, czn], [cxn, nicheY0, czn], false, 'Light cable: through a Ø 15 hole in the niche bottom, down behind the skin (hidden).');
+    if (beams) {
+      // the outlet's: through the front-corner hole, down behind the skin, back along the bottom to the corner
+      const czo = D - (fillers ? sk : 0) - stickT - 1;
+      cable('light', 'reading-light', [cxn, Bb + 1.1, czo], [cxn, nicheY0, czo], false, 'Outlet cable: through a Ø 15 hole in the niche bottom\'s front corner, down behind the skin (hidden).');
+      cable('light', 'reading-light', [cxn, Bb + 1.1, czn], [cxn, Bb + 1.1, czo], false, '...back along the bottom, behind the skin, to the back corner.');
+    }
     cable('light', 'reading-light', [HI / 2 - 0.4, Bb + 1.1, czn], [cxn, Bb + 1.1, czn], false, 'Out through a notch at the skin\'s bottom back corner.');
     cable('light', 'reading-light', [HI / 2 - 0.4, Bb + 1.1, lz], [HI / 2 - 0.4, Bb + 1.1, czn]);
     cable('light', 'reading-light', [HI / 2 - 0.4, Bb + 1.1, lz], [holeX, Bb + 1.1, lz], false, '...a short way along the back edge to the hole.');
@@ -1539,8 +1537,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**Back cleat** in front of the back panel',
       '**4 screws** straight through into the back post',
       'Window side: **rail** between cleat and post',
-      'Kallax side: **niche** made on a table: 3 shelves + 6 mm back',
-      'Outlet on its back first, then slide it in + screw like a shelf',
+      'Kallax side: **niche**: 3 shelves (18 mm), 8 deep',
     ] }],
     ['skins', { title: 'Side panels', text: [
       '**Thin skins** on the inside',
@@ -1552,6 +1549,7 @@ export const wallBed: DesignGenerator = (params) => {
     ['lights', { title: 'Reading light + phone outlet', text: [
       'Kallax side only (your **left** in bed)',
       '**LED profile** under the niche middle shelf',
+      '**Outlet** on the front pillar, low in the niche',
       'Cables: hole in the niche bottom, **down** behind the skin',
       'Out at the bottom back corner, under the **cover strip**',
       'Through the hole into the **service corner**',
