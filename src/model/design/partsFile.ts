@@ -1,5 +1,6 @@
 import type { Design, DesignPart } from './types';
 import type { Vec3 } from '../schema';
+import { drawnGeometry } from './drawn';
 
 // designs/<id>/parts.md: every component of a design as Mark can check it with a tape — its size (= the cut / order size)
 // and where it sits in the built unit. Generated from the SAME part definitions the 3D view draws and the cut list and
@@ -10,8 +11,8 @@ const DEG = Math.PI / 180;
 
 /** Half-extents of a part's box after its rotation (Euler XYZ, degrees), design space. */
 function halfExtents(p: DesignPart): Vec3 | null {
-  const g = p.geometry;
-  if (!g) return null;
+  if (!p.geometry) return null;
+  const g = drawnGeometry(p);
   const size: Vec3 | null = g.type === 'box' || g.type === 'ellipsoid' ? g.size : g.type === 'cylinder' ? [2 * g.radius, g.height, 2 * g.radius] : null;
   if (!size) return null;
   const [a, b, c] = p.rotation.map((d) => d * DEG);

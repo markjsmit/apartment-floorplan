@@ -1,6 +1,7 @@
 import type { PartOverride, Vec3 } from '../schema';
 import type { Design, DesignCheck, DesignGenerator, DesignMark, DesignPart, DesignStep, Stock } from './types';
 import { partWeight } from './bom';
+import { cutOf } from './drawn';
 
 const num = (v: unknown, d: number) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -200,11 +201,12 @@ export const wallBed: DesignGenerator = (params) => {
     extra: Partial<DesignPart> = {},
   ): DesignPart => {
     const s = stock.find((x) => x.id === stockId)!;
-    const cut = s.kind === 'sheet' || s.kind === 'timber' ? ([...size].sort((a, b) => b - a).map(r1) as [number, number, number]) : undefined;
+    // boards + battens: the order line (cut, largest first) is the source; the drawn size comes from it (drawn.ts)
+    const ordered = (s.kind === 'sheet' || s.kind === 'timber') && isBox(size) ? cutOf(size, r1) : undefined;
     const material = s.kind === 'sheet' ? ply : s.kind === 'timber' ? pine : undefined;
     const p: DesignPart = {
-      id, name, group, stock: stockId, step, cut, tags: [group], section: group,
-      geometry: isBox(size) ? { type: 'box', size, radius: s.kind === 'sheet' ? 0.2 : undefined } : undefined,
+      id, name, group, stock: stockId, step, cut: ordered?.cut, orient: ordered?.orient, tags: [group], section: group,
+      geometry: isBox(size) ? { type: 'box', size: ordered ? (ordered.orient.map((k) => ordered.cut[k]) as Vec3) : size, radius: s.kind === 'sheet' ? 0.2 : undefined } : undefined,
       position, rotation: [0, 0, 0], material, castShadow: true, glass: false, ...extra,
     };
     parts.push(p);
@@ -1575,7 +1577,8 @@ export const wallBed: DesignGenerator = (params) => {
     const AX = { x: 0, y: 1, z: 2 } as const;
     const trim = (p: DesignPart, axes: ('x' | 'y' | 'z')[], anchor: 'mid' | 'low' | 'high' = 'mid', by = fit) => {
       if (p.geometry?.type !== 'box') return;
-      const size = [...p.geometry.size] as Vec3;
+      // the margin goes into the ORDER line (cut); the drawn size follows from it (drawn.ts), the house copy is synced
+      const size = (p.cut && p.orient ? p.orient.map((k) => p.cut![k]) : [...p.geometry.size]) as Vec3;
       const pos = [...p.position] as Vec3;
       for (const a of axes) {
         const i = AX[a];
@@ -1584,9 +1587,13 @@ export const wallBed: DesignGenerator = (params) => {
         if (anchor === 'low') pos[i] -= by / 2; // keeps its low end (it stands there), the gap is at the top / far end
         if (anchor === 'high') pos[i] += by / 2; // keeps its high end (it hangs there), the gap is at the bottom
       }
-      p.geometry = { ...p.geometry, size };
       p.position = pos;
-      if (p.cut) p.cut = [...size].sort((a, b) => b - a).map(r1) as [number, number, number];
+      if (p.cut && p.orient) {
+        const o = cutOf(size, r1);
+        p.cut = o.cut;
+        p.orient = o.orient;
+        p.geometry = { ...p.geometry, size: o.orient.map((k) => o.cut[k]) as Vec3 };
+      } else p.geometry = { ...p.geometry, size };
       p.notes = `${p.notes ? p.notes + ' ' : ''}(${r1(by)} cm margin built in: it fits even if the cuts / the frame are a bit off.)`;
     };
     // Mark orders EVERYTHING pre-cut (sheets and battens) and only has a jigsaw: no piece may need trimming on the spot.

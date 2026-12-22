@@ -14,16 +14,16 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Base end divider left (18 mm) | 18 mm birch plywood | 53 × 26.5 × 1.8 | 0.6–27.1 | 12.8–14.6 | 0–53 | 4 |
 | Base side rail right ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 52.5 × 4 × 4 | 23.6–27.6 | 103.7–107.7 | 0.3–52.8 | 3 |
 | Base end divider right (18 mm) | 18 mm birch plywood | 53 × 26.5 × 1.8 | 0.6–27.1 | 101.9–103.7 | 0–53 | 4 |
-| Base back beam | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 86.8 × 3 × 3 | 24.6–27.6 | 14.8–101.7 | 0–3 | 5 |
-| Hinge beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 86.8 × 4 × 4 | 23.6–27.6 | 14.8–101.7 | 40.5–44.5 | 5 |
-| Base front beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 86.8 × 4 × 4 | 23.6–27.6 | 14.8–101.7 | 49–53 | 5 |
+| Base back beam | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 86.8 × 3 × 3 | 24.6–27.6 | 14.9–101.7 | 0–3 | 5 |
+| Hinge beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 86.8 × 4 × 4 | 23.6–27.6 | 14.9–101.7 | 40.5–44.5 | 5 |
+| Base front beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 86.8 × 4 × 4 | 23.6–27.6 | 14.9–101.7 | 49–53 | 5 |
 | Base divider 1 (18 mm) | 18 mm birch plywood | 53 × 22.5 × 1.8 | 0.6–23.1 | 42.5–44.3 | 0–53 | 6 |
 | Base divider 2 (18 mm) | 18 mm birch plywood | 53 × 22.5 × 1.8 | 0.6–23.1 | 72.2–74 | 0–53 | 6 |
 | Base bottom (6 mm) | 6 mm birch plywood | 98.4 × 52.5 × 0.6 | 0–0.6 | 9–107.5 | 0.3–52.8 | 3 |
 | Base top (6 mm, on the frame) | 6 mm birch plywood | 98.9 × 53 × 0.6 | 27.6–28.2 | 8.8–107.7 | 0–53 | 7 |
 | Bed rest strip (the bed lies on it when down) | 18 mm birch plywood | 67.2 × 12.2 × 1.8 | 28.2–30 | 24.7–91.9 | 40.8–53 | 7 |
 | Service corner cleat (the flap hangs on it) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 27.4 × 3 × 3 | 24.6–27.6 | 74.3–101.7 | 9–12 | 8 |
-| Service corner flap (6 mm, lifts up) | 6 mm birch plywood | 27 × 23.1 × 0.6 | 1.1–24.2 | 74.5–101.5 | 12–12.6 | 8 |
+| Service corner flap (6 mm, lifts up) | 6 mm birch plywood | 27 × 23.1 × 0.6 | 1–24.2 | 74.5–101.5 | 12–12.6 | 8 |
 | Service flap hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 24.2–25 | 76.2–81.2 | 12.6–13.3 | 8 |
 | Service flap hinge 2 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 24.2–25 | 94.8–99.8 | 12.6–13.3 | 8 |
 
@@ -104,10 +104,10 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Heavy hinge 2, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 94.1–104.1 | 39–39.3 | 22 |
 | Head strip (the hinges screw into it) | 18 mm birch plywood | 86.4 × 10 × 1.8 | 30–40 | 15–101.5 | 36.6–38.4 | 15 |
 | Foot strip | 18 mm birch plywood | 86.4 × 6 × 1.8 | 214–220 | 15–101.5 | 36.6–38.4 | 15 |
-| Desk board (18 mm, the back of the desk box) | 18 mm birch plywood | 82.8 × 57.8 × 1.8 | 77.4–135.3 | 16.8–99.7 | 37.2–39 | 16 |
-| Desk board bottom strip (18 mm) | 18 mm birch plywood | 82.8 × 4.5 × 1.8 | 58.5–63 | 16.8–99.7 | 37.2–39 | 16 |
+| Desk board (18 mm, the back of the desk box) | 18 mm birch plywood | 82.8 × 57.8 × 1.8 | 77.4–135.3 | 16.9–99.7 | 37.2–39 | 16 |
+| Desk board bottom strip (18 mm) | 18 mm birch plywood | 82.8 × 4.5 × 1.8 | 58.5–63 | 16.9–99.7 | 37.2–39 | 16 |
 | Bed front panel, head piece (6 mm, decorative) | 6 mm birch plywood | 86.4 × 27.7 × 0.6 | 30.3–58 | 15–101.5 | 38.4–39 | 17 |
-| Bed front panel, foot piece (6 mm, decorative) | 6 mm birch plywood | 86.4 × 82.2 × 0.6 | 137.6–219.7 | 15–101.5 | 38.4–39 | 17 |
+| Bed front panel, foot piece (6 mm, decorative) | 6 mm birch plywood | 86.4 × 82.2 × 0.6 | 137.5–219.7 | 15–101.5 | 38.4–39 | 17 |
 | Mattress 90 × 190 (we have it) | Mattress 90 × 190 × 14.5 cm | 90 × 190 × 14.5 | 30–220 | 13.3–103.3 | 18–32.5 | 28 |
 | Duvet, folded (stays on the bed) | Duvet + pillow | 84 × 142 × 6 | 74–216 | 16.3–100.3 | 12–18 | 28 |
 | Pillow (stays on the bed) | Duvet + pillow | 55 × 36 × 11 | 34–70 | 30.8–85.8 | 7–18 | 28 |
@@ -129,9 +129,9 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 |---|---|---|---|---|---|---|
 | Desk box side left | 18 mm birch plywood | 79.1 × 18.3 × 1.8 | 58.2–137.3 | 14.8–16.6 | 34.7–53 | 16 |
 | Desk box side right | 18 mm birch plywood | 79.1 × 18.3 × 1.8 | 58.2–137.3 | 99.9–101.7 | 34.7–53 | 16 |
-| Tray bottom (18 mm: keyboard, mouse, laptop) | 18 mm birch plywood | 82.8 × 11.6 × 1.8 | 58.2–60 | 16.8–99.7 | 39.6–51.2 | 18 |
-| Tray front (the desk hinges on its top edge) | 18 mm birch plywood | 82.8 × 16.8 × 1.8 | 58.2–75 | 16.8–99.7 | 51.2–53 | 18 |
-| Desk box top | 18 mm birch plywood | 82.8 × 18.3 × 1.8 | 135.5–137.3 | 16.8–99.7 | 34.7–53 | 18 |
+| Tray bottom (18 mm: keyboard, mouse, laptop) | 18 mm birch plywood | 82.8 × 11.6 × 1.8 | 58.2–60 | 16.9–99.7 | 39.6–51.2 | 18 |
+| Tray front (the desk hinges on its top edge) | 18 mm birch plywood | 82.8 × 16.8 × 1.8 | 58.2–75 | 16.9–99.7 | 51.2–53 | 18 |
+| Desk box top | 18 mm birch plywood | 82.8 × 18.3 × 1.8 | 135.5–137.3 | 16.9–99.7 | 34.7–53 | 18 |
 | Desk hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 74.7–75.4 | 22.3–27.3 | 53–53.7 | 20 |
 | Desk hinge 1, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 73–75 | 22.3–27.3 | 53–53.2 | 20 |
 | Desk hinge 1, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 75–77 | 22.3–27.3 | 53–53.2 | 20 |
@@ -146,11 +146,11 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Desk hinge 4, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 75–77 | 89.2–94.2 | 53–53.2 | 20 |
 | Desk lock left (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 132.9–138.9 | 27.5–29.1 | 53–53.8 | 21 |
 | Desk lock right (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 132.9–138.9 | 87.5–89.1 | 53–53.8 | 21 |
-| Desk top | 18 mm birch plywood | 82.8 × 60 × 1.8 | 75–135 | 16.8–99.7 | 51.2–53 | 20 |
+| Desk top | 18 mm birch plywood | 82.8 × 60 × 1.8 | 75–135 | 16.9–99.7 | 51.2–53 | 20 |
 | Desk knob (pull the desk down) | Cabinet knob Ø ~3 cm (to pull the desk down) | 3 × 3 × 2 | 117–120 | 56.8–59.8 | 53–55 | 21 |
 | Screen 1 (24", on a flat VESA mount inside the desk box) | Monitor 24" (we have it) | 54 × 32.5 × 5 | 102–134.5 | 31.3–85.3 | 41.5–46.5 | 26 |
 | VESA mount 1 | Flat VESA wall mount 75/100 (≤ 2.5 cm) | 12 × 12 × 2.5 | 112.3–124.3 | 52.3–64.3 | 39–41.5 | 26 |
-| Tray back (6 mm, over the gap) | 6 mm birch plywood | 82.8 × 21 × 0.6 | 58.2–79.2 | 16.8–99.7 | 39–39.6 | 18 |
+| Tray back (6 mm, over the gap) | 6 mm birch plywood | 82.8 × 21 × 0.6 | 58.2–79.2 | 16.9–99.7 | 39–39.6 | 18 |
 | Desk leg left | Folding table legs 75 cm (pair, standard part) | 75 × 3 × 3 | 129.5–132.5 | 18.8–93.8 | 53–56 | 21 |
 | Desk leg bracket left *(drawn only)* | Folding table legs 75 cm (pair, standard part) | 6 × 6 × 0.6 | 128–134 | 17.8–23.8 | 53–53.6 | 21 |
 | Desk leg right *(drawn only)* | Folding table legs 75 cm (pair, standard part) | 75 × 3 × 3 | 124.5–127.5 | 22.7–97.7 | 53–56 | 21 |

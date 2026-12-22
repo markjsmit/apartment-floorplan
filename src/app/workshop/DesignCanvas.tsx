@@ -4,6 +4,7 @@ import { Billboard, Edges, Html, Line, OrbitControls, Text } from '@react-three/
 import { Box3, Color, Euler, Matrix4, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Design, DesignPart } from '../../model/design/types';
+import { drawnGeometry } from '../../model/design/drawn';
 import type { Vec3 } from '../../model/schema';
 import { partTransform } from '../../model/assets';
 import { partGeometry } from '../../scene/cmGeometry';
@@ -53,7 +54,7 @@ function glow(m: Material): Material {
 type Pose = { position: Vec3; rotationDeg: Vec3 };
 function partBox(p: DesignPart, pose: Pose, grow = 0): Box3 | null {
   if (!p.geometry || p.geometry.type === 'model') return null;
-  const g = partGeometry(p.geometry);
+  const g = partGeometry(drawnGeometry(p));
   if (!g.boundingBox) g.computeBoundingBox();
   const m = new Matrix4().makeRotationFromEuler(new Euler(...(pose.rotationDeg.map((d) => d * DEG) as Vec3))).setPosition(...pose.position);
   return g.boundingBox!.clone().applyMatrix4(m).expandByScalar(grow);
@@ -252,7 +253,7 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, outl
   return (
     <mesh
       ref={ref}
-      geometry={partGeometry(part.geometry)}
+      geometry={partGeometry(drawnGeometry(part))}
       material={material}
       visible={visible}
       castShadow
@@ -304,7 +305,7 @@ function Dimensions({ parts, box: given }: { parts: { part: DesignPart; at: Vec3
     const b = new Box3();
     for (const { part, at } of parts) {
       if (!part.geometry || part.geometry.type === 'model') continue;
-      const g = partGeometry(part.geometry).clone();
+      const g = partGeometry(drawnGeometry(part)).clone();
       g.applyQuaternion(new Quaternion().setFromEuler(new Euler(part.rotation[0] * DEG, part.rotation[1] * DEG, part.rotation[2] * DEG)));
       g.translate(...at);
       g.computeBoundingBox();

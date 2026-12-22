@@ -3,6 +3,7 @@ import { loadBundleFromDisk } from '../tools/load-files';
 import { computeDesign, inHouse, toPart } from '../src/model/design/registry';
 import { cutList, hardwareList, sheetLayouts, shoppingList, timberLengths } from '../src/model/design/bom';
 import { partsFile } from '../src/model/design/partsFile';
+import { drawnSize } from '../src/model/design/drawn';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assetSize, findState, resolveAsset, resolveParams } from '../src/model/assets';
@@ -185,13 +186,18 @@ describe('the drawing, the parts file and the order list never differ (Mark, 22 
   const r1 = (v: number) => Math.round(v * 10) / 10;
   const orderable = design.parts.filter((p) => p.bom !== false);
 
-  it('every board and batten is cut at exactly the size it is drawn', () => {
+  it('the Workshop draws every board and batten FROM its order line (cut + orient); the house copy matches it', () => {
     for (const p of orderable) {
       const st = design.stock.find((s) => s.id === p.stock)!;
       if (st.kind !== 'sheet' && st.kind !== 'timber') continue;
-      expect(p.geometry?.type, p.id).toBe('box');
-      const drawn = [...(p.geometry as { size: [number, number, number] }).size].sort((a, b) => b - a).map(r1);
-      expect(p.cut, p.id).toEqual(drawn);
+      // drawn from the order line, not from a size of its own
+      expect(p.cut, p.id).toBeDefined();
+      expect(p.orient, p.id).toBeDefined();
+      expect([...p.orient!].sort(), p.id).toEqual([0, 1, 2]);
+      const drawn = drawnSize(p)!;
+      expect([...drawn].sort((a, b) => b - a), p.id).toEqual([...p.cut!].sort((a, b) => b - a));
+      // the house's own copy of the size is the same
+      expect((p.geometry as { size: number[] }).size.map(r1), p.id).toEqual(drawn.map(r1));
     }
   });
 

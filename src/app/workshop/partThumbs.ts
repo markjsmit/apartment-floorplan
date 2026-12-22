@@ -5,6 +5,8 @@ import {
 import type { Bundle } from '../../model/bundle';
 import type { Part } from '../../model/schema';
 import { partGeometry } from '../../scene/cmGeometry';
+import { drawnGeometry } from '../../model/design/drawn';
+import type { DesignPart } from '../../model/design/types';
 import { getMaterial } from '../../scene/materials';
 
 // One small offscreen renderer that draws every design part on its own (a picture per piece for the parts list).
@@ -59,7 +61,7 @@ export function partThumb(bundle: Bundle | null, part: Part, companions: Part[] 
     const mesh = new Group();
     for (const p of [part, ...companions]) {
       if (!p.geometry || p.geometry.type === 'model') continue;
-      const m = new Mesh(partGeometry(p.geometry), getMaterial(bundle, p.material, p.color, p.glass));
+      const m = new Mesh(partGeometry(drawnGeometry(p as DesignPart)), getMaterial(bundle, p.material, p.color, p.glass));
       m.rotation.copy(new Euler(p.rotation[0] * DEG, p.rotation[1] * DEG, p.rotation[2] * DEG));
       m.position.set(p.position[0] - part.position[0], p.position[1] - part.position[1], p.position[2] - part.position[2]);
       mesh.add(m);

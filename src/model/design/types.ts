@@ -54,6 +54,8 @@ export type DesignPart = Part & {
   group: string;
   stock: string;
   cut?: [number, number, number];
+  /** which cut dimension lies along x, y, z (indexes into cut): the Workshop draws boards and battens from cut + orient */
+  orient?: [number, number, number];
   notes?: string;
   /** build step (1-based) it's added in */
   step: number;
