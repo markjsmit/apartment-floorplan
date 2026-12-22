@@ -1549,9 +1549,8 @@ export const wallBed: DesignGenerator = (params) => {
 
   // build pose: the old bed frame UPSIDE DOWN on the floor in front of the base (desk side up): the end boards go on, the
   // plate lies on the slats by itself and the beams' outsides are free for the screws (bed up, they're 1 cm from the skins)
-  // ---------- fit margins (Mark, 22 Dec): nothing may depend on an exact cut. Battens he cuts himself with a jigsaw get
-  // 0.5 cm play in length; shop-cut boards that go INTO the built frame are 0.5 cm smaller, so they always fit (the gap
-  // shows as a neat edge, not a jagged line). Bearing ends keep their contact: they're anchored on that side. ----------
+  // ---------- fit margins (Mark, 22 Dec): shop-cut boards that must fit the old bed frame are 0.5 cm smaller, so they
+  // always fit (the gap shows as a neat edge, not a jagged line). The housing is adjusted on the spot. ----------
   const fit = num(params.fitPlay, 0.5);
   if (frameFirst) {
     const AX = { x: 0, y: 1, z: 2 } as const;
@@ -1571,28 +1570,16 @@ export const wallBed: DesignGenerator = (params) => {
       if (p.cut) p.cut = [...size].sort((a, b) => b - a).map(r1) as [number, number, number];
       p.notes = `${p.notes ? p.notes + ' ' : ''}(${r1(by)} cm margin built in: it fits even if the cuts / the frame are a bit off.)`;
     };
-    const longest = (p: DesignPart): 'x' | 'y' | 'z' => {
-      const g = p.geometry as { size: Vec3 };
-      const m = Math.max(...g.size);
-      return (['x', 'y', 'z'] as const)[g.size.indexOf(m)];
-    };
     for (const p of parts) {
       if (p.tags?.includes('screw') || p.bom === false) continue;
       const id = p.id;
-      const st = stock.find((x) => x.id === p.stock);
-      // posts / pillars: hang from the top board, a shim (wedge / felt) under them at the floor
-      if (/^(spacer-|pillar-|post-filler-)/.test(id)) { trim(p, ['y'], 'high'); p.notes += ' Cut it 0.5 short; shim under it at the floor.'; continue; }
-      // your own batten cuts between other parts: 0.5 shorter, centred
-      if (st?.kind === 'timber' && /^(side-rail|top-back-rail|bottom-back-rail|side-cleat|service-cleat|base-.*-beam)/.test(id)) { trim(p, [longest(p)]); continue; }
-      // boards into the frame: smaller in both directions of their face
-      if (/^(back-panel|base-bottom|bed-plate|bed-desk-board)/.test(id)) { trim(p, (['x', 'y', 'z'] as const).filter((a) => a !== (['x', 'y', 'z'] as const)[(p.geometry as { size: Vec3 }).size.indexOf(Math.min(...(p.geometry as { size: Vec3 }).size))])); continue; }
-      // side skins + front cover strips stand on the base top / floor: the gap is at the top (under the top board)
-      if (/^side-(left|right)$/.test(id)) { trim(p, ['y'], 'low'); trim(p, ['z'], 'mid', fit / 2); continue; }
-      if (/^cover-(left|right)$/.test(id)) { trim(p, ['y'], 'low'); trim(p, ['x'], 'mid', fit / 2); continue; }
-      // dividers slide in under the beams: 0.5 lower, standing on the bottom
-      if (/^base-(divider|end)-/.test(id)) { trim(p, ['y'], 'low'); continue; }
-      // between two things across: the fixture board, the bed strips, the desk box parts, the tray back
-      if (/^(fixture-board|bed-strip-|tray-|box-top$)/.test(id)) { trim(p, [longest(p)], 'mid', id.startsWith('tray-') || id === 'box-top' ? 0.3 : fit); continue; }
+      // only the shop-cut boards that must fit the OLD bed frame (its size is fixed); the housing is built and adjusted
+      // on the spot (Mark, 22 Dec). Between the old sides' ledgers / the desk box sides: 0.5 cm narrower, centred.
+      if (/^(bed-plate|bed-strip-|bed-desk-board|tray-|box-top$|desk-top$)/.test(id)) {
+        const g = (p.geometry as { size: Vec3 }).size;
+        trim(p, ['x'], 'mid', id === 'desk-top' ? Math.max(0, fit - (boxIn - g[0])) : fit);
+        if (/^(bed-plate|bed-desk-board)/.test(id)) trim(p, ['y'], 'mid', fit);
+      }
     }
   }
 
