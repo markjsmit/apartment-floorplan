@@ -176,6 +176,11 @@ button { font: inherit; color: inherit; }
 .workshop-selected { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 24px);
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 12px; backdrop-filter: blur(8px); font-size: 14px; }
 .workshop-selected span { color: var(--muted); }
+.workshop-selected .where-it-sits { flex-basis: 100%; order: 5; color: var(--text); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.measure-label { background: #ffd23f; color: #111; font-weight: 700; font-size: 13px; padding: 2px 7px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+.measure-btn { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 13px; color: var(--text); }
+.measure-btn.on { background: #ffd23f; color: #111; border-color: #ffd23f; }
+.workshop-selected .sel-notes { flex-basis: 100%; order: 6; color: var(--muted); font-size: 12px; line-height: 1.4; max-width: 680px; }
 .workshop-selected button { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
 .workshop-selected button.on { background: var(--text); color: #111; }
 .workshop-panel { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel-solid); }

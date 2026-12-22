@@ -19,9 +19,13 @@ type WorkshopState = {
   /** only the selected part, with its sizes */
   alone: boolean;
   tab: WorkshopTab;
+  /** 📏 measure mode: clicks set 2 points instead of picking parts */
+  measure: boolean;
+  /** the measured points (design space, cm) and the parts they're on */
+  measurePts: { p: [number, number, number]; id: string; name: string }[];
   show: (designId?: string | null) => void;
   close: () => void;
-  set: (s: Partial<Pick<WorkshopState, 'designId' | 'partId' | 'state' | 'step' | 'explode' | 'alone' | 'tab'>>) => void;
+  set: (s: Partial<Pick<WorkshopState, 'designId' | 'partId' | 'state' | 'step' | 'explode' | 'alone' | 'tab' | 'measure' | 'measurePts'>>) => void;
 };
 
 const KEYS = ['workshop', 'part', 'wstate', 'step', 'explode', 'alone', 'wtab'] as const;
@@ -70,6 +74,8 @@ export const useWorkshop = create<WorkshopState>((set, get) => ({
   explode: 0,
   alone: false,
   tab: 'parts',
+  measure: false,
+  measurePts: [],
   show: (designId = null) => {
     set({ open: true, designId: designId ?? get().designId });
     syncUrl(get());

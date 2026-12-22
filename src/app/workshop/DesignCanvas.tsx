@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, Edges, Line, OrbitControls, Text } from '@react-three/drei';
+import { Billboard, Edges, Html, Line, OrbitControls, Text } from '@react-three/drei';
 import { Box3, Color, Euler, Matrix4, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Design, DesignPart } from '../../model/design/types';
@@ -84,6 +84,16 @@ function screwHits(p: DesignPart, pose: Pose, box: Box3): boolean {
   return true;
 }
 
+/** The state the 3D view shows: a build step's own pose (e.g. the bed upside down) wins over the chosen state. */
+export function shownState(design: Design, step: number | null, stateId: string | null) {
+  const stepState = step !== null ? design.steps[step - 1]?.state : undefined;
+  return [...design.states, ...(design.buildStates ?? [])].find((s) => s.id === (stepState ?? stateId)) ?? design.states[0];
+}
+/** A part's box (cm, design space) as the view shows it in that state. */
+export function posedBox(p: DesignPart, state: ReturnType<typeof shownState>): Box3 | null {
+  return partBox(p, partTransform(p, state.parts[p.id]));
+}
+
 /** 3D view of a design: all parts in the chosen state (exploded, up to a build step), or one part alone with its sizes. */
 export function DesignCanvas({ design, clean }: { design: Design; clean: boolean }) {
   return (
@@ -114,7 +124,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   const bundle = useStore((s) => s.bundle);
   // a build step can say how to show the design (the bed lying down while it is built)
   const stepState = ws.step !== null ? design.steps[ws.step - 1]?.state : undefined;
-  const state = [...design.states, ...(design.buildStates ?? [])].find((s) => s.id === (stepState ?? ws.state)) ?? design.states[0];
+  const state = shownState(design, ws.step, ws.state);
   const selected = design.parts.find((p) => p.id === ws.partId) ?? null;
   const alone = ws.alone && !!selected;
   const groupRef = useRef<Group>(null);
@@ -194,7 +204,13 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
               visible={pose.visible}
               material={material}
               outline={touched.has(p.id)}
-              onPick={() => !alone && ws.set({ partId: ws.partId === p.id ? null : p.id })}
+              onPick={(pt) => {
+                if (alone) return;
+                if (ws.measure) {
+                  const pts = ws.measurePts.length >= 2 ? [] : ws.measurePts;
+                  ws.set({ measurePts: [...pts, { p: pt, id: p.id, name: p.name }] });
+                } else ws.set({ partId: ws.partId === p.id ? null : p.id });
+              }}
             />
           );
         })}
@@ -203,13 +219,16 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
         ))}
       </group>
       {alone && selected && <Dimensions parts={aloneSet.map((p) => ({ part: p, at: rel(p) }))} />}
+      {!alone && ws.measure && <MeasureMarks pts={ws.measurePts.map((m) => m.p)} />}
+      {/* a part picked in the whole design: its sizes right where it sits (to check the design by hand) */}
+      {!alone && selected && !ws.explode && posedBox(selected, state) && <Dimensions key={selected.id + (stepState ?? ws.state)} parts={[]} box={posedBox(selected, state)!} />}
       <Fit target={groupRef} fitKey={fitKey} clean={clean} alone={alone} />
     </>
   );
 }
 
 function PartMesh({ part, position, rotationDeg, visible, material, onPick, outline = false }: {
-  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: () => void; outline?: boolean;
+  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: (point: Vec3) => void; outline?: boolean;
 }) {
   const ref = useRef<Mesh | null>(null);
   const target = useRef({ pos: new Vector3(), quat: new Quaternion() });
@@ -242,7 +261,7 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, outl
       onClick={(e) => {
         e.stopPropagation();
         if (e.delta > 6) return;
-        onPick();
+        onPick([e.point.x, e.point.y, e.point.z]);
       }}
       onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
@@ -253,9 +272,33 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, outl
   );
 }
 
+/** 📏 the measured points: dots, the line between them and its length. */
+function MeasureMarks({ pts }: { pts: Vec3[] }) {
+  if (!pts.length) return null;
+  const [a, b] = pts;
+  const d = b ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) : 0;
+  return (
+    <group>
+      {pts.map((p, i) => (
+        <mesh key={i} position={p} renderOrder={10}>
+          <sphereGeometry args={[0.7, 16, 12]} />
+          <meshBasicMaterial color="#ffd23f" depthTest={false} />
+        </mesh>
+      ))}
+      {b && <Line points={[a, b]} color="#ffd23f" lineWidth={2.5} depthTest={false} />}
+      {b && (
+        <Html position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]} center zIndexRange={[20, 0]}>
+          <div className="measure-label">{r1(d)} cm</div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
 /** Size lines along the three axes (cm) around a part (and its companions). */
-function Dimensions({ parts }: { parts: { part: DesignPart; at: Vec3 }[] }) {
+function Dimensions({ parts, box: given }: { parts: { part: DesignPart; at: Vec3 }[]; box?: Box3 }) {
   const box = useMemo(() => {
+    if (given) return given.clone();
     const b = new Box3();
     for (const { part, at } of parts) {
       if (!part.geometry || part.geometry.type === 'model') continue;

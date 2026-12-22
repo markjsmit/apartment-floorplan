@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { loadBundleFromDisk } from '../tools/load-files';
 import { computeDesign, inHouse, toPart } from '../src/model/design/registry';
 import { cutList, hardwareList, sheetLayouts, shoppingList, timberLengths } from '../src/model/design/bom';
+import { partsFile } from '../src/model/design/partsFile';
+import fs from 'node:fs';
+import path from 'node:path';
 import { assetSize, findState, resolveAsset, resolveParams } from '../src/model/assets';
 import { PartSchema } from '../src/model/schema';
 import { generators } from '../src/model/generators';
@@ -175,5 +178,43 @@ describe('cut list and shopping', () => {
     const list = shoppingList(design);
     expect(list.some((l) => l.section === 'Wood' && /sheet/.test(l.qty))).toBe(true);
     expect(list.some((l) => l.section === 'We have' && /Mattress/.test(l.name))).toBe(true);
+  });
+});
+
+describe('the drawing, the parts file and the order list never differ (Mark, 22 Dec)', () => {
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  const orderable = design.parts.filter((p) => p.bom !== false);
+
+  it('every board and batten is cut at exactly the size it is drawn', () => {
+    for (const p of orderable) {
+      const st = design.stock.find((s) => s.id === p.stock)!;
+      if (st.kind !== 'sheet' && st.kind !== 'timber') continue;
+      expect(p.geometry?.type, p.id).toBe('box');
+      const drawn = [...(p.geometry as { size: [number, number, number] }).size].sort((a, b) => b - a).map(r1);
+      expect(p.cut, p.id).toEqual(drawn);
+    }
+  });
+
+  it('every drawn board is on a sheet plan, every drawn batten in the timber lengths', () => {
+    for (const st of design.stock) {
+      const drawn = orderable.filter((p) => p.stock === st.id).length;
+      if (st.kind === 'sheet') expect(sheetLayouts(design, st.id).flatMap((s) => s.pieces).length, st.id).toBe(drawn);
+      if (st.kind === 'timber') expect(timberLengths(design, st.id).bars.flat().length, st.id).toBe(drawn);
+    }
+    // and the cut list counts the same pieces
+    expect(cutList(design).reduce((a, l) => a + l.qty, 0)).toBe(orderable.filter((p) => ['sheet', 'timber'].includes(design.stock.find((s) => s.id === p.stock)!.kind)).length);
+  });
+
+  it('every hardware / owned line counts exactly the drawn pieces', () => {
+    for (const kind of ['hardware', 'owned'] as const) {
+      for (const line of hardwareList(design, kind)) {
+        expect(line.qty, line.stock.id).toBe(orderable.filter((p) => p.stock === line.stock.id).length);
+      }
+    }
+  });
+
+  it('designs/<id>/parts.md is current (regenerate: npm run -s design -- partsfile <id>)', () => {
+    const onDisk = fs.readFileSync(path.join(__dirname, '..', 'designs', file.id, 'parts.md'), 'utf8');
+    expect(onDisk).toBe(partsFile(design, file.name));
   });
 });

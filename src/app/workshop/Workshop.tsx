@@ -3,12 +3,60 @@ import { computeDesign } from '../../model/design/registry';
 import { cutList, designWeight, partWeight, sheetLayouts, shoppingList, timberLengths, type SheetLayout } from '../../model/design/bom';
 import type { Design, DesignFile, DesignPart } from '../../model/design/types';
 import { useStore } from '../store';
-import { DesignCanvas } from './DesignCanvas';
+import { DesignCanvas, posedBox, shownState } from './DesignCanvas';
 import { partThumb, subscribeThumbs, thumbsVersion } from './partThumbs';
 import { useWorkshop, type WorkshopTab } from './workshopStore';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const dims = (c: number[]) => c.map(r1).join(' × ');
+
+/** 📏 the measurement, split per direction: across (left-right), up (height), deep (front-back). A gap between two
+ * facing surfaces is exact along their direction, wherever on the surface you click. */
+function MeasureBar() {
+  const ws = useWorkshop();
+  const [a, b] = ws.measurePts;
+  const d = (i: number) => (b ? Math.abs(b.p[i] - a.p[i]) : 0);
+  return (
+    <div className="workshop-selected measure-bar">
+      <strong>📏 Measure</strong>
+      {!a && <span>Click a first spot (a surface of any part)</span>}
+      {a && !b && <span>From <b>{a.name}</b>: now click a second spot</span>}
+      {a && b && (
+        <span className="where-it-sits">
+          <b>{r1(Math.hypot(d(0), d(1), d(2)))} cm</b> straight · ↔ {r1(d(0))} across · ↕ {r1(d(1))} up · ⤓ {r1(d(2))} deep — {a.name} → {b.name}
+        </span>
+      )}
+      <button onClick={() => ws.set({ measurePts: [] })}>Clear</button>
+      <button onClick={() => ws.set({ measure: false, measurePts: [] })} aria-label="Stop measuring">✕</button>
+    </div>
+  );
+}
+
+/** Where the picked part sits, as shown (cm): from the floor, from the unit's window-side edge, from its back. To check
+ * the design by hand: every number here is something you can measure with a tape. */
+function WhereItSits({ design, part }: { design: Design; part: DesignPart }) {
+  const ws = useWorkshop();
+  const state = shownState(design, ws.step, ws.state);
+  const b = posedBox(part, state);
+  // the unit's own edges (the housing + base, as built): window side = its lowest x, back = z 0
+  const left = useMemo(() => {
+    let m = Infinity;
+    const home = design.states[0];
+    for (const p of design.parts) {
+      if (p.tags?.includes('screw') || p.tags?.includes('loose') || (p.group !== 'housing' && p.group !== 'base')) continue;
+      const pb = posedBox(p, home);
+      if (pb) m = Math.min(m, pb.min.x);
+    }
+    return m;
+  }, [design]);
+  if (!b) return null;
+  const range = (a: number, c: number) => `${r1(a)}–${r1(c)}`;
+  return (
+    <span className="where-it-sits" title={part.notes ?? ''}>
+      ↕ {range(b.min.y, b.max.y)} above the floor · ↔ {range(b.min.x - left, b.max.x - left)} from the window-side edge · ⤓ {range(b.min.z, b.max.z)} from the back
+    </span>
+  );
+}
 
 const TABS: { id: WorkshopTab; label: string }[] = [
   { id: 'parts', label: '🧩 Parts' },
@@ -44,7 +92,8 @@ export function Workshop() {
       if (e.type !== 'keydown') return;
       const s = useWorkshop.getState();
       if (e.key === 'Escape') {
-        if (s.alone) s.set({ alone: false });
+        if (s.measure) s.set(s.measurePts.length ? { measurePts: [] } : { measure: false });
+        else if (s.alone) s.set({ alone: false });
         else if (s.partId) s.set({ partId: null });
         else s.close();
       }
@@ -111,10 +160,13 @@ export function Workshop() {
         <div className="workshop-view">
           <DesignCanvas design={design} clean={clean} />
           {!clean && <ViewControls design={design} />}
-          {!clean && selected && (
+          {!clean && ws.measure && <MeasureBar />}
+          {!clean && selected && !ws.measure && (
             <div className="workshop-selected">
               <strong>{selected.name}</strong>
               <span>{selected.cut ? dims(selected.cut) + ' cm' : design.stock.find((s) => s.id === selected.stock)?.name}</span>
+              <WhereItSits design={design} part={selected} />
+              {selected.notes && <small className="sel-notes">{selected.notes}</small>}
               <button className={ws.alone ? 'on' : ''} onClick={() => ws.set({ alone: !ws.alone })}>{ws.alone ? '↩ Whole design' : '🔍 Alone + sizes'}</button>
               <button onClick={() => ws.set({ partId: null, alone: false })} aria-label="Deselect">✕</button>
             </div>
@@ -154,6 +206,7 @@ function ViewControls({ design }: { design: Design }) {
       <label className="workshop-slider" title="Pull the parts apart">
         💥 <input type="range" min={0} max={1} step={0.05} value={ws.explode} onChange={(e) => ws.set({ explode: Number(e.target.value) })} />
       </label>
+      <button className={ws.measure ? 'measure-btn on' : 'measure-btn'} onClick={() => ws.set({ measure: !ws.measure, measurePts: [], partId: null, alone: false })} title="Measure between 2 spots (click 2 surfaces)">📏 Measure</button>
       <div className="seg">
         <button onClick={() => ws.set({ step: ws.step === null ? 1 : Math.max(1, ws.step - 1) })} aria-label="Previous build step">‹</button>
         <button className={ws.step !== null ? 'on' : ''} onClick={() => ws.set({ step: ws.step === null ? 1 : null, tab: 'steps' })}>

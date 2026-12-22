@@ -3,6 +3,7 @@
 //   npm run -s design -- bom <id>                       cut list, sheets, shopping list, checks (text)
 //   npm run -s design -- snap <id> [--tab parts|cut|shop|steps|checks] [--state bed] [--part <partId> [--alone]] [--step 3] [--explode 0.6] [--cam yaw,pitch] [--ui] [--size 1280x800] [--out f.png]
 //   npm run -s design -- parts <id> [--size 640x440]    one picture per part (alone, with sizes) → .snaps/design/<id>/<part>.png
+//   npm run -s design -- partsfile <id>                 write designs/<id>/parts.md (every component: size + where; a test keeps it current)
 // Renders use the running dev server on :5180 (or start one on :5181), headless, like `npm run snap`.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import { chromium, type Page } from 'playwright';
 import { loadBundleFromDisk, ROOT } from './load-files';
 import { computeDesign } from '../src/model/design/registry';
 import { cutList, sheetLayouts, shoppingList, timberLengths } from '../src/model/design/bom';
+import { partsFile } from '../src/model/design/partsFile';
 
 const args = process.argv.slice(2);
 const VALUE_FLAGS = ['--tab', '--state', '--part', '--step', '--explode', '--cam', '--size', '--out'];
@@ -25,7 +27,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const bundle = loadBundleFromDisk();
 const designs = bundle.designs;
 const usage = () => {
-  console.log('usage: npm run -s design -- list | bom <id> | snap <id> [--state s] [--part p [--alone]] [--step n] [--explode 0..1] [--cam yaw,pitch] [--ui] | parts <id>');
+  console.log('usage: npm run -s design -- list | bom <id> | partsfile <id> | snap <id> [--state s] [--part p [--alone]] [--step n] [--explode 0..1] [--cam yaw,pitch] [--ui] | parts <id>');
   process.exit(1);
 };
 if (!cmd) usage();
@@ -40,6 +42,12 @@ if (!file) {
 }
 const design = computeDesign(file);
 
+if (cmd === 'partsfile') {
+  const out = path.join(ROOT, 'designs', file.id, 'parts.md');
+  fs.writeFileSync(out, partsFile(design, file.name));
+  console.log(out);
+  process.exit(0);
+}
 if (cmd === 'bom') {
   console.log(`# ${file.name}\n`);
   console.log('## Checks');
