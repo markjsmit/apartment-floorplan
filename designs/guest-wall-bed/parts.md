@@ -104,13 +104,13 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Heavy hinge 2, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 91.9–101.9 | 39–39.3 | 20 |
 | Head strip (the hinges screw into it) | 18 mm birch plywood | 86.4 × 10 × 1.8 | 30–40 | 16.3–102.7 | 36.6–38.4 | 16 |
 | Foot strip | 18 mm birch plywood | 86.4 × 9.7 × 1.8 | 210.3–220 | 16.3–102.7 | 36.6–38.4 | 16 |
-| Side strip left 1 (along the beam) | 18 mm birch plywood | 13.2 × 3.5 × 1.8 | 40–53.2 | 16.3–19.8 | 36.6–38.4 | 16 |
+| Side strip left 1 (along the beam) | 18 mm birch plywood | 8.2 × 3.5 × 1.8 | 40–48.2 | 16.3–19.8 | 36.6–38.4 | 16 |
 | Side strip left 2 (along the beam) | 18 mm birch plywood | 78 × 3.5 × 1.8 | 132.3–210.3 | 16.3–19.8 | 36.6–38.4 | 16 |
-| Side strip right 1 (along the beam) | 18 mm birch plywood | 13.2 × 3.5 × 1.8 | 40–53.2 | 99.2–102.7 | 36.6–38.4 | 16 |
+| Side strip right 1 (along the beam) | 18 mm birch plywood | 8.2 × 3.5 × 1.8 | 40–48.2 | 99.2–102.7 | 36.6–38.4 | 16 |
 | Side strip right 2 (along the beam) | 18 mm birch plywood | 78 × 3.5 × 1.8 | 132.3–210.3 | 99.2–102.7 | 36.6–38.4 | 16 |
 | Desk board (18 mm, the back of the desk box) | 18 mm birch plywood | 82.8 × 57.8 × 1.8 | 72.4–130.3 | 18.1–100.9 | 37.2–39 | 17 |
-| Desk board bottom strip (18 mm) | 18 mm birch plywood | 82.8 × 4.5 × 1.8 | 53.5–58 | 18.1–100.9 | 37.2–39 | 17 |
-| Bed front panel, head piece (6 mm, decorative) | 6 mm birch plywood | 86.4 × 22.7 × 0.6 | 30–52.7 | 16.3–102.7 | 38.4–39 | 18 |
+| Desk board bottom strip (18 mm) | 18 mm birch plywood | 82.8 × 9.5 × 1.8 | 48.5–58 | 18.1–100.9 | 37.2–39 | 17 |
+| Bed front panel, head piece (6 mm, decorative) | 6 mm birch plywood | 86.4 × 17.7 × 0.6 | 30–47.7 | 16.3–102.7 | 38.4–39 | 18 |
 | Bed front panel, foot piece (6 mm, decorative) | 6 mm birch plywood | 87.2 × 86.4 × 0.6 | 132.8–220 | 16.3–102.7 | 38.4–39 | 18 |
 | Mattress 90 × 190 (we have it) | Mattress 90 × 190 × 14.5 cm | 90 × 190 × 14.5 | 30–220 | 14.5–104.5 | 18–32.5 | 30 |
 | Duvet, folded (stays on the bed) | Duvet + pillow | 84 × 142 × 6 | 74–216 | 17.5–101.5 | 12–18 | 30 |
@@ -140,12 +140,10 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 17.8–18.1 | 47.2–51.2 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 41–45 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 47–51 | 23 |
-| Corner bracket, tray bottom → tray front | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 55–59 | 23.8–27.8 | 50.9–51.2 | 23 |
 | Angle bracket, box side → tray bottom | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 55–59 | 100.9–101.1 | 43.4–47.4 | 23 |
 | Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 100.9–101.1 | 47.2–51.2 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 41–45 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 47–51 | 23 |
-| Corner bracket, tray bottom → tray front | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 55–59 | 91.1–95.1 | 50.9–51.2 | 23 |
 | Desk hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 23.5–28.5 | 53–53.7 | 26 |
 | Desk hinge 1, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 23.5–28.5 | 53–53.2 | 26 |
 | Desk hinge 1, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 23.5–28.5 | 53–53.2 | 26 |
@@ -164,6 +162,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Desk knob (pull the desk down) | Cabinet knob Ø ~3 cm (to pull the desk down) | 3 × 3 × 2 | 112–115 | 58–61 | 53–55 | 27 |
 | Screen 1 (24", on a flat VESA mount inside the desk box) | Monitor 24" (we have it) | 54 × 32.5 × 5 | 97–129.5 | 32.5–86.5 | 41.5–46.5 | 28 |
 | VESA mount 1 | Flat VESA wall mount 75/100 (≤ 2.5 cm) | 12 × 12 × 2.5 | 107.3–119.3 | 53.5–65.5 | 39–41.5 | 28 |
+| Tray ledge (angle bracket under the tray) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 49.2–53.2 | 36.7–40.7 | 39–39.3 | 17 |
+| Box top ledge (angle bracket under the box top) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 126.5–130.5 | 36.7–40.7 | 39–39.3 | 17 |
+| Tray ledge (angle bracket under the tray) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 49.2–53.2 | 57.5–61.5 | 39–39.3 | 17 |
+| Box top ledge (angle bracket under the box top) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 126.5–130.5 | 57.5–61.5 | 39–39.3 | 17 |
+| Tray ledge (angle bracket under the tray) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 49.2–53.2 | 78.3–82.3 | 39–39.3 | 17 |
+| Box top ledge (angle bracket under the box top) | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 126.5–130.5 | 78.3–82.3 | 39–39.3 | 17 |
 | Tray back (6 mm, over the gap) | 6 mm birch plywood | 82.8 × 21 × 0.6 | 53.2–74.2 | 18.1–100.9 | 39–39.6 | 23 |
 | Desk leg left | Folding table legs 70 cm (pair, standard part) | 70 × 3 × 3 | 124.5–127.5 | 20–90 | 53–56 | 27 |
 | Desk leg bracket left *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 6 × 6 × 0.6 | 123–129 | 19–25 | 53–53.6 | 27 |
@@ -206,7 +210,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Screw | Count |
 |---|---|
 | Wood screw 5 × 70 mm | 53 |
-| Wood screw 4 × 40 mm | 21 |
+| Wood screw 4 × 40 mm | 25 |
 | Wood screw 4 × 50 mm | 35 |
 | Wood screw 3.5 × 25 mm | 89 |
 | Wood screw 3.5 × 20 mm | 19 |
@@ -218,7 +222,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 ## Not drawn (small stuff on the shopping list)
 
-- 72 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
+- 88 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
 - ~10 Wood screws 3.5 × 16 mm (sockets, lights)
 - 1 box Brad nails 25 mm (thin skins, base top, cover strips)
 - 500 ml Wood glue (D3)
