@@ -39,9 +39,9 @@ describe('guest wall bed design', () => {
 
   it('passes all its own fit checks (plywood frame); with the old beams only the guessed sizes warn', () => {
     expect(computeDesign(file, { frame: 'ply', frameFirst: false }).checks.filter((c) => !c.ok)).toEqual([]);
-    // old-bed beams at Mark's guessed 190 × 10 × 4: side zones and mattress play are tight until measured
+    // old bed measured (22 Dec): the side zones (guessed ~7 cm protrusions) and the strapped pillow are the tight ones
     const warn = design.checks.filter((c) => !c.ok).map((c) => c.text);
-    for (const w of warn) expect(w).toMatch(/Side zones|Mattress 190/);
+    for (const w of warn) expect(w).toMatch(/Side zones|strapped bedding/);
   });
 
   it('fits the space when folded: 118 wide + the top board over the Kallax, top board on the 227.2 shelf', () => {
