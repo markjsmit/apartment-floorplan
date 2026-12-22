@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { describeSelection } from '../model/lookup';
 import { currentHouse, useStore } from './store';
+import { DESIGN_PREFIX } from '../model/design/registry';
+import { useWorkshop } from './workshop/workshopStore';
 
 export function InfoPanel({ compact }: { compact: boolean }) {
   const bundle = useStore((s) => s.bundle);
@@ -16,6 +18,9 @@ export function InfoPanel({ compact }: { compact: boolean }) {
   );
   if (!d || !selection) return null;
   const hasStates = d.rows.some(([k]) => k === 'State');
+  // a piece we build ourselves (asset design/<id>): straight into its 🪚 Workshop
+  const item = selection.kind === 'item' ? house?.rooms.flatMap((r) => r.items).find((i) => i.id === selection.id) : undefined;
+  const designId = item?.asset.startsWith(DESIGN_PREFIX) ? item.asset.slice(DESIGN_PREFIX.length) : null;
 
   return (
     <aside className={compact ? 'info compact' : 'info'}>
@@ -36,6 +41,11 @@ export function InfoPanel({ compact }: { compact: boolean }) {
       </dl>
       {hasStates && (selection.kind === 'item' || selection.kind === 'opening') && (
         <button className="btn" onClick={() => cycleState(selection.id)}>Next state</button>
+      )}
+      {designId && (
+        <button className="btn" onClick={() => { useWorkshop.getState().set({ designId, partId: null, step: null, state: null, alone: false }); useWorkshop.getState().show(designId); }}>
+          🪚 Open in the Workshop
+        </button>
       )}
       {d.assumptions.length > 0 && (
         <div className="assumed">

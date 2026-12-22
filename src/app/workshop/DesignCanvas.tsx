@@ -203,7 +203,7 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
               rotationDeg={pose.rotationDeg}
               visible={pose.visible}
               material={material}
-              outline={touched.has(p.id)}
+              outline={touched.has(p.id) ? 'touched' : selected?.id === p.id && !alone ? 'picked' : undefined}
               onPick={(pt) => {
                 if (alone) return;
                 if (ws.measure) {
@@ -227,8 +227,8 @@ function Scene({ design, clean }: { design: Design; clean: boolean }) {
   );
 }
 
-function PartMesh({ part, position, rotationDeg, visible, material, onPick, outline = false }: {
-  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: (point: Vec3) => void; outline?: boolean;
+function PartMesh({ part, position, rotationDeg, visible, material, onPick, outline }: {
+  part: DesignPart; position: Vec3; rotationDeg: Vec3; visible: boolean; material: Material; onPick: (point: Vec3) => void; outline?: 'touched' | 'picked';
 }) {
   const ref = useRef<Mesh | null>(null);
   const target = useRef({ pos: new Vector3(), quat: new Quaternion() });
@@ -267,7 +267,9 @@ function PartMesh({ part, position, rotationDeg, visible, material, onPick, outl
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {/* an older part this step's screws go into: thin dark outline */}
-      {outline && <Edges color="#0e1013" threshold={20} lineWidth={1.5} />}
+      {outline === 'touched' && <Edges color="#0e1013" threshold={20} lineWidth={1.5} />}
+      {/* the part picked in the list or the view: a bright outline, so you find it in the whole design */}
+      {outline === 'picked' && <Edges color="#3aa0ff" threshold={20} lineWidth={3} />}
     </mesh>
   );
 }

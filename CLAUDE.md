@@ -142,6 +142,10 @@ hinge's second leaf). `bom.ts`: cut list, sheet layouts (guillotine plan per ply
   `design/<id>` per design. Changing the design changes the room.
 - App: 🪚 Workshop (toolbar / phone ☰): 3D (states, 💥 explode, build steps), a picture per part, 🔍 a part alone with its
   sizes, cut list + sheet plans, shopping list (copy as text), build steps, checks. Link: `?workshop=<id>&part=…&wstate=…&step=…&explode=…&alone=1&wtab=cut`.
+- Checking by hand: click a part (3D or list) → blue outline, size lines in place, where it sits (floor / window-side edge /
+  back); 📏 Measure = 2 clicks (straight + across / up / deep). `designs/<id>/parts.md` lists every component (generated:
+  `npm run -s design -- partsfile <id>`; a test fails when it's stale, and tests keep drawn size = cut size = order list).
+  In the house, a selected design item has 🪚 Open in the Workshop.
 - `npm run -s design -- list | bom <id>` (text: checks, cut list, sheets, shopping) `| snap <id> [--state s] [--part p --alone] [--step n] [--explode 0.6] [--cam yaw,pitch] [--tab cut] [--ui]`
   `| parts <id>` (one PNG per part → `.snaps/design/<id>/`). Read them to check your edits.
 - When Mark gives a real size: change `params` in design.json, drop its assumption, look at `design -- bom` checks.
