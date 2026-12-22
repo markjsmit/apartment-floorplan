@@ -46,12 +46,14 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Post right front (Kallax side) ★ | Planed batten 40 × 40 mm | 226.2 × 4 × 4 | 1–227.2 | 113.5–117.5 | 34.4–38.4 | 2 |
 | Front pillar right, beside the post (floor → top board) | Planed batten 40 × 40 mm | 226.2 × 4 × 4 | 1–227.2 | 109.5–113.5 | 34.4–38.4 | 2 |
 | Back cleat right (behind the skin) | Planed batten 30 × 30 mm | 198.5 × 3 × 3 | 28.4–227 | 109.5–112.5 | 3.6–6.6 | 11 |
-| Niche bottom (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.8 × 1.8 | 52–53.8 | 109.5–117.3 | 6.9–34.2 | 11 |
-| Niche top (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.8 × 1.8 | 105.2–107 | 109.5–117.3 | 6.9–34.2 | 11 |
+| Niche back (6 mm, against the Kallax side) | 6 mm birch plywood | 95 × 27.8 × 0.6 | 52–147 | 116.7–117.3 | 6.6–34.4 | 11 |
+| Niche bottom shelf (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.2 × 1.8 | 52–53.8 | 109.5–116.7 | 6.9–34.2 | 11 |
+| Niche middle shelf (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.2 × 1.8 | 105.2–107 | 109.5–116.7 | 6.9–34.2 | 11 |
+| Niche top shelf (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.2 × 1.8 | 145.2–147 | 109.5–116.7 | 6.9–34.2 | 11 |
 | Side skin right, below the niche (6 mm) | 6 mm birch plywood | 34.9 × 25.6 × 0.6 | 28.2–53.8 | 108.9–109.5 | 3.9–38.8 | 12 |
-| Side skin right, above the niche (6 mm) | 6 mm birch plywood | 121.5 × 34.9 × 0.6 | 105.2–226.7 | 108.9–109.5 | 3.9–38.8 | 12 |
-| Side skin right, strip behind the niche (6 mm) | 6 mm birch plywood | 51.4 × 3 × 0.6 | 53.8–105.2 | 108.9–109.5 | 3.6–6.6 | 12 |
-| Side skin right, strip in front of the niche (6 mm) | 6 mm birch plywood | 51.4 × 4.6 × 0.6 | 53.8–105.2 | 108.9–109.5 | 34.4–39 | 12 |
+| Side skin right, above the niche (6 mm) | 6 mm birch plywood | 81.5 × 34.9 × 0.6 | 145.2–226.7 | 108.9–109.5 | 3.9–38.8 | 12 |
+| Side skin right, strip behind the niche (6 mm) | 6 mm birch plywood | 91.4 × 3 × 0.6 | 53.8–145.2 | 108.9–109.5 | 3.6–6.6 | 12 |
+| Side skin right, strip in front of the niche (6 mm) | 6 mm birch plywood | 91.4 × 4.6 × 0.6 | 53.8–145.2 | 108.9–109.5 | 34.4–39 | 12 |
 | Front cover strip right (6 mm, decorative) | 6 mm birch plywood | 226.2 × 7.5 × 0.6 | 0–226.2 | 109.7–117.2 | 38.4–39 | 14 |
 | Top board (173.7 long: window wall → over the Kallax top shelf) | 18 mm birch plywood | 173.7 × 40.5 × 1.8 | 227.2–229 | 0–173.7 | -1.5–39 | 1 |
 | Top back lath (under the top board) | Planed batten 30 × 30 mm | 99.5 × 3 × 3 | 224.2–227.2 | 9.7–109.2 | 0–3 | 1 |
@@ -178,8 +180,8 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 |---|---|---|---|---|---|---|
 | Desk socket strip (3 + USB) | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 3.5 × 24 × 5 | 73–97 | 97.6–101.1 | 45.2–50.2 | 24 |
 | Desk light (LED strip under the box top) | LED strip in an aluminium profile, ~80 cm, warm white + switch | 77.3 × 0.8 × 1.6 | 129.7–130.5 | 20.8–98.1 | 48.4–50 | 24 |
-| Reading light (LED profile under the niche top, Kallax side) | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 1.6 × 1.6 × 23.3 | 103.6–105.2 | 110.2–111.8 | 8.9–32.2 | 13 |
-| Phone outlet (socket + 2 USB) by the bed | Flat furniture outlet, 1 socket + 2 USB, with lead (phone by the bed) | 6 × 3.5 × 10 | 53.8–57.3 | 110–116 | 8.6–18.6 | 13 |
+| Reading light (LED profile under the niche middle shelf, Kallax side) | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 1.6 × 1.6 × 23.3 | 103.6–105.2 | 110.2–111.8 | 8.9–32.2 | 13 |
+| Phone outlet (socket + 2 USB) by the bed | Flat furniture outlet, 1 socket + 2 USB, with lead (phone by the bed) | 3 × 10 × 6 | 54.8–64.8 | 113.7–116.7 | 11.6–17.6 | 13 |
 | Splitter, 4 sockets (in the service corner) | Simple splitter / short power strip, 4 sockets (hangs by the bed) | 14 × 3 × 5 | 0.6–3.6 | 77.6–91.6 | 3.5–8.5 | 9 |
 | Extension cable, 1 socket (ours, from behind the Kallax) | Extension cable, 1 socket (Mark made it, lies next to the bed) | 9 × 6 × 6 | 0.6–6.6 | 93.1–102.1 | 3–9 | 9 |
 | Extension cable *(drawn only)* | Extension cable, 1 socket (Mark made it, lies next to the bed) | 27.9 × 0.6 × 0.6 | 11.7–12.3 | 97.6–125.5 | -1.3–-0.7 | 9 |
@@ -207,11 +209,11 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 | Screw | Count |
 |---|---|
-| Wood screw 5 × 70 mm | 53 |
+| Wood screw 5 × 70 mm | 54 |
 | Wood screw 4 × 40 mm | 37 |
-| Wood screw 4 × 50 mm | 35 |
+| Wood screw 4 × 50 mm | 37 |
 | Wood screw 3.5 × 25 mm | 89 |
-| Wood screw 3.5 × 20 mm | 16 |
+| Wood screw 3.5 × 20 mm | 22 |
 | Wood screw 5 × 80 mm (top board → Kallax) | 18 |
 | Wood screw 6 × 140 mm (top board → Kallax end panel) | 3 |
 | Wood screw 6 × 80 mm | 20 |
