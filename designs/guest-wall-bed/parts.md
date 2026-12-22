@@ -57,24 +57,24 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Top back lath (under the top board) | Planed batten 30 × 30 mm | 99.5 × 3 × 3 | 224.2–227.2 | 9.7–109.2 | 0–3 | 1 |
 | Bottom back lath (on the base top) | Planed batten 30 × 30 mm | 99.5 × 3 × 3 | 28.2–31.2 | 9.7–109.2 | 0–3 | 10 |
 | Back panel (6 mm, onto the frame from the front) | 6 mm birch plywood | 198.5 × 105.5 × 0.6 | 28.4–227 | 6.7–112.2 | 3–3.6 | 10 |
-| Bed lock left (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 2.9–8.9 | 39–40 | 25 |
-| Bed lock left, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 8.4–14.3 | 39.1–40 | 25 |
-| Bed lock right (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 110.1–116.1 | 39–40 | 25 |
-| Bed lock right, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 104.6–110.6 | 39.1–40 | 25 |
+| Bed lock left (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 2.9–8.9 | 39–40 | 21 |
+| Bed lock left, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 8.4–14.3 | 39.1–40 | 21 |
+| Bed lock right (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 110.1–116.1 | 39–40 | 21 |
+| Bed lock right, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 104.6–110.6 | 39.1–40 | 21 |
 | Cable cover strip, back edge (short) | Planed batten 30 × 30 mm | 9.2 × 2.2 × 2.2 | 28.2–30.4 | 99.7–108.9 | 3.6–5.8 | 13 |
 
 ## Bed box + hinges
 
 | Part | Material | Size | ↕ floor | ↔ window side | ⤓ back | Step |
 |---|---|---|---|---|---|---|
-| Bed lock left, keeper on the beam *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 2 × 2.8 × 1 | 178.6–181.4 | 14.1–16.1 | 39–40 | 25 |
-| Bed lock right, keeper on the beam *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 2 × 2.8 × 1 | 178.6–181.4 | 102.9–104.9 | 39–40 | 25 |
-| Bed handle left (bar pull on the beam) | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 15 × 1.2 | 152.5–167.5 | 14.5–15.7 | 41.4–42.6 | 25 |
-| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 153–154.2 | 14.5–15.7 | 39–42 | 25 |
-| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 165.8–167 | 14.5–15.7 | 39–42 | 25 |
-| Bed handle right (bar pull on the beam) | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 15 × 1.2 | 152.5–167.5 | 103.2–104.5 | 41.4–42.6 | 25 |
-| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 153–154.2 | 103.2–104.5 | 39–42 | 25 |
-| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 165.8–167 | 103.2–104.5 | 39–42 | 25 |
+| Bed lock left, keeper on the beam *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 2 × 2.8 × 1 | 178.6–181.4 | 14.1–16.1 | 39–40 | 21 |
+| Bed lock right, keeper on the beam *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 2 × 2.8 × 1 | 178.6–181.4 | 102.9–104.9 | 39–40 | 21 |
+| Bed handle left (bar pull on the beam) | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 15 × 1.2 | 152.5–167.5 | 14.5–15.7 | 41.4–42.6 | 21 |
+| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 153–154.2 | 14.5–15.7 | 39–42 | 21 |
+| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 165.8–167 | 14.5–15.7 | 39–42 | 21 |
+| Bed handle right (bar pull on the beam) | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 15 × 1.2 | 152.5–167.5 | 103.2–104.5 | 41.4–42.6 | 21 |
+| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 153–154.2 | 103.2–104.5 | 39–42 | 21 |
+| Bed handle post *(drawn only)* | Bar handle 128 mm (to pull the bed down), one per beam | 1.2 × 1.2 × 3 | 165.8–167 | 103.2–104.5 | 39–42 | 21 |
 | Old bed side left: white board | Old bed side board 190 × 10 × 2.6 (white melamine chipboard) | 2.6 × 190 × 10 | 30–220 | 11.6–14.2 | 29–39 | 15 |
 | Old bed side left: plywood ledger | Old bed ledger, plywood 1.8 × 4.5 (inside each side, the slats lie on it) | 1.8 × 180.6 × 4.5 | 34.7–215.3 | 14.2–16 | 34.5–39 | 15 |
 | Old bed side right: white board | Old bed side board 190 × 10 × 2.6 (white melamine chipboard) | 2.6 × 190 × 10 | 30–220 | 104.8–107.4 | 29–39 | 15 |
@@ -96,12 +96,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Corner bracket inside the bed box | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 30–34 | 102.7–103 | 28.5–32.5 | 15 |
 | Corner bracket inside the bed box | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 216–220 | 16–16.3 | 28.5–32.5 | 15 |
 | Corner bracket inside the bed box | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 216–220 | 102.7–103 | 28.5–32.5 | 15 |
-| Heavy hinge 1 (bed ↔ base) | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 1.8 × 1.8 | 28.2–30 | 17–27 | 39–40.8 | 24 |
-| Heavy hinge 1, fixed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 0.3 × 4.6 | 28.2–28.5 | 17–27 | 40.2–44.8 | 24 |
-| Heavy hinge 1, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 17–27 | 39–39.3 | 24 |
-| Heavy hinge 2 (bed ↔ base) | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 1.8 × 1.8 | 28.2–30 | 91.9–101.9 | 39–40.8 | 24 |
-| Heavy hinge 2, fixed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 0.3 × 4.6 | 28.2–28.5 | 91.9–101.9 | 40.2–44.8 | 24 |
-| Heavy hinge 2, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 91.9–101.9 | 39–39.3 | 24 |
+| Heavy hinge 1 (bed ↔ base) | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 1.8 × 1.8 | 28.2–30 | 17–27 | 39–40.8 | 20 |
+| Heavy hinge 1, fixed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 0.3 × 4.6 | 28.2–28.5 | 17–27 | 40.2–44.8 | 20 |
+| Heavy hinge 1, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 17–27 | 39–39.3 | 20 |
+| Heavy hinge 2 (bed ↔ base) | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 1.8 × 1.8 | 28.2–30 | 91.9–101.9 | 39–40.8 | 20 |
+| Heavy hinge 2, fixed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 0.3 × 4.6 | 28.2–28.5 | 91.9–101.9 | 40.2–44.8 | 20 |
+| Heavy hinge 2, bed leaf *(drawn only)* | Heavy butt hinge 100 × 100 × 3 mm, steel | 10 × 4.6 × 0.3 | 29.4–34 | 91.9–101.9 | 39–39.3 | 20 |
 | Head strip (the hinges screw into it) | 18 mm birch plywood | 86.4 × 10 × 1.8 | 30–40 | 16.3–102.7 | 36.6–38.4 | 16 |
 | Foot strip | 18 mm birch plywood | 86.4 × 9.7 × 1.8 | 210.3–220 | 16.3–102.7 | 36.6–38.4 | 16 |
 | Side strip left 1 (along the beam) | 18 mm birch plywood | 13.2 × 3.5 × 1.8 | 40–53.2 | 16.3–19.8 | 36.6–38.4 | 16 |
@@ -122,10 +122,10 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 | Part | Material | Size | ↕ floor | ↔ window side | ⤓ back | Step |
 |---|---|---|---|---|---|---|
-| Wall bed leg foot left (standard part) | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 4.5 × 29.4 × 4.5 | 184.7–214.1 | 12.9–17.4 | 39.6–44.1 | 26 |
-| Wall bed leg foot left, mounting plate + hinge *(drawn only)* | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 2.6 × 6 × 0.6 | 208.8–214.8 | 13.8–16.4 | 39–39.6 | 26 |
-| Wall bed leg foot right (standard part) | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 4.5 × 29.4 × 4.5 | 184.7–214.1 | 101.6–106.1 | 39.6–44.1 | 26 |
-| Wall bed leg foot right, mounting plate + hinge *(drawn only)* | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 2.6 × 6 × 0.6 | 208.8–214.8 | 102.5–105.1 | 39–39.6 | 26 |
+| Wall bed leg foot left (standard part) | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 4.5 × 29.4 × 4.5 | 184.7–214.1 | 12.9–17.4 | 39.6–44.1 | 22 |
+| Wall bed leg foot left, mounting plate + hinge *(drawn only)* | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 2.6 × 6 × 0.6 | 208.8–214.8 | 13.8–16.4 | 39–39.6 | 22 |
+| Wall bed leg foot right (standard part) | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 4.5 × 29.4 × 4.5 | 184.7–214.1 | 101.6–106.1 | 39.6–44.1 | 22 |
+| Wall bed leg foot right, mounting plate + hinge *(drawn only)* | Wall bed folding leg, 30 cm (standard part, leg + its own swing hinge) | 2.6 × 6 × 0.6 | 208.8–214.8 | 102.5–105.1 | 39–39.6 | 22 |
 
 ## Desk + desk box + screen
 
@@ -133,39 +133,47 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 |---|---|---|---|---|---|---|
 | Desk box side left | 18 mm birch plywood | 79.1 × 18.3 × 1.8 | 53.2–132.3 | 16–17.8 | 34.7–53 | 17 |
 | Desk box side right | 18 mm birch plywood | 79.1 × 18.3 × 1.8 | 53.2–132.3 | 101.1–103 | 34.7–53 | 17 |
-| Tray bottom (18 mm: keyboard, mouse, laptop) | 18 mm birch plywood | 82.8 × 11.6 × 1.8 | 53.2–55 | 18.1–100.9 | 39.6–51.2 | 19 |
-| Tray front (the desk hinges on its top edge) | 18 mm birch plywood | 82.8 × 16.8 × 1.8 | 53.2–70 | 18.1–100.9 | 51.2–53 | 19 |
-| Desk box top | 18 mm birch plywood | 82.8 × 18.3 × 1.8 | 130.5–132.3 | 18.1–100.9 | 34.7–53 | 19 |
-| Desk hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 23.5–28.5 | 53–53.7 | 21 |
-| Desk hinge 1, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 23.5–28.5 | 53–53.2 | 21 |
-| Desk hinge 1, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 23.5–28.5 | 53–53.2 | 21 |
-| Desk hinge 2 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 45.8–50.8 | 53–53.7 | 21 |
-| Desk hinge 2, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 45.8–50.8 | 53–53.2 | 21 |
-| Desk hinge 2, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 45.8–50.8 | 53–53.2 | 21 |
-| Desk hinge 3 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 68.1–73.1 | 53–53.7 | 21 |
-| Desk hinge 3, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 68.1–73.1 | 53–53.2 | 21 |
-| Desk hinge 3, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 68.1–73.1 | 53–53.2 | 21 |
-| Desk hinge 4 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 90.4–95.4 | 53–53.7 | 21 |
-| Desk hinge 4, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 90.4–95.4 | 53–53.2 | 21 |
-| Desk hinge 4, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 90.4–95.4 | 53–53.2 | 21 |
-| Desk lock left (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 127.9–133.9 | 28.7–30.3 | 53–53.8 | 22 |
-| Desk lock right (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 127.9–133.9 | 88.7–90.3 | 53–53.8 | 22 |
-| Desk top | 18 mm birch plywood | 82.8 × 60 × 1.8 | 70–130 | 18.1–100.9 | 51.2–53 | 21 |
-| Desk knob (pull the desk down) | Cabinet knob Ø ~3 cm (to pull the desk down) | 3 × 3 × 2 | 112–115 | 58–61 | 53–55 | 22 |
+| Tray bottom (18 mm: keyboard, mouse, laptop) | 18 mm birch plywood | 82.8 × 11.6 × 1.8 | 53.2–55 | 18.1–100.9 | 39.6–51.2 | 23 |
+| Tray front (the desk hinges on its top edge) | 18 mm birch plywood | 82.8 × 16.8 × 1.8 | 53.2–70 | 18.1–100.9 | 51.2–53 | 23 |
+| Desk box top | 18 mm birch plywood | 82.8 × 18.3 × 1.8 | 130.5–132.3 | 18.1–100.9 | 34.7–53 | 23 |
+| Angle bracket, box side → tray bottom | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 55–59 | 17.8–18.1 | 43.4–47.4 | 23 |
+| Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 17.8–18.1 | 47.2–51.2 | 23 |
+| Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 41–45 | 23 |
+| Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 47–51 | 23 |
+| Angle bracket, box side → tray bottom | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 55–59 | 100.9–101.1 | 43.4–47.4 | 23 |
+| Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 100.9–101.1 | 47.2–51.2 | 23 |
+| Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 41–45 | 23 |
+| Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 47–51 | 23 |
+| Desk hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 23.5–28.5 | 53–53.7 | 26 |
+| Desk hinge 1, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 23.5–28.5 | 53–53.2 | 26 |
+| Desk hinge 1, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 23.5–28.5 | 53–53.2 | 26 |
+| Desk hinge 2 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 45.8–50.8 | 53–53.7 | 26 |
+| Desk hinge 2, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 45.8–50.8 | 53–53.2 | 26 |
+| Desk hinge 2, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 45.8–50.8 | 53–53.2 | 26 |
+| Desk hinge 3 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 68.1–73.1 | 53–53.7 | 26 |
+| Desk hinge 3, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 68.1–73.1 | 53–53.2 | 26 |
+| Desk hinge 3, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 68.1–73.1 | 53–53.2 | 26 |
+| Desk hinge 4 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 90.4–95.4 | 53–53.7 | 26 |
+| Desk hinge 4, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 90.4–95.4 | 53–53.2 | 26 |
+| Desk hinge 4, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 90.4–95.4 | 53–53.2 | 26 |
+| Desk lock left (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 127.9–133.9 | 28.7–30.3 | 53–53.8 | 27 |
+| Desk lock right (turn button) | Turn button / cupboard turn (desk lock) | 1.6 × 6 × 0.8 | 127.9–133.9 | 88.7–90.3 | 53–53.8 | 27 |
+| Desk top | 18 mm birch plywood | 82.8 × 60 × 1.8 | 70–130 | 18.1–100.9 | 51.2–53 | 26 |
+| Desk knob (pull the desk down) | Cabinet knob Ø ~3 cm (to pull the desk down) | 3 × 3 × 2 | 112–115 | 58–61 | 53–55 | 27 |
 | Screen 1 (24", on a flat VESA mount inside the desk box) | Monitor 24" (we have it) | 54 × 32.5 × 5 | 97–129.5 | 32.5–86.5 | 41.5–46.5 | 28 |
 | VESA mount 1 | Flat VESA wall mount 75/100 (≤ 2.5 cm) | 12 × 12 × 2.5 | 107.3–119.3 | 53.5–65.5 | 39–41.5 | 28 |
-| Tray back (6 mm, over the gap) | 6 mm birch plywood | 82.8 × 21 × 0.6 | 53.2–74.2 | 18.1–100.9 | 39–39.6 | 19 |
-| Desk leg left | Folding table legs 70 cm (pair, standard part) | 70 × 3 × 3 | 124.5–127.5 | 20–90 | 53–56 | 22 |
-| Desk leg bracket left *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 6 × 6 × 0.6 | 123–129 | 19–25 | 53–53.6 | 22 |
-| Desk leg right *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 70 × 3 × 3 | 119.5–122.5 | 28.9–98.9 | 53–56 | 22 |
-| Desk leg bracket right *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 6 × 6 × 0.6 | 118–124 | 93.9–99.9 | 53–53.6 | 22 |
+| Tray back (6 mm, over the gap) | 6 mm birch plywood | 82.8 × 21 × 0.6 | 53.2–74.2 | 18.1–100.9 | 39–39.6 | 23 |
+| Desk leg left | Folding table legs 70 cm (pair, standard part) | 70 × 3 × 3 | 124.5–127.5 | 20–90 | 53–56 | 27 |
+| Desk leg bracket left *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 6 × 6 × 0.6 | 123–129 | 19–25 | 53–53.6 | 27 |
+| Desk leg right *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 70 × 3 × 3 | 119.5–122.5 | 28.9–98.9 | 53–56 | 27 |
+| Desk leg bracket right *(drawn only)* | Folding table legs 70 cm (pair, standard part) | 6 × 6 × 0.6 | 118–124 | 93.9–99.9 | 53–53.6 | 27 |
 
 ## Sockets + lights
 
 | Part | Material | Size | ↕ floor | ↔ window side | ⤓ back | Step |
 |---|---|---|---|---|---|---|
-| Desk socket strip (3 + USB) | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 3.5 × 24 × 5 | 73–97 | 97.6–101.1 | 45.2–50.2 | 20 |
-| Desk light (LED strip under the box top) | LED strip in an aluminium profile, ~80 cm, warm white + switch | 77.3 × 0.8 × 1.6 | 129.7–130.5 | 20.8–98.1 | 48.4–50 | 20 |
+| Desk socket strip (3 + USB) | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 3.5 × 24 × 5 | 73–97 | 97.6–101.1 | 45.2–50.2 | 24 |
+| Desk light (LED strip under the box top) | LED strip in an aluminium profile, ~80 cm, warm white + switch | 77.3 × 0.8 × 1.6 | 129.7–130.5 | 20.8–98.1 | 48.4–50 | 24 |
 | Reading light (LED profile under the niche top, Kallax side) | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 1.6 × 1.6 × 23.3 | 103.6–105.2 | 110.2–111.8 | 8.9–32.2 | 13 |
 | Phone outlet (socket + 2 USB) by the bed | Flat furniture outlet, 1 socket + 2 USB, with lead (phone by the bed) | 6 × 3.5 × 10 | 53.8–57.3 | 110–116 | 8.6–18.6 | 13 |
 | Splitter, 4 sockets (in the service corner) | Simple splitter / short power strip, 4 sockets (hangs by the bed) | 14 × 3 × 5 | 0.6–3.6 | 77.6–91.6 | 3.5–8.5 | 9 |
@@ -178,12 +186,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 13.8 × 0.6 | 61.2–75 | 95.6–96.2 | 40.7–41.3 | 18 |
 | Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 1.2 × 0.6 × 0.6 | 74.7–75.3 | 95.9–97.1 | 40.7–41.3 | 18 |
 | Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 2.1 | 42.7–43.3 | 95.6–96.2 | 37.4–39.5 | 18 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 12.5 × 0.6 | 30.5–43 | 95.6–96.2 | 39.2–39.8 | 27 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 7.3 | 30.2–30.8 | 95.6–96.2 | 39.5–46.8 | 27 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 10.5 × 0.6 | 20–30.5 | 95.6–96.2 | 46.5–47.1 | 27 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 32.8 | 19.7–20.3 | 95.6–96.2 | 14–46.8 | 27 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 16.4 × 0.6 | 3.6–20 | 95.6–96.2 | 13.7–14.3 | 27 |
-| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 8 | 3.3–3.9 | 95.6–96.2 | 6–14 | 27 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 12.5 × 0.6 | 30.5–43 | 95.6–96.2 | 39.2–39.8 | 25 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 7.3 | 30.2–30.8 | 95.6–96.2 | 39.5–46.8 | 25 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 10.5 × 0.6 | 20–30.5 | 95.6–96.2 | 46.5–47.1 | 25 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 32.8 | 19.7–20.3 | 95.6–96.2 | 14–46.8 | 25 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 16.4 × 0.6 | 3.6–20 | 95.6–96.2 | 13.7–14.3 | 25 |
+| Desk strip cable *(drawn only)* | Power strip, 3 sockets + USB, 3 m lead (for the desk) | 0.6 × 0.6 × 8 | 3.3–3.9 | 95.6–96.2 | 6–14 | 25 |
 | Reading light cable *(drawn only)* | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 0.6 × 22.7 × 0.6 | 29.3–52 | 115.7–116.3 | 7.8–8.4 | 13 |
 | Reading light cable *(drawn only)* | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 7.5 × 0.6 × 0.6 | 29–29.6 | 108.5–116 | 7.8–8.4 | 13 |
 | Reading light cable *(drawn only)* | LED strip in an aluminium profile, ~20 cm, warm white, switch + plug (reading light) | 0.6 × 0.6 × 3.4 | 29–29.6 | 108.2–108.8 | 4.7–8.1 | 13 |
@@ -196,7 +204,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Screw | Count |
 |---|---|
 | Wood screw 5 × 70 mm | 53 |
-| Wood screw 4 × 40 mm | 33 |
+| Wood screw 4 × 40 mm | 21 |
 | Wood screw 4 × 50 mm | 35 |
 | Wood screw 3.5 × 25 mm | 89 |
 | Wood screw 3.5 × 20 mm | 16 |
@@ -208,7 +216,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 ## Not drawn (small stuff on the shopping list)
 
-- 32 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
+- 64 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
 - ~10 Wood screws 3.5 × 16 mm (sockets, lights)
 - 1 box Brad nails 25 mm (thin skins, base top, cover strips)
 - 500 ml Wood glue (D3)
