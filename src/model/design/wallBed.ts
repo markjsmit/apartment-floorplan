@@ -41,7 +41,7 @@ export const wallBed: DesignGenerator = (params) => {
   const ml = num(params.mattressLength, 190);
   const mt = num(params.mattressThickness, 14);
   const mp = num(params.mattressPlay, 0.5);
-  const bp = num(params.bedPlay, 1);
+  const bp0 = num(params.bedPlay, 1);
   const bh = num(params.bedHeight, 10);
   // the bed frame: Mark's old bed's 2 solid beams (slat ledges halfway) or plywood rails
   const beams = String(params.frame ?? 'beams') === 'beams';
@@ -59,6 +59,7 @@ export const wallBed: DesignGenerator = (params) => {
   const boardT = beams ? beamT : t;
   const ledgerT = beams ? num(params.ledgerThickness, 1.8) : 0;
   const ledgerH = num(params.ledgerHeight, 4.5);
+  const ledgerGap = beams ? num(params.ledgerShort, 4.7) : 0; // the old ledgers stop this far short of each end
   const railT = boardT + ledgerT; // frame side, inside clearance
   const lp = beams ? Math.max(0, (beamL - ml) / 2) : num(params.lengthPlay, 0.25);
   const legLen = num(params.baseHeight, 30); // the standard bed legs: plate underside when down
@@ -91,8 +92,16 @@ export const wallBed: DesignGenerator = (params) => {
   // ---- derived sizes ----
   const BW = mw + 2 * mp + 2 * boardT; // bed box outer width (the mattress lies between the boards)
   const BL = beams ? beamL + 2 * t : ml + 2 * lp + 2 * t; // bed box outer length (beams: plywood ends over the beam ends)
+  // the old ledgers along the length (bed-up y, from the bed's bottom): they stop ledgerGap short of each board end
+  const ledger0 = (BL - beamL) / 2 + num(params.ledgerShort, 4.7);
+  const ledger1 = BL - ledger0;
   const rh = beams ? slatDrop : bh - t; // frame height above what the mattress lies on
   const fh = beams ? beamH : rh + t + r; // frame (rails, ends) height
+  // bed play each side: at least bedPlay, and (built frame first) wide enough that a standard 4 × 4 pillar exactly fills
+  // the side zone beside the 4 × 4 front post, so no screw has to bridge a gap (Mark, 22 Dec: no gaps > 0.5)
+  const bp = params.frameFirst !== false && beams
+    ? Math.max(bp0, W / 2 - num(params.backThickness, 0.6) - 2 * Math.min(4, Math.max(3, num(params.stickThick, 4))) - BW / 2)
+    : bp0;
   const HI = BW + 2 * bp; // housing inside width
   // FRAME FIRST, built in place (Mark): 4 posts + the top board, rails, a hinge beam and thick dividers make the structure;
   // the side walls, base top / bottom and back are thin skins screwed on from the front / inside. Nothing into the walls.
@@ -171,7 +180,7 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'knob', weight: 0.03, name: 'Cabinet knob Ø ~3 cm (to pull the desk down)', kind: 'hardware', spec: 'flat cabinet knob Ø 25–35 mm, ≤ 25 mm deep, light wood or brushed steel' },
     { id: 'strap', weight: 0.15,  name: 'Mattress strap 2 m with buckle', kind: 'hardware', spec: '25 mm webbing strap with cam buckle, ~2 m' },
     { id: 'angle-bracket', weight: 0.05,  name: 'Angle bracket 40 × 40 mm', kind: 'hardware', spec: 'steel angle bracket 40 × 40 × 2 mm, 2 holes per side' },
-    ...([['screw-6x80', 6, 80], ['screw-5x70', 5, 70], ['screw-5x50', 5, 50], ['screw-4x50', 4, 50], ['screw-4x40', 4, 40], ['screw-4x30', 4, 30], ['screw-4x25', 4, 25], ['screw-3x25', 3.5, 25], ['screw-3x16', 3.5, 16]] as const).map(([id, d, l]): Stock => ({
+    ...([['screw-6x80', 6, 80], ['screw-5x70', 5, 70], ['screw-5x50', 5, 50], ['screw-4x50', 4, 50], ['screw-4x40', 4, 40], ['screw-4x30', 4, 30], ['screw-4x25', 4, 25], ['screw-3x25', 3.5, 25], ['screw-3x20', 3.5, 20], ['screw-3x16', 3.5, 16]] as const).map(([id, d, l]): Stock => ({
       id, weight: (d * d * l) / 25000, name: `Wood screw ${d} × ${l} mm`, kind: 'hardware', spec: `${d} × ${l} mm wood screws, countersunk head, Torx`,
     })),
     { id: 'long-screw', weight: 0.012, name: 'Wood screw 5 × 80 mm (top board → Kallax)', kind: 'hardware', spec: `5 × 80 mm wood screws, countersunk (through ${t} board + ${shelfT} shelf, ~3 cm into the Kallax top)` },
@@ -262,7 +271,7 @@ export const wallBed: DesignGenerator = (params) => {
   // the old sides (22 Dec): white chipboard outside, a plywood ledger (~2.7) inside. Chipboard edges hold screws badly, so
   // everything on the front edge (legs, keepers, handles, the hinges' outer screws) goes into the plywood ledger's edge
   const edgeX = BW / 2 - railT + ledgerT / 2; // middle of the plywood part of the front edge
-  const hingeX = beams ? [-(edgeX - 3.5), edgeX - 3.5] : [-BW / 2 + 5, BW / 2 - 5]; // 2 heavy hinges, as far apart as they go; their outer screws in the plywood ledger (Mark 29 Nov / 22 Dec)
+  const hingeX = beams ? [-(BW / 2 - railT - 6), BW / 2 - railT - 6] : [-BW / 2 + 5, BW / 2 - 5]; // 2 heavy hinges, as far apart as they go; their outer screws in the plywood ledger (Mark 29 Nov / 22 Dec)
   const frameY = Bb - sk - fbH / 2; // rails + cross beams: right under the thin base top
   const inner = frameFirst ? HI + 2 * sk - 2 * fbT - 2 * t : HI + 2 * sk - 2 * fbT; // between the end dividers (inside the side rails)
   const bayW = frameFirst ? (inner - (bays - 1) * t) / bays : (HI - (bays - 1) * t) / bays;
@@ -371,7 +380,8 @@ export const wallBed: DesignGenerator = (params) => {
         for (const z of [rz1 + stickT / 2, cz0 + lw / 2]) {
           for (let k = 0; k <= ny; k++) screw(`screw-skin-${s}-${++n}`, 'screw-3x25', 9, [side * (HI / 2), Bb + 8 + ((topY - Bb - 16) * k) / ny, z], 'x', side as 1 | -1, 2.5);
         }
-        for (const dz of [-8, 8]) screw(`screw-skin-${s}-${++n}`, 'screw-3x25', 9, [side * (HI / 2), Bb + 50, (rz0 + rz1) / 2 + dz], 'x', side as 1 | -1, 2.5);
+        // into the rail (3 thick) / on the Kallax side the 18 mm fixture board: a shorter screw there, so it doesn't poke out
+        for (const dz of [-8, 8]) screw(`screw-skin-${s}-${++n}`, side > 0 && beams ? 'screw-3x20' : 'screw-3x25', 9, [side * (HI / 2), Bb + 50, (rz0 + rz1) / 2 + dz], 'x', side as 1 | -1, 2.5);
       }
       if (fillers) {
         box(`cover-${s}`, `Front cover strip ${s} (${sk * 10} mm, decorative)`, 'housing', 'ply6', 8, [gap, sideH, sk], [side * (W / 2 - gap / 2), sideH / 2, D - sk / 2], {
@@ -381,7 +391,7 @@ export const wallBed: DesignGenerator = (params) => {
     }
     for (const [id, name, z, note] of [
       ['base-back-beam', 'Base back beam', backPD / 2, 'Thin is fine. Between the side rails at the back: the back panel screws onto its front face.'],
-      ['base-hinge-beam', 'Hinge beam ★', hingeBeamZ, `★ Thick is better: the 2 hinges screw into it (5 × 50 through the base top). Centred ${r1(hingeBeamZ)} cm from the back, under the hinge leaves: both screw rows land in it. Pencil a line ${r1(inner / 2 - (hingeX[1] - 5))} cm in from each end divider = the hinges' inner edge (their outer screws land in the bed side's plywood ledger).`],
+      ['base-hinge-beam', 'Hinge beam ★', hingeBeamZ, `★ Thick is better: the 2 hinges screw into it (5 × 50 through the base top). Centred ${r1(hingeBeamZ)} cm from the back, under the hinge leaves: both screw rows land in it. Pencil a line ${r1(inner / 2 - (hingeX[1] - 5))} cm in from each end divider = the hinges' inner edge.`],
       ['base-front-beam', 'Base front beam ★', BD - fbT / 2, '★ Thick is better: the bed rests on it (via the strip) when down.'],
     ] as const) {
       const thin = id === 'base-back-beam';
@@ -419,8 +429,9 @@ export const wallBed: DesignGenerator = (params) => {
         for (const dy of [-fbH / 4, fbH / 4]) screw(`screw-rail-${++sn}`, 'screw-5x70', 3, [rx, frameY + dy, z], 'x', side as 1 | -1, 7, 'base');
       }
     }
-    for (const z of [backPD / 2, hingeBeamZ, BD - fbT / 2]) {
-      for (let i = 1; i < bays; i++) screw(`screw-beam-${++sn}`, 'screw-4x50', 5, [divX(i), Bb - sk, z], 'y', -1, 5, 'base');
+    // down through the 2 thick beams into the middle dividers (the thin back beam sits higher: the divider doesn't reach it)
+    for (const z of [hingeBeamZ, BD - fbT / 2]) {
+      for (let i = 1; i < bays; i++) screw(`screw-beam-${++sn}`, 'screw-5x70', 5, [divX(i), Bb - sk, z], 'y', -1, 7, 'base');
     }
     if (backPanel) {
       for (const x of [-HI / 3, 0, HI / 3]) screw(`screw-lath-${++sn}`, 'screw-4x40', 7, [x, topY - lw, backPD / 2], 'y', 1, Math.min(4, lw + t - 0.4));
@@ -436,14 +447,14 @@ export const wallBed: DesignGenerator = (params) => {
     }
     for (const side of [-1, 1]) {
       // the frame rail behind each skin: screwed through the front post into its end (from the front)
-      screw(`screw-siderail-${++sn}`, 'screw-5x70', 8, [side * (HI / 2 + sk + lt / 2), Bb + 50, D - (fillers ? sk : 0)], 'z', -1, 7);
+      screw(`screw-siderail-${++sn}`, 'screw-5x70', 8, [side * (HI / 2 + sk + (side > 0 && beams ? t : lt) / 2), Bb + 50, D - (fillers ? sk : 0)], 'z', -1, 7);
     }
   // bed rest strip on the top, in front of the hinges, in pieces so the hinge leaves lie on the top board in between
   const cuts = [-HI / 2, ...hingeX.flatMap((x) => [Math.max(-HI / 2, x - 7), Math.min(HI / 2, x + 7)]), HI / 2]; // gaps 2 cm wider than the hinge (none left outside)
   for (let i = 0; i < cuts.length; i += 2) {
     const [x0, x1] = [cuts[i], cuts[i + 1]];
     if (x1 - x0 < 2) continue;
-    for (const [dx, z] of [[-(x1 - x0) / 4, hingeBeamZ], [(x1 - x0) / 4, BD - fbT / 2]] as const) screw(`screw-strip-${++sn}`, 'screw-4x30', 6, [(x0 + x1) / 2 + dx, Bb + 2 * R, z], 'y', -1, 3, 'base');
+    for (const [dx, z] of [[-(x1 - x0) / 4, hingeBeamZ], [(x1 - x0) / 4, BD - fbT / 2]] as const) screw(`screw-strip-${++sn}`, 'screw-4x50', 6, [(x0 + x1) / 2 + dx, Bb + 2 * R, z], 'y', -1, 5, 'base');
     box(`bed-rest-${i / 2 + 1}`, 'Bed rest strip (the bed lies on it when down)', 'base', 'ply18', 6, [x1 - x0, 2 * R, fd], [(x0 + x1) / 2, Bb + R, (fz0 + fz1) / 2], {
       notes: `${r1(2 * R)} thick = the hinge knuckle Ø, so the bed lies flat on it and the closed hinges fit under the bed. Glue + 4 × 30 down into the front + hinge beam; gaps at the 2 hinges.`,
     });
@@ -641,7 +652,7 @@ export const wallBed: DesignGenerator = (params) => {
         color: '#f1f0ec', material: undefined,
         notes: `From the old bed: white melamine chipboard, ${beamL} × ${beamH} × ${r1(boardT)}. Take the metal hook connectors off its ends. Chipboard holds screws badly in its edges: screw into the plywood ledger beside it where you can. Its front edge rests on the bed rest strip when the bed is down.`,
       }));
-      onBed(box(`bed-ledger-${s}`, `Old bed side ${s}: plywood ledger`, 'bed', 'old-ledger', 4, [ledgerT, beamL - 9.4, ledgerH], [side * (BW / 2 - boardT - ledgerT / 2), bedY, D - ledgerH / 2], {
+      onBed(box(`bed-ledger-${s}`, `Old bed side ${s}: plywood ledger`, 'bed', 'old-ledger', 4, [ledgerT, beamL - 2 * ledgerGap, ledgerH], [side * (BW / 2 - boardT - ledgerT / 2), bedY, D - ledgerH / 2], {
         notes: `From the old bed: plywood ~${r1(ledgerT)} × ${r1(ledgerH)} along the inside of the side, flush with its desk-side edge (it stops ~4.7 cm short of each end). The slats lie on it. Its edge is what the legs, keepers, handles and hinge screws go into.`,
       }));
     } else {
@@ -657,8 +668,8 @@ export const wallBed: DesignGenerator = (params) => {
     let bn = 0;
     for (const side of [-1, 1]) {
       for (const dz of [-fh / 4, fh / 4]) {
-        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - railT / 2), yb, D - fh / 2 + dz], 'y', 1, 8, 'bed'));
-        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - railT / 2), yb + BL, D - fh / 2 + dz], 'y', -1, 8, 'bed'));
+        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - boardT / 2), yb, D - fh / 2 + dz], 'y', 1, 8, 'bed'));
+        onBed(screw(`screw-end-${++bn}`, 'screw-6x80', 10, [side * (BW / 2 - boardT / 2), yb + BL, D - fh / 2 + dz], 'y', -1, 8, 'bed'));
       }
     }
   }
@@ -700,14 +711,14 @@ export const wallBed: DesignGenerator = (params) => {
   // base top (in the strip's gap), bed leaf on the head panel; bed down = hinge closed, the leaves 2R apart.
   for (const [i, x] of hingeX.entries()) {
     knuckle(`hinge-${i + 1}`, `Heavy hinge ${i + 1} (bed ↔ base)`, 'bed', 'hinge-heavy', 8, 10, R, [x, P[0], P[1]], {
-      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: its outer screws (5 × 50) straight into the plywood ledger of the old bed side (not the chipboard), the others 4 × 25 into the ${panelFront ? 'panel + the head strip behind it' : 'head panel + plate'} (pre-drill).`,
+      notes: `Knuckle Ø ${r1(2 * R)} lies on the base top against the bed rest strip. Fixed leaf: screws through the base top into the hinge beam (5 × 50). Bed leaf: all its screws into the panel + the head strip behind it (the old ledgers stop short of the head end), the others 4 × 25 into the ${panelFront ? 'panel + the head strip behind it' : 'head panel + plate'} (pre-drill).`,
       with: [`hinge-${i + 1}-base-leaf`, `hinge-${i + 1}-bed-leaf`],
     });
     box(`hinge-${i + 1}-base-leaf`, `Heavy hinge ${i + 1}, fixed leaf`, 'bed', 'hinge-heavy', 8, [10, 0.3, 4.6], [x, Bb + 0.15, P[1] + 2.6], { color: '#9a9ca0', material: undefined, bom: false });
     onBed(box(`hinge-${i + 1}-bed-leaf`, `Heavy hinge ${i + 1}, bed leaf`, 'bed', 'hinge-heavy', 8, [10, 4.6, 0.3], [x, P[0] + 2.6, D + 0.15], { color: '#9a9ca0', material: undefined, bom: false }));
     for (const dx of [-3.5, 0, 3.5]) {
       for (const d of [-1.2, 1.2]) {
-        screw(`screw-hinge-${i + 1}-f${dx}${d}`, 'screw-5x50', 13, [x + dx, Bb + 0.3, P[1] + 2.6 + d], 'y', -1, 5, 'bed');
+        screw(`screw-hinge-${i + 1}-f${dx}${d}`, 'screw-4x40', 13, [x + dx, Bb + 0.3, P[1] + 2.6 + d], 'y', -1, 4, 'bed');
         const inBeam = beams && Math.abs(x + dx) > BW / 2 - railT + 0.4; // over the beam's front edge: a long one into the beam
         onBed(screw(`screw-hinge-${i + 1}-b${dx}${d}`, inBeam ? 'screw-5x50' : 'screw-4x25', 13, [x + dx, P[0] + 2.6 + d, D + 0.3], 'z', -1, inBeam ? 5 : 2.5, 'bed'));
       }
@@ -716,7 +727,8 @@ export const wallBed: DesignGenerator = (params) => {
 
   // ---------- 7. bed legs: standard wall bed folding legs (bought: leg + its own swing hinge on a mounting plate). Bed up:
   // they hang down along the plate (towards the head). Bed coming down: they swing to vertical by themselves. ----------
-  const legAt = [BL - t - 2.25 - 0.5, ...(midLegs ? [midAt] : [])];
+  // on the plywood ledger's edge (beams): it stops short of the foot end, so the legs sit just inside its end
+  const legAt = [beams ? Math.min(BL - t - 2.75, ledger1 - 3.5) : BL - t - 2.25 - 0.5, ...(midLegs ? [midAt] : [])];
   const legX = beams ? edgeX : BW / 2 - railT - 0.6 - 2.25;
   legAt.forEach((a, i) => {
     const which = i === 0 ? 'foot' : 'mid';
@@ -857,22 +869,26 @@ export const wallBed: DesignGenerator = (params) => {
     const strips: [string, string, number, number, number][] = [
       // id, name, y from, y to, half width
       ['bed-strip-head', 'Head strip (the hinges screw into it)', yb + t, yb + t + hp, iw / 2],
-      ['bed-strip-foot', 'Foot strip', yb + BL - t - 6, yb + BL - t, iw / 2],
+      ['bed-strip-foot', 'Foot strip', yb + ledger1 - 5, yb + BL - t, iw / 2],
     ];
     let sn2 = 0;
     for (const [id, name, y0, y1, hw] of strips) {
       onBed(box(id, name, 'bed', 'ply18', 12, [2 * hw, y1 - y0, sT], [0, (y0 + y1) / 2, sz], {
         notes: `${r1(y1 - y0)} cm wide strip of 18 mm plywood across the cable space, ${id === 'bed-strip-screen' ? 'between the desk box sides: 2 × 6 × 80 through each beam + box side into its ends. 4 M5 T-nuts hammered into its back (VESA 75 / 100 pattern) before the panel goes on: the mount bolts in from the front with M5 bolts, the screen hangs on the beams' : 'beam to beam: 2 × 5 × 70 through each beam into its ends'}. The panel screws onto it.`,
       }));
+      // its ends are screwed through the old side (board + ledger): only where the ledger is (it stops short of the ends)
+      const ys0 = Math.max(y0 + 1, yb + ledger0 + 1.2);
+      const ys1 = Math.min(y1 - 1, yb + ledger1 - 1.2);
       for (const side of [-1, 1]) {
-        for (const dy of [-(y1 - y0) / 4, (y1 - y0) / 4]) {
+        for (const yy of [ys0 + (ys1 - ys0) * 0.15, ys0 + (ys1 - ys0) * 0.85]) {
+          const dy = yy - (y0 + y1) / 2;
           onBed(screw(`screw-bedstrip-${++sn2}`, id === 'bed-strip-screen' ? 'screw-6x80' : 'screw-5x70', 12, [side * (BW / 2), (y0 + y1) / 2 + dy, sz], 'x', (-side) as 1 | -1, 7, 'bed'));
         }
       }
     }
     // side strips along the beams, between the cross strips (the desk box sides take their place at the box)
     // the old frame's own plywood ledgers run along the sides of the cable space: they replace the side strips
-    const segs: [number, number][] = keepSlats ? [] : [[yb + t + hp, boxBot], [boxTop + t, yb + BL - t - 6]];
+    const segs: [number, number][] = [[yb + t + hp, boxBot], [boxTop + t, keepSlats ? yb + ledger1 - 5 : yb + BL - t - 6]];
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'l' : 'r';
       segs.forEach(([y0, y1], i) => {
@@ -925,7 +941,7 @@ export const wallBed: DesignGenerator = (params) => {
       }));
       for (const side of [-1, 1]) {
         const n = Math.max(1, Math.round((y1 - y0) / 30));
-        for (let k = 0; k <= n; k++) onBed(screw(`screw-panel-${++pn}`, 'screw-3x25', 12, [side * (hw - 2), y0 + 2 + ((y1 - y0 - 4) * k) / n, D], 'z', -1, 2.5, 'bed'));
+        for (let k = 0; k <= n; k++) onBed(screw(`screw-panel-${++pn}`, 'screw-3x20', 12, [side * (hw - 2), y0 + 2 + ((y1 - y0 - 4) * k) / n, D], 'z', -1, 2.5, 'bed'));
       }
     }
   }
@@ -1616,7 +1632,7 @@ export const wallBed: DesignGenerator = (params) => {
       if (/^(bed-plate|bed-strip-|bed-desk-board|tray-|box-top$|desk-top$)/.test(id)) {
         const g = (p.geometry as { size: Vec3 }).size;
         trim(p, ['x'], 'mid', id === 'desk-top' ? Math.max(0, fit - (boxIn - g[0])) : fit);
-        if (/^(bed-plate|bed-desk-board)/.test(id)) trim(p, ['y'], 'mid', fit);
+        if (/^(bed-plate|bed-desk-board)/.test(id)) trim(p, ['y'], id === 'bed-plate' ? 'low' : id === 'bed-plate-foot' ? 'high' : 'mid', fit);
         continue;
       }
       // posts / pillars / fillers: hang from the top board, 1 cm short, a shim (wedge / felt) under each at the floor
