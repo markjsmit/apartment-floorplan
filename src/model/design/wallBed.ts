@@ -1365,7 +1365,8 @@ export const wallBed: DesignGenerator = (params) => {
     ['rails', { title: 'Base bottom + side rails', text: [
       '**Thin bottom** on the floor',
       '**Side rails** ★ inside the posts',
-      `Top at ${fT(Bb - sk)} from the floor`,
+      '⚠️ **Exact**: the bed must land on strip + legs at once',
+      `So: rail top = **real leg − ${r1(2 * R + sk)}** (mark it from a leg)`,
       '**2 screws** through the rail into each post',
     ] }],
     ['enddiv', { title: 'End dividers', text: [
@@ -1481,6 +1482,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**2 legs** on the beam front edges, foot end',
       "Screws: per the **legs' instructions**",
       'First **swing down**: legs **unfold**',
+      'Lands on **strip + legs** at once? **Felt pads** to fine-tune',
     ] }],
     ['deskbox', { title: 'Desk box', state: 'flipped', text: [
       'Still **upside down** on the floor',
@@ -1511,6 +1513,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**Folding legs** near the front corners',
       '**Knob** below them',
       '**2 turn buttons** on the box top: **lock it**',
+      '(desk not level later? **felt pads** under its legs)',
       'Locked, or it swings open when you stand it up',
     ] }],
     ['screen', { title: 'Screen', state: 'desk', text: [
