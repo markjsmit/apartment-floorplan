@@ -52,7 +52,13 @@ export const wallBed: DesignGenerator = (params) => {
   const slatT = num(params.slatThickness, 2);
   const slatW = num(params.slatWidth, 6);
   const slatN = Math.max(0, Math.round(num(params.slatCount, 14)));
-  const railT = beams ? beamT : t; // frame rail thickness
+  // the old sides (measured 22 Dec): a white chipboard board (beamThickness) + an 18 mm plywood ledger inside it at the
+  // desk-side edge, under the slats. The mattress lies between the boards; everything inside the bed (desk box, panel,
+  // strips) keeps clear of the ledgers, so railT = board + ledger
+  const boardT = beams ? beamT : t;
+  const ledgerT = beams ? num(params.ledgerThickness, 1.8) : 0;
+  const ledgerH = num(params.ledgerHeight, 4.5);
+  const railT = boardT + ledgerT; // frame side, inside clearance
   const lp = beams ? Math.max(0, (beamL - ml) / 2) : num(params.lengthPlay, 0.25);
   const legLen = num(params.baseHeight, 30); // the standard bed legs: plate underside when down
   // the mattress plate sits this far up inside the frame (the recess on the bed front)
@@ -82,7 +88,7 @@ export const wallBed: DesignGenerator = (params) => {
   const legColor = String(params.legColor ?? '#1e1e20'); // Mark's bought legs (bed + desk): black
 
   // ---- derived sizes ----
-  const BW = mw + 2 * mp + 2 * railT; // bed box outer width
+  const BW = mw + 2 * mp + 2 * boardT; // bed box outer width (the mattress lies between the boards)
   const BL = beams ? beamL + 2 * t : ml + 2 * lp + 2 * t; // bed box outer length (beams: plywood ends over the beam ends)
   const rh = beams ? slatDrop : bh - t; // frame height above what the mattress lies on
   const fh = beams ? beamH : rh + t + r; // frame (rails, ends) height
@@ -168,9 +174,9 @@ export const wallBed: DesignGenerator = (params) => {
       id, weight: (d * d * l) / 25000, name: `Wood screw ${d} × ${l} mm`, kind: 'hardware', spec: `${d} × ${l} mm wood screws, countersunk head, Torx`,
     })),
     { id: 'long-screw', weight: 0.012, name: 'Wood screw 5 × 80 mm (top board → Kallax)', kind: 'hardware', spec: `5 × 80 mm wood screws, countersunk (through ${t} board + ${shelfT} shelf, ~3 cm into the Kallax top)` },
-    { id: 'old-beam', weight: (beamL * beamH * (beamT - Math.min(2.7, beamT)) * 0.65) / 1000, name: `Old bed side board ${beamL} × ${beamH} × ${r1(beamT - Math.min(2.7, beamT))} (white melamine chipboard)`, kind: 'owned' },
-    { id: 'old-ledger', weight: (beamL * 4.5 * Math.min(2.7, beamT) * 0.6) / 1000, name: 'Old bed ledger, plywood ~2.7 × 4.5 (screwed inside each side, the slats lie on it)', kind: 'owned' },
-    { id: 'old-slat', weight: ((BW - 2 * railT) * slatW * slatT * 0.5) / 1000, name: `Slat ${r1(BW - 2 * railT)} × ${slatW} × ${slatT} (from our old bed)`, kind: 'owned' },
+    { id: 'old-beam', weight: (beamL * beamH * boardT * 0.65) / 1000, name: `Old bed side board ${beamL} × ${beamH} × ${r1(boardT)} (white melamine chipboard)`, kind: 'owned' },
+    { id: 'old-ledger', weight: (beamL * ledgerH * ledgerT * 0.6) / 1000, name: `Old bed ledger, plywood ${r1(ledgerT)} × ${r1(ledgerH)} (inside each side, the slats lie on it)`, kind: 'owned' },
+    { id: 'old-slat', weight: ((BW - 2 * boardT) * slatW * slatT * 0.5) / 1000, name: `Slat ${r1(BW - 2 * boardT)} × ${slatW} × ${slatT} (from our old bed)`, kind: 'owned' },
     { id: 'monitor', weight: 4.5, name: `Monitor ${num(params.monitorInch, 24)}" (we have it)`, kind: 'owned' },
     { id: 'vesa-mount', weight: 0.5, name: 'Flat VESA wall mount 75/100 (≤ 2.5 cm)', kind: 'hardware', spec: 'flat (or slim tilt) VESA 75×75 / 100×100 wall mount, ≤ 25 mm deep; bolt it through the bed plate (M5 + big washers)' },
     { id: 'power-strip', weight: 0.4, name: 'Power strip, 3 sockets + USB, 3 m lead (for the desk)', kind: 'hardware', spec: 'plain power strip with screw holes, 3 sockets (+ USB if you like), switch, 3 m lead' },
@@ -253,7 +259,6 @@ export const wallBed: DesignGenerator = (params) => {
 
   // the old sides (22 Dec): white chipboard outside, a plywood ledger (~2.7) inside. Chipboard edges hold screws badly, so
   // everything on the front edge (legs, keepers, handles, the hinges' outer screws) goes into the plywood ledger's edge
-  const ledgerT = beams ? Math.min(2.7, railT) : railT;
   const edgeX = BW / 2 - railT + ledgerT / 2; // middle of the plywood part of the front edge
   const hingeX = beams ? [-(edgeX - 3.5), edgeX - 3.5] : [-BW / 2 + 5, BW / 2 - 5]; // 2 heavy hinges, as far apart as they go; their outer screws in the plywood ledger (Mark 29 Nov / 22 Dec)
   const frameY = Bb - sk - fbH / 2; // rails + cross beams: right under the thin base top
@@ -290,24 +295,35 @@ export const wallBed: DesignGenerator = (params) => {
           // back: the gap between the post and the skin gets a filler batten (the skin is nailed onto it; hidden)
           const fw = W / 2 - w - (HI / 2 + sk);
           if (k === 'back' && fw > 0.3) {
-            box(`post-filler-${k}`, `Filler, Kallax post ${k} (floor → top board)`, 'housing', 'stick-thin', 2, [fw, topY, Math.min(d, lw)], [HI / 2 + sk + fw / 2, topY / 2, z], {
-              notes: `${r1(fw)} cm: whatever thin batten fits (shim it). Hidden behind the skin. 4 × 50 into the post every 40 cm. The base side rail screws into it, the side skin's back cleat screws into it.`,
+            // a standard batten right behind the skin line (pre-cut, nothing to rip): when there's more room than that, it
+            // stands as an extra thin post of its own (hangs from the top board), not screwed to the Kallax post
+            const ffw = Math.min(fw, lw);
+            const free = fw - ffw > 0.5;
+            box(`post-filler-${k}`, free ? 'Back post, Kallax side inner (floor → top board)' : `Filler, Kallax post ${k} (floor → top board)`, 'housing', 'stick-thin', 2, [ffw, topY, Math.min(d, lw)], [HI / 2 + sk + ffw / 2, topY / 2, z], {
+              notes: free
+                ? `A ${r1(ffw)} × ${r1(Math.min(d, lw))} batten right behind the skin line, ${r1(fw - ffw)} cm from the Kallax post (that gap is fine). Hangs from the top board like the other posts: 2 × 5 × 80 down through the top board, a shim at the floor. The back cleat and the base side rail screw into it.`
+                : `${r1(fw)} cm: whatever thin batten fits. Hidden behind the skin. 4 × 50 into the post every 40 cm. The base side rail and the back cleat screw into it.`,
             });
+            if (free) for (const dz of [-d / 4, d / 4]) screw(`screw-post-filler-${dz > 0 ? 2 : 1}`, 'long-screw', 2, [HI / 2 + sk + ffw / 2, topY + t, z + dz], 'y', -1, 8);
           }
         }
         if (k === 'front') {
           // front: a second pillar beside the post (both 0.6 back from the front), so the front board over the side zone
           // is held on both edges. Kallax side: on the inside (the skin + base rail fix to it); window side: on the outside.
           const room = W / 2 - (HI / 2 + sk) - w; // the side zone beside the post
-          const pw = Math.min(lw, Math.floor(room * 10) / 10); // a standard batten, or a thinner one (≥ 1.5) if that's all that fits
+          // the thickest standard batten that fits (pre-cut, no ripping): the screws bridge the gap that's left
+          const thick = room >= stickT;
+          const pw = thick ? stickT : Math.min(lw, Math.floor(room * 10) / 10);
+          const pd = thick ? stickT : lw;
+          const pGap = room - pw;
           if (pw >= 1.5) {
             const pxIn = side > 0 ? HI / 2 + sk + pw / 2 : -(W / 2 - pw / 2);
-            box(`pillar-${s}-front`, `Front pillar ${s}, beside the post (floor → top board)`, 'housing', 'stick-thin', 2, [pw, topY, lw], [pxIn, topY / 2, z], {
-              notes: `A ${pw} × ${lw} batten, ${sk} cm back from the front like the post (the front board covers both). ${r1(room - pw)} cm to the post: 5 × 4 × 50 through it into the post.`
+            box(`pillar-${s}-front`, `Front pillar ${s}, beside the post (floor → top board)`, 'housing', thick ? 'stick-thick' : 'stick-thin', 2, [pw, topY, pd], [pxIn, topY / 2, z], {
+              notes: `A ${pw} × ${pd} batten, ${sk} cm back from the front like the post (the front board covers both). ${r1(pGap)} cm to the post (fine, the screws bridge it): 5 × ${pw + pGap > 3 ? '5 × 70' : '4 × 50'} through it into the post.`
                 + (side > 0 ? ' The side skin is nailed onto it.' : ` ${r1(wallGap)} cm off the window wall (skirting).`),
             });
             const sx = side > 0 ? HI / 2 + sk : -(W / 2);
-            for (let k2 = 0; k2 < 5; k2++) screw(`screw-pillar-${s}-${k2}`, 'screw-4x50', 2, [sx, 20 + ((topY - 40) * k2) / 4, z], 'x', 1, 5);
+            for (let k2 = 0; k2 < 5; k2++) screw(`screw-pillar-${s}-${k2}`, pw + pGap > 3 ? 'screw-5x70' : 'screw-4x50', 2, [sx, 20 + ((topY - 40) * k2) / 4, z], 'x', 1, 5);
           }
         }
       }
@@ -619,13 +635,12 @@ export const wallBed: DesignGenerator = (params) => {
     if (beams) {
       // the old side (22 Dec photos): a white melamine chipboard board outside + a plywood ledger along its inside, at the
       // desk-side edge; the slats lie on the ledgers
-      const boardT = railT - ledgerT;
       onBed(box(`bed-rail-${s}`, `Old bed side ${s}: white board`, 'bed', 'old-beam', 4, [boardT, beamL, fh], [side * (BW / 2 - boardT / 2), bedY, D - fh / 2], {
         color: '#f1f0ec', material: undefined,
         notes: `From the old bed: white melamine chipboard, ${beamL} × ${beamH} × ${r1(boardT)}. Take the metal hook connectors off its ends. Chipboard holds screws badly in its edges: screw into the plywood ledger beside it where you can. Its front edge rests on the bed rest strip when the bed is down.`,
       }));
-      onBed(box(`bed-ledger-${s}`, `Old bed side ${s}: plywood ledger`, 'bed', 'old-ledger', 4, [ledgerT, beamL - 9.4, 4.5], [side * (BW / 2 - boardT - ledgerT / 2), bedY, D - 4.5 / 2], {
-        notes: `From the old bed: plywood ~${r1(ledgerT)} × 4.5 along the inside of the side, flush with its desk-side edge (it stops ~4.7 cm short of each end). The slats lie on it. Its edge is what the legs, keepers, handles and hinge screws go into.`,
+      onBed(box(`bed-ledger-${s}`, `Old bed side ${s}: plywood ledger`, 'bed', 'old-ledger', 4, [ledgerT, beamL - 9.4, ledgerH], [side * (BW / 2 - boardT - ledgerT / 2), bedY, D - ledgerH / 2], {
+        notes: `From the old bed: plywood ~${r1(ledgerT)} × ${r1(ledgerH)} along the inside of the side, flush with its desk-side edge (it stops ~4.7 cm short of each end). The slats lie on it. Its edge is what the legs, keepers, handles and hinge screws go into.`,
       }));
     } else {
       onBed(box(`bed-rail-${s}`, `Bed frame rail ${s}`, 'bed', 'ply18', 4, [t, BL, fh], [side * (BW / 2 - t / 2), bedY, D - fh / 2], {
@@ -661,7 +676,7 @@ export const wallBed: DesignGenerator = (params) => {
     const y1 = yb + BL - t - slatW / 2 - 2;
     for (let i = 0; i < slatN; i++) {
       const y = slatN > 1 ? y0 + slatW / 2 + ((y1 - y0 - slatW / 2) * i) / (slatN - 1) : (y0 + y1) / 2;
-      onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * railT, slatW, slatT], [0, y, zr - pT - slatT / 2], {
+      onBed(box(`slat-${i + 1}`, 'Slat (old bed)', 'bed', 'old-slat', 4, [BW - 2 * boardT, slatW, slatT], [0, y, zr - pT - slatT / 2], {
         material: pine, notes: `From the old bed, left in the frame as they are (the frame comes in as one piece), ${r1(slatDrop)} cm below the beams' top: the mattress lies on them${panelFront ? ', the cables lie behind them in the space in front (reach them between the slats with the mattress off)' : ', the plate lies against them (screwed to the beams, not to them)'}.`,
       }));
     }
@@ -1359,7 +1374,8 @@ export const wallBed: DesignGenerator = (params) => {
       '(within **3 cm** of its front / back edge)',
       `Wall side: **${r1(wallGap)} cm** off the wall`,
       '**2 screws** down through the top board each',
-      '**Pillar** beside each front post, **filler** at the back',
+      '**Pillar** beside each front post',
+      'Kallax side: an **extra thin post** at the back',
       '**1 cm shim** under each, **plumb**, prop out',
     ] }],
     ['rails', { title: 'Base bottom + side rails', text: [
