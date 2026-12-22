@@ -10,7 +10,7 @@ const room = RoomSchema.parse({
 const walls = resolveWalls(room);
 const box = (x: number, z: number, rotationDeg = 0) => ({
   position: [x, 0, z] as [number, number, number], rotationDeg,
-  min: [-50, 0, -50] as [number, number, number], max: [50, 80, 50] as [number, number, number],
+  min: [-50, 0, -50] as [number, number, number], max: [50, 180, 50] as [number, number, number],
 });
 
 describe('moveWithCollision', () => {
@@ -31,7 +31,7 @@ describe('moveWithCollision', () => {
   it('respects item rotation', () => {
     // a 100 x 20 plank rotated 90 degrees runs along z
     const plank = { position: [150, 0, 150] as [number, number, number], rotationDeg: 90,
-      min: [-50, 0, -10] as [number, number, number], max: [50, 80, 10] as [number, number, number] };
+      min: [-50, 0, -10] as [number, number, number], max: [50, 180, 10] as [number, number, number] };
     const colliders = buildColliders(walls, [plank]);
     expect(isFree([150, 120], 5, colliders)).toBe(false);
     expect(isFree([120, 150], 5, colliders)).toBe(true);
@@ -60,7 +60,7 @@ describe('findFreeSpawn', () => {
 describe('squeezed between furniture and a wall', () => {
   // a shelf ending 30 cm from the south wall: too narrow for a 40 cm wide player
   const shelf = { position: [40, 0, 230] as [number, number, number], rotationDeg: 0,
-    min: [-40, 0, -40] as [number, number, number], max: [40, 80, 40] as [number, number, number] };
+    min: [-40, 0, -40] as [number, number, number], max: [40, 180, 40] as [number, number, number] };
   const colliders = buildColliders(walls, [shelf]);
 
   it('a move into the gap is refused instead of ending up inside something', () => {
@@ -118,8 +118,8 @@ describe('buildColliders: items made of parts', () => {
     const colliders = buildColliders(walls, [wallBed]);
     // in front of the housing, right of the desk: free
     expect(isFree([205, 70], 20, colliders)).toBe(true);
-    // at the desk: blocked
-    expect(isFree([130, 70], 20, colliders)).toBe(false);
+    // at the desk (top 75 cm, under 1 m): walked through (Mark)
+    expect(isFree([130, 70], 20, colliders)).toBe(true);
     // at the housing: blocked
     expect(isFree([200, 20], 5, colliders)).toBe(false);
   });
