@@ -856,9 +856,16 @@ export const wallBed: DesignGenerator = (params) => {
         ];
         brk.forEach(([part, y, z], i) => {
           onBed(box(`box-bracket-${side < 0 ? 'l' : 'r'}-${i + 1}`, `Angle bracket, box side → ${part.replace('-', ' ')}`, 'desk', 'angle-bracket', 15, [0.3, 4, 4], [side * (bxi - 0.15), y, z], {
-            color: '#e8a33a', material: undefined, notes: `Inside the desk box, on the box side: 2 × 4 × 16 into the side, 2 into the ${part.replace('-', ' ')}. Screwed with the bed up, from the open box front.`,
+            color: '#e8a33a', material: undefined,
+            notes: part === 'box-top'
+              ? 'Screwed onto the box side at a pencil line FIRST: the box top then rests on it while you screw up into it (2 × 4 × 16 each leg).'
+              : `Inside the desk box, on the box side: 2 × 4 × 16 into the side, 2 into the ${part.replace('-', ' ')}. Screwed with the bed up, from the open box front.`,
           }));
         });
+        // the tray bottom + tray front are one stiff L (on a table first): a corner bracket at each end of their joint
+        onBed(box(`box-bracket-tray-${side < 0 ? 'l' : 'r'}`, 'Corner bracket, tray bottom → tray front', 'desk', 'angle-bracket', 15, [4, 4, 0.3], [side * (bxi - 8), boxBot + t + 2, zq - t - 0.15], {
+          color: '#e8a33a', material: undefined, notes: 'On a table: joins the tray bottom and the tray front into one L (2 × 4 × 16 each leg), before it goes into the box. The tray front carries the desk hinges: this makes it stiff.',
+        }));
       }
     }
   }
@@ -1607,7 +1614,9 @@ export const wallBed: DesignGenerator = (params) => {
     ['deskbox', { title: 'Desk box', text: [
       'Bed **up and bolted**: easy height, ~15 kg less to lift',
       '**Tray bottom** (18 mm) + **tray front** + **box top**',
-      '**Small angle brackets** inside the box hold all three',
+      'On a table: tray bottom + front into an **L** (2 corner brackets)',
+      '**Box top**: brackets at a pencil line first, lay it on, screw up',
+      '**The L**: rest it on a box, 2 brackets per side',
       '**Tray back** (6 mm), cable through its hole',
       '**3 screws** into the strip, **3** into the top board',
     ] }],

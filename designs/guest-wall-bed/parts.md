@@ -140,10 +140,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 17.8–18.1 | 47.2–51.2 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 41–45 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 17.8–18.1 | 47–51 | 23 |
+| Corner bracket, tray bottom → tray front | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 55–59 | 23.8–27.8 | 50.9–51.2 | 23 |
 | Angle bracket, box side → tray bottom | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 55–59 | 100.9–101.1 | 43.4–47.4 | 23 |
 | Angle bracket, box side → tray lip | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 59.6–63.6 | 100.9–101.1 | 47.2–51.2 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 41–45 | 23 |
 | Angle bracket, box side → box top | Angle bracket 40 × 40 mm | 0.3 × 4 × 4 | 126.5–130.5 | 100.9–101.1 | 47–51 | 23 |
+| Corner bracket, tray bottom → tray front | Angle bracket 40 × 40 mm | 4 × 4 × 0.3 | 55–59 | 91.1–95.1 | 50.9–51.2 | 23 |
 | Desk hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 69.7–70.4 | 23.5–28.5 | 53–53.7 | 26 |
 | Desk hinge 1, tray-front leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 68–70 | 23.5–28.5 | 53–53.2 | 26 |
 | Desk hinge 1, desk leaf *(drawn only)* | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 2 × 0.2 | 70–72 | 23.5–28.5 | 53–53.2 | 26 |
@@ -216,7 +218,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 ## Not drawn (small stuff on the shopping list)
 
-- 64 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
+- 72 Wood screws 4 × 16 mm (angle brackets (4 each), bolts, strike plates)
 - ~10 Wood screws 3.5 × 16 mm (sockets, lights)
 - 1 box Brad nails 25 mm (thin skins, base top, cover strips)
 - 500 ml Wood glue (D3)
