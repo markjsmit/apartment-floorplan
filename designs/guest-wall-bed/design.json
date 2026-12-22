@@ -124,7 +124,7 @@
     },
     "baseHeight": {
       "default": 30,
-      "description": "the standard wall bed legs: floor to the bed plate when down (30, Mark: exact); the frame edges are the recess lower"
+      "description": "the standard wall bed legs: floor to the bed plate when down (30, Mark: exact); the frame edges are the recess lower (bed legs measured 30, Mark 22 Dec)"
     },
     "baseBays": {
       "default": 3,
@@ -139,8 +139,8 @@
       "description": "heavy hinge knuckle radius: the bed rest strip on the base top is 2x this thick (= knuckle Ø)"
     },
     "deskLegHeight": {
-      "default": 75,
-      "description": "standard folding table legs (incl. bracket): the desk underside sits on them, top = this + desk thickness"
+      "default": 70,
+      "description": "the bought folding desk legs: 70 cm (measured, Mark 22 Dec)"
     },
     "deskDepth": {
       "default": 60

@@ -123,14 +123,14 @@ describe('guest wall bed design', () => {
     expect(m.max[1]).toBeLessThanOrEqual(get('box-top').min[1]);
   });
 
-  it('puts the desk on its standard 75 cm legs when down', () => {
+  it("puts the desk on its 70 cm legs when down (measured)", () => {
     const deskState = design.states.find((s) => s.id === 'desk');
     const desk = assetSize([parts.find((p) => p.id === 'desk-top')!], deskState);
-    expect(desk.min[1]).toBeCloseTo(75, 1);
-    expect(desk.max[1]).toBeCloseTo(76.8, 1);
+    expect(desk.min[1]).toBeCloseTo(70, 1);
+    expect(desk.max[1]).toBeCloseTo(71.8, 1);
     const leg = assetSize([parts.find((p) => p.id === 'desk-leg-left')!], deskState);
     expect(leg.min[1]).toBeCloseTo(0, 1);
-    expect(leg.max[1]).toBeCloseTo(75, 1);
+    expect(leg.max[1]).toBeCloseTo(70, 1);
     expect(desk.d).toBeCloseTo(60, 1);
   });
 
