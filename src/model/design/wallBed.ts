@@ -817,19 +817,19 @@ export const wallBed: DesignGenerator = (params) => {
 
   // ---------- 5. desk box on the bed's underside ----------
   const boxH = boxTop + t - boxBot;
-  const bz0 = panelFront ? D - pT + 0.2 : zr; // the desk box sides start at the plate (in the recess) / reach back into the cable space...
+  const bz0 = panelFront ? D : zr; // the desk box: one box against the bed front (Mark) / its sides reach back into the cable space...
   const bzD = zq - bz0; // ...and sticks out boxD past the frame front
   for (const side of [-1, 1]) {
     const s = side < 0 ? 'left' : 'right';
     onBed(box(`box-side-${s}`, `Desk box side ${s}`, 'desk', 'ply18', 5, [t, boxH, bzD], [side * (BW / 2 - railT - t / 2), boxBot + boxH / 2, bz0 + bzD / 2], {
       notes: panelFront
-        ? `Reaches ${r1(pT - 0.2)} cm back into the cable space, against the beam. Clamped between the beam and the desk board: the desk board's 4 × 6 × 80 go from outside through the beam and this side into the board's edge (frame upside down, the beams' outsides are free). No brackets. The tray front and box top screw through it later.`
+        ? 'Part of the desk box, made on the floor: 4 × 40 through it straight into the edges of the box top, tray bottom and tray front. On the bed: 3 angle brackets (already on the desk board) inside, against it.'
         : `Inside the frame, against the rail (${r1(r)} cm overlap): glue + 4 screws through the rail, + screws through the plate from the mattress side.`,
     }));
   }
   const tz0 = panelFront ? D + sk : bz0; // the tray bottom lies in front of the 6 mm tray back
   onBed(box('tray-bottom', 'Tray bottom (18 mm: keyboard, mouse, laptop)', 'desk', 'ply18', 5, [boxIn, t, zq - t - tz0], [0, boxBot + t / 2, (tz0 + zq - t) / 2], {
-    notes: '18 mm (Mark): screws through the box sides straight into its edges (2 × 4 × 40 per side), and the tray front screws onto it.',
+    notes: '18 mm (Mark): screws through the box sides straight into its edges (2 × 4 × 40 per side), and through the tray front into its front edge. On the bed it sits on the 3 tray ledges: 2 × 4 × 16 up into it from below.',
   }));
   onBed(box('tray-lip', 'Tray front (the desk hinges on its top edge)', 'desk', 'ply18', 5, [boxIn, yq - boxBot, t], [0, (boxBot + yq) / 2, D + boxD - t / 2], {
     notes: `Top edge exactly at ${r1(yq)} cm when the bed is up: the desk lands on its ${r1(legH)} cm legs, top at ${r1(deskH)} cm.`,
@@ -840,31 +840,11 @@ export const wallBed: DesignGenerator = (params) => {
     for (const side of [-1, 1]) {
       // box side → beam (from inside the box), and from the box side's free front part into the tray front + box top
       if (!panelFront) for (const k of [0, 1, 2, 3]) onBed(screw(`screw-boxside-${++dn}`, 'screw-4x50', 15, [side * (BW / 2 - railT - t), boxBot + 5 + ((boxH - 10) * k) / 3, panelFront ? D - pT / 2 : zr + Math.min(0.6, r / 2)], 'x', side as 1 | -1, 5, 'desk'));
-      if (!panelFront) {
-        for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, D + 3], [boxTop + t / 2, zq - 3], [boxBot + t / 2, tz0 + 3], [boxBot + t / 2, zq - t - 3]] as const) {
-          onBed(screw(`screw-box-${++dn}`, 'screw-4x40', 15, [side * (BW / 2 - railT), y, z], 'x', (-side) as 1 | -1, 4, 'desk'));
-        }
-      } else {
-        // with the bed UP (Mark: stand it up light, ~40 kg, then build the rest of the desk box): the box sides' outsides
-        // are then out of reach, so the tray bottom, tray front and box top hang on small angle brackets from INSIDE the box
-        const bxi = BW / 2 - railT - t; // the box side's inner face
-        const brk: [string, number, number][] = [
-          ['tray-bottom', boxBot + t + 2, (tz0 + zq - t) / 2],
-          ['tray-lip', (boxBot + yq) / 2, zq - t - 2],
-          ['box-top', boxTop - 2, D + 4],
-          ['box-top', boxTop - 2, zq - 4],
-        ];
-        brk.forEach(([part, y, z], i) => {
-          onBed(box(`box-bracket-${side < 0 ? 'l' : 'r'}-${i + 1}`, `Angle bracket, box side → ${part.replace('-', ' ')}`, 'desk', 'angle-bracket', 15, [0.3, 4, 4], [side * (bxi - 0.15), y, z], {
-            color: '#e8a33a', material: undefined,
-            notes: part === 'box-top'
-              ? 'Screwed onto the box side at a pencil line FIRST: the box top then rests on it while you screw up into it (2 × 4 × 16 each leg).'
-              : `Screwed onto the ${part.replace('-', ' ')} on the table (2 × 4 × 16), its other leg sticking out past the end: once the ${part === 'box-top' ? 'box top' : 'tray'} sits on its ledges, 2 × 4 × 16 into the box side, from inside the open box. Sides first, then the ledges.`,
-          }));
-        });
-        // the tray U is built on a table (Mark): glue + screws straight through the tray front into the tray bottom's edge
-        for (const f of [0.25, 0.75]) onBed(screw(`screw-box-lip-${side < 0 ? 'l' : 'r'}-${f * 4}`, 'screw-4x40', 15, [side * bxi * f, boxBot + t / 2, zq], 'z', -1, 4, 'desk'));
+      for (const [y, z] of [[(boxBot + yq) / 2 - 3, D + boxD - t / 2], [(boxBot + yq) / 2 + 3, D + boxD - t / 2], [boxTop + t / 2, bz0 + 3], [boxTop + t / 2, zq - 3], [boxBot + t / 2, tz0 + 3], [boxBot + t / 2, zq - t - 3]] as const) {
+        onBed(screw(`screw-box-${++dn}`, 'screw-4x40', 15, [side * (BW / 2 - railT), y, z], 'x', (-side) as 1 | -1, 4, 'desk'));
       }
+      // made on the floor: also straight through the tray front into the tray bottom's front edge
+      if (panelFront) for (const f of [0.25, 0.75]) onBed(screw(`screw-box-lip-${side < 0 ? 'l' : 'r'}-${f * 4}`, 'screw-4x40', 15, [side * (BW / 2 - railT - t) * f, boxBot + t / 2, zq], 'z', -1, 4, 'desk'));
     }
   }
   // desk hinges: 4 small butt hinges on the FACES (tray front's front face + the desk's underside), knuckle at the joint:
@@ -981,12 +961,13 @@ export const wallBed: DesignGenerator = (params) => {
     // the cable runs behind the tray back and comes in through a small hole in it
     const dbY0 = boxBot + Math.round((boxTop - boxBot) * 0.25);
     const lowTop = boxBot + 5;
-    onBed(box('bed-desk-board', 'Desk board (18 mm, the back of the desk box)', 'bed', 'ply18', 12, [2 * bx, boxTop - dbY0, t], [0, (dbY0 + boxTop) / 2, D - t / 2], {
-      notes: `The upper ${r1(boxTop - dbY0)} cm of the desk box back, flush with the beams' fronts (best face out): 4 × 6 × 80 through each beam + box side into its edges. Below it: a gap down to the bottom strip, closed by the 6 mm tray back (screwed into both); the desk cable runs behind it. 4 M5 T-nuts hammered into its back (VESA 75 / 100, screen centre at ${r1((mBot + mTop) / 2)} cm) before it goes in: the screen mount bolts in from the front. Screw anything else into it later.`,
+    const dbY1 = boxTop + t; // up to the box top's top: the foot panel starts there
+    onBed(box('bed-desk-board', 'Desk board (18 mm, the back of the desk box)', 'bed', 'ply18', 12, [iw, dbY1 - dbY0, t], [0, (dbY0 + dbY1) / 2, D - t / 2], {
+      notes: `The upper ${r1(dbY1 - dbY0)} cm of the desk box back, beam to beam, flush with the beams' fronts (best face out): 4 × 6 × 80 through each beam into its edges. 9 angle brackets on its front before it goes in: 3 under the box top, 3 + 3 for the box sides. Below it: a gap down to the bottom strip, closed by the 6 mm tray back (screwed into both); the desk cable runs behind it. 4 M5 T-nuts hammered into its back (VESA 75 / 100, screen centre at ${r1((mBot + mTop) / 2)} cm) before it goes in: the screen mount bolts in from the front. Screw anything else into it later.`,
     }));
     const lowBot = boxBot - 5; // reaches 5 cm below the box: the tray's 3 ledges screw into it
-    onBed(box('bed-desk-board-low', 'Desk board bottom strip (18 mm)', 'bed', 'ply18', 12, [2 * bx, lowTop - lowBot, t], [0, (lowBot + lowTop) / 2, D - t / 2], {
-      notes: `A ${r1(lowTop - lowBot)} cm strip: the bottom 5 cm of the desk box back + 5 cm below the box, flush with the beams' fronts. 2 × 6 × 80 through each beam + box side into its ends. The 3 tray ledges (angle brackets) screw into its lower half.`,
+    onBed(box('bed-desk-board-low', 'Desk board bottom strip (18 mm)', 'bed', 'ply18', 12, [iw, lowTop - lowBot, t], [0, (lowBot + lowTop) / 2, D - t / 2], {
+      notes: `A ${r1(lowTop - lowBot)} cm strip: the bottom 5 cm of the desk box back + 5 cm below the box, flush with the beams' fronts. 2 × 6 × 80 through each beam into its ends. The 3 tray ledges (angle brackets) screw into its lower half.`,
     }));
     // ledges the desk box parts rest on before they're screwed (Mark): 3 under the tray (outside the box, on the strip below it,
     // screwed up into the tray bottom from below) and 3 under the box top (inside the box, on the desk board)
@@ -994,6 +975,12 @@ export const wallBed: DesignGenerator = (params) => {
       onBed(box(`box-ledge-low-${k + 1}`, 'Tray ledge (angle bracket under the tray)', 'desk', 'angle-bracket', 12, [4, 4, 0.3], [dx, boxBot - 2, D + 0.15], {
         color: '#e8a33a', material: undefined, notes: 'On the bottom strip below the desk box (2 × 4 × 16), its other leg sticking out under the tray: the tray U sits on it at exactly the right height. Last: 2 × 4 × 16 up into the tray bottom, from below.',
       }));
+      for (const side of [-1, 1]) {
+        const y = [dbY0 + 5, (dbY0 + boxTop) / 2, boxTop - 8][k];
+        onBed(box(`box-ledge-side-${side < 0 ? 'l' : 'r'}-${k + 1}`, `Box side bracket ${side < 0 ? 'left' : 'right'} (angle bracket)`, 'desk', 'angle-bracket', 12, [4, 4, 0.3], [side * (bx - 2), y, D + 0.15], {
+          color: '#e8a33a', material: undefined, notes: 'On the desk board (2 × 4 × 16), its other leg sticking out along the inside of the box side: the box slides over it. Then 2 × 4 × 16 sideways into the box side, from inside the box.',
+        }));
+      }
       onBed(box(`box-ledge-top-${k + 1}`, 'Box top ledge (angle bracket under the box top)', 'desk', 'angle-bracket', 12, [4, 4, 0.3], [dx, boxTop - 2, D + 0.15], {
         color: '#e8a33a', material: undefined, notes: "On the top desk board just under its top edge (2 × 4 × 16), the other leg sticking out under the box top: it rests there (and on the board's edge). Last: 2 × 4 × 16 up into the box top, from inside the box.",
       }));
@@ -1002,11 +989,11 @@ export const wallBed: DesignGenerator = (params) => {
     const tbY0 = boxBot;
     const tbY1 = dbY0 + 2;
     onBed(box('tray-back', 'Tray back (6 mm, over the gap)', 'desk', 'ply6', 20, [2 * bx, tbY1 - tbY0, sk], [0, (tbY0 + tbY1) / 2, D + sk / 2], {
-      notes: 'The back of the tray U, over the gap between the bottom strip and the top desk board. On the table: 3 × 3 × 20 from behind into the tray bottom\'s back edge. In place: 3 into the desk board above the tray, from the front. Ø 15 hole low on the right: thread the desk cable through it as the tray slides in. Keeps the tray\'s stuff out of the cable space.',
+      notes: 'Over the gap between the bottom strip and the top desk board, before the box goes on: 3 × 3 × 16 into the strip, 3 into the board, from the front. Ø 15 hole low on the right: thread the desk cable through it first. Keeps the tray\'s stuff out of the cable space.',
     }));
     for (const dx of [-bx / 2, 0, bx / 2]) {
       onBed(screw(`screw-box-tb-${dx.toFixed(0)}`, 'screw-3x16', 20, [dx, dbY0 + 1, D + sk], 'z', -1, 1.6, 'desk'));
-      onBed(screw(`screw-box-tbb-${dx.toFixed(0)}`, 'screw-3x20', 20, [dx, boxBot + t / 2, D], 'z', 1, 1.6, 'desk'));
+      onBed(screw(`screw-box-tbb-${dx.toFixed(0)}`, 'screw-3x16', 20, [dx, (boxBot + lowTop) / 2 + 1, D + sk], 'z', -1, 1.6, 'desk'));
     }
     for (const side of [-1, 1]) {
       for (const [k, y] of [boxBot + 4, lowTop - 4].entries()) onBed(screw(`screw-deskboard-${side < 0 ? 'l' : 'r'}-low-${k + 1}`, 'screw-6x80', 12, [side * (BW / 2), y, D - t / 2], 'x', (-side) as 1 | -1, 8, 'bed'));
@@ -1329,7 +1316,7 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(reading-light-|bed-outlet$|cable-light-|cable-cover-)/, 'lights'],
     [/^(niche-|side-rail-.*-light|side-cleat-|screw-(siderail|cleat|railtoe|niche)-)/, 'cleats'],
     [/^(bed-strip-|screw-bedstrip-)/, 'strips'],
-    [/^(box-side-|screw-boxside-|bed-desk-board|screw-deskboard-|box-ledge-)/, 'deskboard'],
+    [/^(screw-boxside-|bed-desk-board|screw-deskboard-|box-ledge-)/, 'deskboard'],
     [/^(cable-cav-|screw-panel-|bed-plate|bed-head-panel|screw-plate-)/, 'panel'],
     [/^(desk-sockets|desk-light)/, 'deskpower'],
     [/^cable-desk-/, 'deskloop'],
@@ -1349,7 +1336,7 @@ export const wallBed: DesignGenerator = (params) => {
     [/^(hinge-|screw-hinge-)/, 'hinges'],
     [/^bed-(lock|handle)/, 'bolts'],
     [/^leg-/, 'legs'],
-    [/^(tray-|box-top$|screw-box-|box-bracket-)/, 'deskbox'],
+    [/^(tray-|box-top$|box-side-|screw-box-)/, 'deskbox'],
     [/^(desk-top|desk-hinge|screw-deskhinge-)/, 'desk'],
     [/^(desk-leg|desk-catch|desk-knob)/, 'desklegs'],
     [/^(monitor|vesa-mount)/, 'screen'],
@@ -1580,12 +1567,12 @@ export const wallBed: DesignGenerator = (params) => {
       '**6 screws** through each **beam** into it',
       '**Head panel** at the head end: glue',
     ] }],
-    ['deskboard', { title: panelFront ? 'Desk box sides + desk board' : 'Desk box sides', state: 'flipped', text: panelFront ? [
-      '**2 box sides**, against the beams',
-      '**Bottom strip** (10 cm) + **top board** (top 75 %)',
-      'First on a table: T-nuts (screen) + **6 ledge brackets**',
+    ['deskboard', { title: panelFront ? 'Desk board' : 'Desk box sides', state: 'flipped', text: panelFront ? [
+      '**Bottom strip** (10 cm) + **top board**, beam to beam',
+      'First on a table: T-nuts (screen) + **12 angle brackets**',
+      '(3 under the box, 3 under its top, 3 per side: see the picture)',
       'Gap between them: the tray back closes it later',
-      '**6 × 80 from outside**: beam → box side → board',
+      '**6 × 80 from outside**: beam → board',
     ] : ['**2 box sides** against the beams'] }],
     ['panel', { title: panelFront ? 'Bed front: cable + panel' : 'Head panel', state: 'flipped', text: panelFront ? [
       '**Desk strip cable** next to the right strip',
@@ -1621,13 +1608,11 @@ export const wallBed: DesignGenerator = (params) => {
       'Lands on **strip + legs** at once? **Felt pads** to fine-tune',
     ] }],
     ['deskbox', { title: 'Desk box', text: [
-      'Bed **up and bolted**: easy height, ~15 kg less to lift',
-      'On a table: tray **bottom + front + back**: glue + screws = one **U**',
-      '**Side brackets** on the U + box top, legs sticking out',
-      '**U onto its 3 ledges**, desk cable through its hole',
-      'Screw the **sides** first, then **up** through the ledges',
-      '**Box top** onto its 3 ledges: same, sides then up',
-      '**3 screws** through the tray back into the desk board',
+      '**On the floor**: sides, top, bottom, front: **screws straight in**',
+      'Bed up: **tray back** on, desk cable through its hole',
+      '**Box onto the 3 brackets** under it, slide it to the bed',
+      'Screw the **3 per side** first, then **up** into the bottom',
+      'Then **up** into the box top, from inside',
     ] }],
     ['deskpower', { title: 'Desk power', text: [
       '**Desk strip** on the right box side',
@@ -1733,6 +1718,7 @@ export const wallBed: DesignGenerator = (params) => {
       const id = p.id;
       const st = stock.find((x) => x.id === p.stock);
       // the old bed frame is fixed: boards that fit it, 0.5 narrower (and the panels / desk boards 0.5 shorter)
+      if (panelFront && /^(tray-bottom|tray-lip|box-top)$/.test(id)) continue; // part of the box made on the floor: no play
       if (/^(bed-plate|bed-strip-|bed-desk-board|tray-|box-top$|desk-top$)/.test(id)) {
         const g = (p.geometry as { size: Vec3 }).size;
         trim(p, ['x'], 'mid', id === 'desk-top' ? Math.max(0, fit - (boxIn - g[0])) : fit);
@@ -1759,7 +1745,7 @@ export const wallBed: DesignGenerator = (params) => {
 
   const flipped: Record<string, PartOverride> = {};
   if (frameFirst) {
-    const re = /^(bed-rail|bed-ledger|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|box-side-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board|screw-deskboard-|box-ledge-)/;
+    const re = /^(bed-rail|bed-ledger|bed-end|bed-corner|slat-|bed-plate|bed-head-panel|screw-end-|screw-plate-|bed-strip-|screw-boxside-|screw-bedstrip-|screw-panel-|cable-cav-|bed-desk-board|screw-deskboard-|box-ledge-)/;
     const ps = parts.filter((p) => re.test(p.id));
     const turned = ps.map((p) => {
       const pose = rotX({ position: p.position, rotation: p.rotation }, P, 270);
