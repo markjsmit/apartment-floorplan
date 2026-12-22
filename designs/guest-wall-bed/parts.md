@@ -10,13 +10,13 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 | Part | Material | Size | ↕ floor | ↔ window side | ⤓ back | Step |
 |---|---|---|---|---|---|---|
-| Base side rail left ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 52.5 × 4 × 4 | 23.6–27.6 | 9.5–13.5 | 0.3–52.8 | 3 |
+| Base side rail left ★ | Planed batten 40 × 40 mm | 52.5 × 4 × 4 | 23.6–27.6 | 9.5–13.5 | 0.3–52.8 | 3 |
 | Base end divider left (18 mm) | 18 mm birch plywood | 53 × 26.5 × 1.8 | 0.6–27.1 | 13.5–15.3 | 0–53 | 4 |
-| Base side rail right ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 52.5 × 4 × 4 | 23.6–27.6 | 105.5–109.5 | 0.3–52.8 | 3 |
+| Base side rail right ★ | Planed batten 40 × 40 mm | 52.5 × 4 × 4 | 23.6–27.6 | 105.5–109.5 | 0.3–52.8 | 3 |
 | Base end divider right (18 mm) | 18 mm birch plywood | 53 × 26.5 × 1.8 | 0.6–27.1 | 103.7–105.5 | 0–53 | 4 |
-| Base back beam | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 87.9 × 3 × 3 | 24.6–27.6 | 15.5–103.5 | 0–3 | 5 |
-| Hinge beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 87.9 × 4 × 4 | 23.6–27.6 | 15.5–103.5 | 40.5–44.5 | 5 |
-| Base front beam ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 87.9 × 4 × 4 | 23.6–27.6 | 15.5–103.5 | 49–53 | 5 |
+| Base back beam | Planed batten 30 × 30 mm | 87.9 × 3 × 3 | 24.6–27.6 | 15.5–103.5 | 0–3 | 5 |
+| Hinge beam ★ | Planed batten 40 × 40 mm | 87.9 × 4 × 4 | 23.6–27.6 | 15.5–103.5 | 40.5–44.5 | 5 |
+| Base front beam ★ | Planed batten 40 × 40 mm | 87.9 × 4 × 4 | 23.6–27.6 | 15.5–103.5 | 49–53 | 5 |
 | Base divider 1 (18 mm) | 18 mm birch plywood | 53 × 22.5 × 1.8 | 0.6–23.1 | 43.6–45.4 | 0–53 | 6 |
 | Base divider 2 (18 mm) | 18 mm birch plywood | 53 × 22.5 × 1.8 | 0.6–23.1 | 73.6–75.4 | 0–53 | 6 |
 | Base bottom (6 mm) | 6 mm birch plywood | 99.5 × 52.5 × 0.6 | 0–0.6 | 9.7–109.2 | 0.3–52.8 | 3 |
@@ -24,7 +24,7 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Bed rest strip (the bed lies on it when down) | 18 mm birch plywood | 11.7 × 4.9 × 1.8 | 28.2–30 | 10.1–15 | 41.1–52.8 | 8 |
 | Bed rest strip (the bed lies on it when down) | 18 mm birch plywood | 60.4 × 12.2 × 1.8 | 28.2–30 | 29.3–89.7 | 40.8–53 | 8 |
 | Bed rest strip (the bed lies on it when down) | 18 mm birch plywood | 11.7 × 4.9 × 1.8 | 28.2–30 | 104–108.9 | 41.1–52.8 | 8 |
-| Service corner cleat (the flap hangs on it) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 27.8 × 3 × 3 | 24.6–27.6 | 75.7–103.5 | 9–12 | 7 |
+| Service corner cleat (the flap hangs on it) | Planed batten 30 × 30 mm | 27.8 × 3 × 3 | 24.6–27.6 | 75.7–103.5 | 9–12 | 7 |
 | Service corner flap (6 mm, lifts up) | 6 mm birch plywood | 27.4 × 23.1 × 0.6 | 1–24.2 | 75.9–103.3 | 12–12.6 | 7 |
 | Service flap hinge 1 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 24.2–25 | 77.6–82.6 | 12.6–13.3 | 7 |
 | Service flap hinge 2 (small butt hinge) | Small butt hinge ~50 mm, steel (2 screws per leaf) | 5 × 0.7 × 0.7 | 24.2–25 | 96.5–101.5 | 12.6–13.3 | 7 |
@@ -33,19 +33,19 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 | Part | Material | Size | ↕ floor | ↔ window side | ⤓ back | Step |
 |---|---|---|---|---|---|---|
-| Post left back (window wall side) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 226.2 × 3 × 3 | 1–227.2 | 6.5–9.5 | 0–3 | 2 |
-| Post left front (window wall side) ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 226.2 × 4 × 4 | 1–227.2 | 5.5–9.5 | 34.4–38.4 | 2 |
-| Front pillar left, above the broom slot (150 → top board) | Planed batten 40 × 40 mm ★ (thicker is better) | 76.2 × 4 × 4 | 151–227.2 | 1.5–5.5 | 34.4–38.4 | 2 |
-| Back cleat left (behind the skin) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 198.5 × 3 × 3 | 28.4–227 | 6.5–9.5 | 3.6–6.6 | 11 |
-| Side frame rail left | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 27.3 × 3 × 3 | 76.7–79.7 | 6.5–9.5 | 6.9–34.2 | 11 |
+| Post left back (window wall side) | Planed batten 40 × 30 mm | 226.2 × 4 × 3 | 1–227.2 | 5.5–9.5 | 0–3 | 2 |
+| Post left front (window wall side) ★ | Planed batten 40 × 40 mm | 226.2 × 4 × 4 | 1–227.2 | 5.5–9.5 | 34.4–38.4 | 2 |
+| Front pillar left, above the broom slot (150 → top board) | Planed batten 40 × 40 mm | 76.2 × 4 × 4 | 151–227.2 | 1.5–5.5 | 34.4–38.4 | 2 |
+| Back cleat left (behind the skin) | Planed batten 30 × 30 mm | 198.5 × 3 × 3 | 28.4–227 | 6.5–9.5 | 3.6–6.6 | 11 |
+| Side frame rail left | Planed batten 30 × 30 mm | 27.3 × 3 × 3 | 76.7–79.7 | 6.5–9.5 | 6.9–34.2 | 11 |
 | Side skin left (6 mm, window wall side) | 6 mm birch plywood | 198.5 × 34.9 × 0.6 | 28.2–226.7 | 9.5–10.1 | 3.9–38.8 | 12 |
 | Front cover strip left (6 mm, over the post) | 6 mm birch plywood | 226.2 × 3.5 × 0.6 | 0–226.2 | 5.7–9.2 | 38.4–39 | 14 |
 | Front cover strip left, above the broom slot | 6 mm birch plywood | 77.2 × 4 × 0.6 | 150–227.2 | 1.5–5.5 | 38.4–39 | 14 |
-| Post right back (Kallax side) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 226.2 × 3 × 3 | 1–227.2 | 114.5–117.5 | 0–3 | 2 |
-| Back post, Kallax side inner (floor → top board) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 226.2 × 3 × 3 | 1–227.2 | 109.5–112.5 | 0–3 | 2 |
-| Post right front (Kallax side) ★ | Planed batten 40 × 40 mm ★ (thicker is better) | 226.2 × 4 × 4 | 1–227.2 | 113.5–117.5 | 34.4–38.4 | 2 |
-| Front pillar right, beside the post (floor → top board) | Planed batten 40 × 40 mm ★ (thicker is better) | 226.2 × 4 × 4 | 1–227.2 | 109.5–113.5 | 34.4–38.4 | 2 |
-| Back cleat right (behind the skin) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 198.5 × 3 × 3 | 28.4–227 | 109.5–112.5 | 3.6–6.6 | 11 |
+| Post right back (Kallax side) | Planed batten 40 × 30 mm | 226.2 × 4 × 3 | 1–227.2 | 113.5–117.5 | 0–3 | 2 |
+| Back post, Kallax side inner (screwed to the Kallax post) | Planed batten 40 × 30 mm | 226.2 × 4 × 3 | 1–227.2 | 109.5–113.5 | 0–3 | 2 |
+| Post right front (Kallax side) ★ | Planed batten 40 × 40 mm | 226.2 × 4 × 4 | 1–227.2 | 113.5–117.5 | 34.4–38.4 | 2 |
+| Front pillar right, beside the post (floor → top board) | Planed batten 40 × 40 mm | 226.2 × 4 × 4 | 1–227.2 | 109.5–113.5 | 34.4–38.4 | 2 |
+| Back cleat right (behind the skin) | Planed batten 30 × 30 mm | 198.5 × 3 × 3 | 28.4–227 | 109.5–112.5 | 3.6–6.6 | 11 |
 | Niche bottom (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.8 × 1.8 | 52–53.8 | 109.5–117.3 | 6.9–34.2 | 11 |
 | Niche top (18 mm, Kallax side) | 18 mm birch plywood | 27.3 × 7.8 × 1.8 | 105.2–107 | 109.5–117.3 | 6.9–34.2 | 11 |
 | Side skin right, below the niche (6 mm) | 6 mm birch plywood | 34.9 × 25.6 × 0.6 | 28.2–53.8 | 108.9–109.5 | 3.9–38.8 | 12 |
@@ -54,14 +54,14 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Side skin right, strip in front of the niche (6 mm) | 6 mm birch plywood | 51.4 × 4.6 × 0.6 | 53.8–105.2 | 108.9–109.5 | 34.4–39 | 12 |
 | Front cover strip right (6 mm, decorative) | 6 mm birch plywood | 226.2 × 7.5 × 0.6 | 0–226.2 | 109.7–117.2 | 38.4–39 | 14 |
 | Top board (173.7 long: window wall → over the Kallax top shelf) | 18 mm birch plywood | 173.7 × 40.5 × 1.8 | 227.2–229 | 0–173.7 | -1.5–39 | 1 |
-| Top back lath (under the top board) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 99.5 × 3 × 3 | 224.2–227.2 | 9.7–109.2 | 0–3 | 1 |
-| Bottom back lath (on the base top) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 99.5 × 3 × 3 | 28.2–31.2 | 9.7–109.2 | 0–3 | 10 |
+| Top back lath (under the top board) | Planed batten 30 × 30 mm | 99.5 × 3 × 3 | 224.2–227.2 | 9.7–109.2 | 0–3 | 1 |
+| Bottom back lath (on the base top) | Planed batten 30 × 30 mm | 99.5 × 3 × 3 | 28.2–31.2 | 9.7–109.2 | 0–3 | 10 |
 | Back panel (6 mm, onto the frame from the front) | 6 mm birch plywood | 198.5 × 105.5 × 0.6 | 28.4–227 | 6.7–112.2 | 3–3.6 | 10 |
 | Bed lock left (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 2.9–8.9 | 39–40 | 25 |
 | Bed lock left, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 8.4–14.3 | 39.1–40 | 25 |
 | Bed lock right (slide bolt on the cover strip) | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 2.4 × 1 | 178.8–181.2 | 110.1–116.1 | 39–40 | 25 |
 | Bed lock right, bolt *(drawn only)* | Barrel bolt 10 cm with keeper (bed lock, plain slide bolt) | 6 × 0.9 × 0.9 | 179.6–180.5 | 104.6–110.6 | 39.1–40 | 25 |
-| Cable cover strip, back edge (short) | Planed batten 30 × 30 mm (anything 15 × 30 – 40 × 40) | 9.2 × 2.2 × 2.2 | 28.2–30.4 | 99.7–108.9 | 3.6–5.8 | 13 |
+| Cable cover strip, back edge (short) | Planed batten 30 × 30 mm | 9.2 × 2.2 × 2.2 | 28.2–30.4 | 99.7–108.9 | 3.6–5.8 | 13 |
 
 ## Bed box + hinges
 
@@ -195,12 +195,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 
 | Screw | Count |
 |---|---|
-| Wood screw 5 × 70 mm | 49 |
+| Wood screw 5 × 70 mm | 53 |
 | Wood screw 4 × 40 mm | 33 |
 | Wood screw 4 × 50 mm | 35 |
 | Wood screw 3.5 × 25 mm | 89 |
-| Wood screw 5 × 80 mm (top board → Kallax) | 20 |
 | Wood screw 3.5 × 20 mm | 16 |
+| Wood screw 5 × 80 mm (top board → Kallax) | 18 |
 | Wood screw 6 × 140 mm (top board → Kallax end panel) | 3 |
 | Wood screw 6 × 80 mm | 20 |
 | Wood screw 4 × 25 mm | 12 |

@@ -169,8 +169,9 @@ export const wallBed: DesignGenerator = (params) => {
     { id: 'lath', density: 0.5, name: `Planed pine lath ${lathT * 10 || 22} × ${lathW * 10} mm`, kind: 'timber', length: timberLength, thickness: lathT || 2.2, spec: `planed pine lath ${lathT * 10 || 22} × ${lathW * 10} mm, ${timberLength} cm lengths: cut to length yourself` },
     { id: 'beam70', density: 0.5, name: 'Planed pine 45 × 70 mm', kind: 'timber', length: timberLength, thickness: 4.5, spec: `planed pine 45 × 70 mm, straight, ${timberLength} cm lengths: cut to length yourself (rails + cross beams of the base, top back rail)` },
     { id: 'board22', density: 0.5, name: `Planed pine board 22 × 95 mm (ripped to ${r1(gap) * 10} mm)`, kind: 'timber', length: timberLength, thickness: 2.2, spec: `planed pine board 22 × 95 mm, ripped to ${r1(gap) * 10} mm wide: the 2 back posts` },
-    { id: 'stick-thick', density: 0.5, name: `Planed batten ${stickT * 10} × ${stickT * 10} mm ★ (thicker is better)`, kind: 'timber', length: timberLength, thickness: stickT, spec: `planed pine / spruce batten, ideally 40 × 40 (30 × 30 works), straight: posts at the front, base rails and beams` },
-    { id: 'stick-thin', density: 0.5, name: `Planed batten ${lt * 10} × ${lw * 10} mm (anything 15 × 30 – 40 × 40)`, kind: 'timber', length: timberLength, thickness: lt, spec: 'planed pine / spruce batten or lath, anything from 15 × 30 to 40 × 40: back posts, laths, small rails' },
+    { id: 'stick-thick', density: 0.5, name: `Planed batten ${stickT * 10} × ${stickT * 10} mm`, kind: 'timber', length: timberLength, thickness: stickT, spec: `planed pine / spruce, ${stickT * 10} × ${stickT * 10} mm, straight (ordered online, pre-cut): front posts, pillars, base rails and beams` },
+    { id: 'stick-mid', density: 0.5, name: `Planed batten ${stickT * 10} × ${backPD * 10} mm`, kind: 'timber', length: timberLength, thickness: backPD, spec: `planed pine / spruce, ${stickT * 10} × ${backPD * 10} mm (ordered online, pre-cut): the back posts (as deep as the space behind the back panel)` },
+    { id: 'stick-thin', density: 0.5, name: `Planed batten ${lt * 10} × ${lw * 10} mm`, kind: 'timber', length: timberLength, thickness: lt, spec: `planed pine / spruce, ${lt * 10} × ${lw * 10} mm (ordered online, pre-cut): laths, cleats, small rails` },
     { id: 'pine-spacer', density: 0.5,  name: `Planed pine ${spacerT * 10} × ${r1(gap) * 10} mm`, kind: 'timber', length: timberLength, thickness: spacerT, spec: `planed pine 45 × 95 mm (2×4), ripped to ${r1(gap) * 10} mm wide` },
     { id: 'hinge-heavy', weight: 0.45,  name: 'Heavy butt hinge 100 × 100 × 3 mm, steel', kind: 'owned', spec: 'heavy-duty steel/stainless butt hinge 100 mm, 3 mm thick leaves, ball bearing if possible' },
     { id: 'small-hinge', weight: 0.04, name: 'Small butt hinge ~50 mm, steel (2 screws per leaf)', kind: 'hardware', spec: 'plain steel butt hinge 40–60 mm long, ~1.5 mm leaves, 2 holes per leaf (any hardware store)' },
@@ -288,14 +289,14 @@ export const wallBed: DesignGenerator = (params) => {
       const where = side < 0 ? 'window wall' : 'Kallax';
       const px = side * (HI / 2 + sk + stickT / 2); // posts stand right behind the side skin
       const posts = [
-        ['back', backPD / 2, lw, backPD, 'stick-thin'],
+        ['back', backPD / 2, stickT, backPD, 'stick-mid'],
         ['front', D - (fillers ? sk : 0) - stickT / 2, stickT, stickT, 'stick-thick'],
       ] as const;
       for (const [k, z, w, d, stockId] of posts) {
         // wall side: right behind the skin (clear of the wall); Kallax side: AGAINST the Kallax, screwed straight into it
         const x = side < 0 ? side * (HI / 2 + sk + w / 2) : W / 2 - w / 2;
         box(`spacer-${s}-${k}`, `Post ${s} ${k} (${where} side)${k === 'front' ? ' ★' : ''}`, 'housing', stockId, 2, [w, topY, d], [x, topY / 2, z], {
-          notes: (k === 'front' ? '★ Thick is better here (it carries the bolts). ' : 'Thin is fine: it only holds the back panel. ')
+          notes: (k === 'front' ? '40 × 40: it carries the bolts. ' : '40 × 30: as deep as the space behind the back panel, wide for strength. ')
             + (side < 0
               ? `Stands on the floor, ${r1(gap - w + wallGap)} cm from the window wall (nothing into the wall). Held at the top by 2 × 5 × 80 down through the top board (driven from above).`
               : 'Against the Kallax: 6 × 5 × 70 straight through it into the Kallax side, within 3 cm of the Kallax front / back edge (the only solid strip: honeycomb inside). Plus 2 × 5 × 80 down through the top board. A filler batten (back) / a front pillar (front) between it and the skin.'),
@@ -308,13 +309,14 @@ export const wallBed: DesignGenerator = (params) => {
           if (k === 'back' && fw > 0.3) {
             // a standard batten right behind the skin line (pre-cut, nothing to rip): when there's more room than that, it
             // stands as an extra thin post of its own (hangs from the top board), not screwed to the Kallax post
-            const ffw = Math.min(fw, lw);
+            const ffw = Math.min(fw, stickT);
             const free = fw - ffw > 0.5;
-            box(`post-filler-${k}`, free ? 'Back post, Kallax side inner (floor → top board)' : `Filler, Kallax post ${k} (floor → top board)`, 'housing', 'stick-thin', 2, [ffw, topY, Math.min(d, lw)], [HI / 2 + sk + ffw / 2, topY / 2, z], {
+            box(`post-filler-${k}`, free ? 'Back post, Kallax side inner (floor → top board)' : 'Back post, Kallax side inner (screwed to the Kallax post)', 'housing', 'stick-mid', 2, [ffw, topY, d], [HI / 2 + sk + ffw / 2, topY / 2, z], {
               notes: free
-                ? `A ${r1(ffw)} × ${r1(Math.min(d, lw))} batten right behind the skin line, ${r1(fw - ffw)} cm from the Kallax post (that gap is fine). Hangs from the top board like the other posts: 2 × 5 × 80 down through the top board, a shim at the floor. The back cleat and the base side rail screw into it.`
-                : `${r1(fw)} cm: whatever thin batten fits. Hidden behind the skin. 4 × 50 into the post every 40 cm. The base side rail and the back cleat screw into it.`,
+                ? `A ${r1(ffw)} × ${r1(d)} batten right behind the skin line, ${r1(fw - ffw)} cm from the Kallax post (that gap is fine). Hangs from the top board like the other posts: 2 × 5 × 80 down through the top board, a shim at the floor. The back cleat and the base side rail screw into it.`
+                : `A second ${r1(stickT)} × ${r1(d)} batten right beside the Kallax post: 4 × 5 × 70 through it into the Kallax post, so the two are one solid ~${r1(fw + w)} cm post. Hidden behind the skin. The base side rail and the back cleat screw into it.`,
             });
+            if (!free) for (let k2 = 0; k2 < 4; k2++) screw(`screw-post-filler-${k2 + 1}`, 'screw-5x70', 2, [HI / 2 + sk, 25 + ((topY - 50) * k2) / 3, z], 'x', 1, 7);
             if (free) for (const dz of [-d / 4, d / 4]) screw(`screw-post-filler-${dz > 0 ? 2 : 1}`, 'long-screw', 2, [HI / 2 + sk + ffw / 2, topY + t, z + dz], 'y', -1, 8);
           }
         }
@@ -1444,7 +1446,7 @@ export const wallBed: DesignGenerator = (params) => {
       '**Felt pads** at the wall end + back: it presses on the walls',
     ] }],
     ['posts', { title: 'The 4 posts', text: [
-      '**Front posts** ★ thick, **back posts** thin',
+      '**Front posts** 40 × 40, **back posts** 40 × 30',
       'Kallax side: **6 screws** each into the Kallax',
       '(within **3 cm** of its front / back edge)',
       `Wall side: **${r1(wallGap)} cm** off the wall`,
