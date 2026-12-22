@@ -859,12 +859,12 @@ export const wallBed: DesignGenerator = (params) => {
             color: '#e8a33a', material: undefined,
             notes: part === 'box-top'
               ? 'Screwed onto the box side at a pencil line FIRST: the box top then rests on it while you screw up into it (2 × 4 × 16 each leg).'
-              : `Inside the desk box, on the box side: 2 × 4 × 16 into the side, 2 into the ${part.replace('-', ' ')}. Screwed with the bed up, from the open box front.`,
+              : `Screwed onto the ${part.replace('-', ' ')} on the table (2 × 4 × 16), its other leg sticking out past the end: once the tray slides in, 2 × 4 × 16 into the box side, from inside the open box.`,
           }));
         });
         // the tray bottom + tray front are one stiff L (on a table first): a corner bracket at each end of their joint
         onBed(box(`box-bracket-tray-${side < 0 ? 'l' : 'r'}`, 'Corner bracket, tray bottom → tray front', 'desk', 'angle-bracket', 15, [4, 4, 0.3], [side * (bxi - 8), boxBot + t + 2, zq - t - 0.15], {
-          color: '#e8a33a', material: undefined, notes: 'On a table: joins the tray bottom and the tray front into one L (2 × 4 × 16 each leg), before it goes into the box. The tray front carries the desk hinges: this makes it stiff.',
+          color: '#e8a33a', material: undefined, notes: 'On a table: joins the tray bottom and the tray front (2 × 4 × 16 each leg). With the tray back screwed on too, the tray is one stiff U before it goes in. The tray front carries the desk hinges: this makes it stiff.',
         }));
       }
     }
@@ -993,11 +993,11 @@ export const wallBed: DesignGenerator = (params) => {
     const tbY0 = boxBot;
     const tbY1 = dbY0 + 2;
     onBed(box('tray-back', 'Tray back (6 mm, over the gap)', 'desk', 'ply6', 20, [2 * bx, tbY1 - tbY0, sk], [0, (tbY0 + tbY1) / 2, D + sk / 2], {
-      notes: 'Over the gap between the bottom strip and the top desk board: 3 × 3.5 × 16 into the strip, 3 into the board, from the front. Ø 15 hole low on the right: thread the desk cable through it before it goes on. Keeps the tray\'s stuff out of the cable space.',
+      notes: 'The back of the tray U, over the gap between the bottom strip and the top desk board. On the table: 3 × 3 × 20 from behind into the tray bottom\'s back edge. In place: 3 into the desk board above the tray, from the front. Ø 15 hole low on the right: thread the desk cable through it as the tray slides in. Keeps the tray\'s stuff out of the cable space.',
     }));
     for (const dx of [-bx / 2, 0, bx / 2]) {
       onBed(screw(`screw-box-tb-${dx.toFixed(0)}`, 'screw-3x16', 20, [dx, dbY0 + 1, D + sk], 'z', -1, 1.6, 'desk'));
-      onBed(screw(`screw-box-tbb-${dx.toFixed(0)}`, 'screw-3x16', 20, [dx, (boxBot + lowTop) / 2 + 1, D + sk], 'z', -1, 1.6, 'desk'));
+      onBed(screw(`screw-box-tbb-${dx.toFixed(0)}`, 'screw-3x20', 20, [dx, boxBot + t / 2, D], 'z', 1, 1.6, 'desk'));
     }
     for (const side of [-1, 1]) {
       for (const [k, y] of [boxBot + 4, lowTop - 4].entries()) onBed(screw(`screw-deskboard-${side < 0 ? 'l' : 'r'}-low-${k + 1}`, 'screw-6x80', 12, [side * (BW / 2), y, D - t / 2], 'x', (-side) as 1 | -1, 8, 'bed'));
@@ -1613,12 +1613,12 @@ export const wallBed: DesignGenerator = (params) => {
     ] }],
     ['deskbox', { title: 'Desk box', text: [
       'Bed **up and bolted**: easy height, ~15 kg less to lift',
-      '**Tray bottom** (18 mm) + **tray front** + **box top**',
-      'On a table: tray bottom + front into an **L** (2 corner brackets)',
-      '**Box top**: brackets at a pencil line first, lay it on, screw up',
-      '**The L**: rest it on a box, 2 brackets per side',
-      '**Tray back** (6 mm), cable through its hole',
-      '**3 screws** into the strip, **3** into the top board',
+      'On a table: tray **bottom + front + back** = one **U**',
+      '**Side brackets** on it too, their legs sticking out',
+      '**Slide the U in** (snug), desk cable through its hole',
+      'Screw the bracket legs into the **box sides**',
+      '**3 screws** through the tray back into the desk board',
+      '**Box top**: brackets at a pencil line, lay it on, screw up',
     ] }],
     ['deskpower', { title: 'Desk power', text: [
       '**Desk strip** on the right box side',

@@ -209,12 +209,12 @@ Size = what you order / cut (length × width × thickness, cm). Where = the bed 
 | Wood screw 4 × 40 mm | 21 |
 | Wood screw 4 × 50 mm | 35 |
 | Wood screw 3.5 × 25 mm | 89 |
-| Wood screw 3.5 × 20 mm | 16 |
+| Wood screw 3.5 × 20 mm | 19 |
 | Wood screw 5 × 80 mm (top board → Kallax) | 18 |
 | Wood screw 6 × 140 mm (top board → Kallax end panel) | 3 |
 | Wood screw 6 × 80 mm | 20 |
 | Wood screw 4 × 25 mm | 12 |
-| Wood screw 3.5 × 16 mm | 22 |
+| Wood screw 3.5 × 16 mm | 19 |
 
 ## Not drawn (small stuff on the shopping list)
 
